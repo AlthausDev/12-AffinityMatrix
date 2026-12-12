@@ -1,7 +1,7 @@
 import { isOneOf } from '../shared/utils/type.utils';
 import { isStableId } from '../shared/stable-id';
 import { isUnknownArray, ValidationIssue, Validator } from '../shared/validator';
-import { Practice } from './practice';
+import { Practice, ROLE_PERSPECTIVES } from './practice';
 import { validateCatalogueDescription, validateCatalogueLabel } from './catalogue-text.validation';
 import { roleApplicabilityValidator } from './role-applicability.validator';
 import { roleContextValidator } from './role-context.validator';
@@ -11,7 +11,6 @@ const ROLE_KEYS = [
   'id', 'label', 'perspective', 'applicability', 'contextAxes', 'contextValues', 'targetOwner',
 ] as const;
 const COMPATIBILITY_PAIR_KEYS = ['leftRoleId', 'rightRoleId'] as const;
-const ROLE_PERSPECTIVES = ['active', 'receptive', 'neutral'] as const;
 const MAX_ROLES_PER_PRACTICE = 32;
 
 export class PracticeValidator extends Validator<Practice> {

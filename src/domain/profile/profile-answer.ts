@@ -76,10 +76,13 @@ export function createAnswerKey(
   roleId: string,
   scope?: AnswerScope,
 ): AnswerKey {
-  const base = `${practiceId}::${roleId}`;
-  const counterpart = scope?.counterpartSex ? `::counterpart-sex=${scope.counterpartSex}` : '';
-  const target = scope?.targetSite ? `::target-site=${scope.targetSite}` : '';
-  return `${base}${counterpart}${target}` as AnswerKey;
+  const base: UnscopedAnswerKey = `${practiceId}::${roleId}`;
+  if (scope?.counterpartSex && scope.targetSite) {
+    return `${base}::counterpart-sex=${scope.counterpartSex}::target-site=${scope.targetSite}`;
+  }
+  if (scope?.counterpartSex) return `${base}::counterpart-sex=${scope.counterpartSex}`;
+  if (scope?.targetSite) return `${base}::target-site=${scope.targetSite}`;
+  return base;
 }
 
 export function clonePracticeAnswer(answer: PracticeAnswer): PracticeAnswer {

@@ -4,9 +4,12 @@ import { Sex, SexualOrientation } from '../profile/profile-metadata';
 export type PracticeId = string;
 export type RoleId = string;
 export type SubcategoryId = string;
-export type RolePerspective = 'active' | 'receptive' | 'neutral';
-export type RoleContextAxis = 'counterpartSex' | 'targetSite';
-export type TargetOwner = 'self' | 'partner';
+export const ROLE_PERSPECTIVES = ['active', 'receptive', 'neutral'] as const;
+export type RolePerspective = (typeof ROLE_PERSPECTIVES)[number];
+export const ROLE_CONTEXT_AXES = ['counterpartSex', 'targetSite'] as const;
+export type RoleContextAxis = (typeof ROLE_CONTEXT_AXES)[number];
+export const TARGET_OWNERS = ['self', 'partner'] as const;
+export type TargetOwner = (typeof TARGET_OWNERS)[number];
 
 export interface SelfProfileApplicabilityExclusion {
   readonly sex?: Sex;

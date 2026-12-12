@@ -56,3 +56,8 @@ See [engineering architecture](engineering-architecture-0.4.md). The latest dist
 ## Strict-boundary baseline
 
 The target dependency inventory in CI identified 85 existing production edges (51 presentation, 34 infrastructure). These are now recorded as exact resolved source/target paths in scripts/quality/architecture-debt.json. CI rejects new forbidden edges and requires deletion of resolved entries. The baseline is migration debt, not a permanent allowance. Tests are excluded from this target ratchet but still subject to the existing layer gate. DI wiring is inventoried until an explicit composition root is established. The first combined run exposed a TypeScript narrowing issue in timestamp validation; fixed by storing validated string values instead of annotated boolean aliases. No casts added.
+
+## Comparison and stricter domain compilation
+
+- f258628: 36 exact preference-pair characterization cases, ordered comparison and canonical answer-key tests passed before extraction. `tsconfig.domain.json` isolates production domain from browser typings and requires noUncheckedIndexedAccess and exactOptionalPropertyTypes; `domain:check` is mandatory in CI and local verify.
+- ProfileComparator delegates role-pair iteration to PracticeComparator, contextual selection to ComparisonAnswerMatcher, and result aggregation to ComparisonSummary. Existing preference-policy constructor remains compatible. No scoring, filtering, interaction order or serialization changes. Domain role vocabularies derive types and validator values from the same constants. Canonical answer-key construction uses explicitly typed branches instead of a type assertion.

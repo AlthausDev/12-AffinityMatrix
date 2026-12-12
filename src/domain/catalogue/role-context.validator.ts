@@ -2,9 +2,9 @@ import { TARGET_SITE_VALUES } from '../profile/profile-answer';
 import { isOneOf } from '../shared/utils/type.utils';
 import { isRecord, isUnknownArray, validateAllowedKeys, ValidationIssue } from '../shared/validator';
 
+import { ROLE_CONTEXT_AXES, TARGET_OWNERS } from './practice';
+
 const CONTEXT_VALUE_KEYS = ['targetSite'] as const;
-const ROLE_CONTEXT_AXES = ['counterpartSex', 'targetSite'] as const;
-const TARGET_OWNERS = ['self', 'partner'] as const;
 
 /** Cross-field invariants of the role's declared contextual axes. */
 export class RoleContextValidator {
