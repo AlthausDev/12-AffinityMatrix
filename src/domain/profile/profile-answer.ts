@@ -103,7 +103,7 @@ export function clonePracticeAnswer(answer: PracticeAnswer): PracticeAnswer {
 export function cloneAnswers(
   answers: Readonly<Record<AnswerKey, PracticeAnswer>>,
 ): Readonly<Record<AnswerKey, PracticeAnswer>> {
-  return Object.fromEntries(
-    Object.entries(answers).map(([key, answer]) => [key, clonePracticeAnswer(answer)]),
-  ) as Record<AnswerKey, PracticeAnswer>;
+  return Object.fromEntries<PracticeAnswer>(
+    Object.entries(answers).map(([key, answer]): [string, PracticeAnswer] => [key, clonePracticeAnswer(answer)]),
+  );
 }

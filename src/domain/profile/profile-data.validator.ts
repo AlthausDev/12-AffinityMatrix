@@ -2,7 +2,8 @@ import { ValidationIssue, Validator } from '../shared/validator';
 import { ProfileMetadata } from './profile-metadata';
 import { profileMetadataValidator } from './profile-metadata.validator';
 import { ProfileAnswers, profileAnswersValidator } from './profile-answers.validator';
-import { PhysicalPreferences, physicalPreferencesValidator } from './physical-preferences';
+import { PhysicalPreferences } from './physical-preferences';
+import { physicalPreferencesValidator } from './physical-preferences.validator';
 
 export interface ProfileDataShape {
   readonly metadata: ProfileMetadata;

@@ -1,4 +1,5 @@
 import { isCatalogueVersion } from '../catalogue/catalogue-version';
+import { isIntegerInRange, isNonBlankString } from '../shared/utils/type.utils';
 import { ValidationIssue } from '../shared/validator';
 import { Profile, PROFILE_SCHEMA_VERSION } from './profile';
 import { ProfileDataValidator } from './profile-data.validator';
@@ -36,12 +37,12 @@ export class ProfileValidator extends ProfileDataValidator<Profile> {
       issues.push({ path: 'schemaVersion', message: 'Profile schema version is unsupported.' });
     }
 
-    if (typeof value['id'] !== 'string' || value['id'].trim().length === 0 || value['id'].length > PROFILE_ID_MAX_LENGTH) {
+    if (!isNonBlankString(value['id']) || value['id'].length > PROFILE_ID_MAX_LENGTH) {
       issues.push({ path: 'id', message: 'Profile id must be a non-empty string.' });
     }
 
     const revision: unknown = value['revision'];
-    if (typeof revision !== 'number' || !Number.isInteger(revision) || revision < 1) {
+    if (!isIntegerInRange(revision, 1)) {
       issues.push({ path: 'revision', message: 'Profile revision must be a positive integer.' });
     }
 

@@ -1,19 +1,16 @@
-import { isOneOf } from '../shared/utils/type.utils';
 import { isStableId } from '../shared/stable-id';
 import { isUnknownArray, ValidationIssue, Validator } from '../shared/validator';
-import { Practice, ROLE_PERSPECTIVES } from './practice';
+import { Practice } from './practice';
 import { validateCatalogueDescription, validateCatalogueLabel } from './catalogue-text.validation';
-import { roleApplicabilityValidator } from './role-applicability.validator';
-import { roleContextValidator } from './role-context.validator';
+import { PracticeRoleValidator, practiceRoleValidator } from './practice-role.validator';
 
 const PRACTICE_KEYS = ['id', 'categoryId', 'label', 'description', 'roles', 'compatibleRolePairs'] as const;
-const ROLE_KEYS = [
-  'id', 'label', 'perspective', 'applicability', 'contextAxes', 'contextValues', 'targetOwner',
-] as const;
 const COMPATIBILITY_PAIR_KEYS = ['leftRoleId', 'rightRoleId'] as const;
 const MAX_ROLES_PER_PRACTICE = 32;
 
 export class PracticeValidator extends Validator<Practice> {
+  constructor(private readonly roleValidator: PracticeRoleValidator = practiceRoleValidator) { super(); }
+
   override validate(value: unknown): readonly ValidationIssue[] {
     if (!this.isRecord(value)) return [{ path: '', message: 'Practice must be an object.' }];
     const issues = this.validateAllowedKeys(value, PRACTICE_KEYS);
@@ -29,7 +26,10 @@ export class PracticeValidator extends Validator<Practice> {
     }
 
     const roleIds = new Set<string>();
-    roles.forEach((role, index) => issues.push(...this.validateRole(role, index, roleIds)));
+    roles.forEach((role, index) => {
+      issues.push(...this.roleValidator.validate(role, `roles.${index}`, roleIds));
+      if (this.isRecord(role) && isStableId(role['id'])) roleIds.add(role['id']);
+    });
 
     const pairs = value['compatibleRolePairs'];
     if (!isUnknownArray(pairs)) {
@@ -38,27 +38,6 @@ export class PracticeValidator extends Validator<Practice> {
     }
     const seenPairs = new Set<string>();
     pairs.forEach((pair, index) => issues.push(...this.validateCompatibilityPair(pair, index, roleIds, seenPairs)));
-    return issues;
-  }
-
-  private validateRole(value: unknown, index: number, roleIds: Set<string>): ValidationIssue[] {
-    const path = `roles.${index}`;
-    if (!this.isRecord(value)) return [{ path, message: 'Role must be an object.' }];
-    const issues = this.validateAllowedKeys(value, ROLE_KEYS, path);
-    const id = value['id'];
-    if (!isStableId(id)) issues.push({ path: `${path}.id`, message: 'Role id must be a stable lowercase identifier.' });
-    else if (roleIds.has(id)) issues.push({ path: `${path}.id`, message: 'Role ids must be unique within a practice.' });
-    else roleIds.add(id);
-
-    issues.push(...validateCatalogueLabel(value['label'], `${path}.label`));
-    if (!isOneOf(value['perspective'], ROLE_PERSPECTIVES)) {
-      issues.push({ path: `${path}.perspective`, message: 'Role perspective uses an unsupported value.' });
-    }
-
-    if (value['applicability'] !== undefined) {
-      issues.push(...roleApplicabilityValidator.validate(value['applicability'], `${path}.applicability`));
-    }
-    issues.push(...roleContextValidator.validate(value, path));
     return issues;
   }
 

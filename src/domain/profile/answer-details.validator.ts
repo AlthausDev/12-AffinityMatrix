@@ -1,5 +1,5 @@
 import { isStableId } from '../shared/stable-id';
-import { isOneOf, isRecord, isUnknownArray } from '../shared/utils/type.utils';
+import { isNonBlankString, isOneOf, isRecord, isUnknownArray } from '../shared/utils/type.utils';
 import { ValidationIssue } from '../shared/validation/validation-contract';
 import { validateAllowedKeys } from '../shared/validation/validation.utils';
 import {
@@ -31,7 +31,7 @@ export class AnswerDetailsValidator {
     if (initiative !== undefined && !isOneOf(initiative, INITIATIVE_PREFERENCE_VALUES)) issues.push({ path: `${detailsPath}.initiative`, message: 'Initiative preference uses an unsupported value.' });
     if (dependsOn !== undefined) {
       if (preference !== 'depends') issues.push({ path: `${detailsPath}.dependsOn`, message: 'A dependency note only applies to a depends answer.' });
-      if (typeof dependsOn !== 'string' || dependsOn.trim().length === 0) issues.push({ path: `${detailsPath}.dependsOn`, message: 'Dependency note must be non-empty when provided.' });
+      if (!isNonBlankString(dependsOn)) issues.push({ path: `${detailsPath}.dependsOn`, message: 'Dependency note must be non-empty when provided.' });
       else if (dependsOn.length > DEPENDS_ON_MAX_LENGTH) issues.push({ path: `${detailsPath}.dependsOn`, message: `Dependency note cannot exceed ${DEPENDS_ON_MAX_LENGTH} characters.` });
     }
     if (refinements !== undefined) issues.push(...this.validateRefinements(detailsPath, refinements));
