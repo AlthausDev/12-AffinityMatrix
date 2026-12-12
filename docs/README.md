@@ -1,0 +1,27 @@
+# DesireSync documentation
+
+Start with the current architecture and roadmap. Versioned audit reports are historical evidence; they may reference old source paths. The source migration maps connect those paths to the current layout.
+
+## Current design
+
+- [Engineering architecture and naming principles](engineering-architecture-0.4.md)
+- [Architecture, contracts and storage formats](architecture.md)
+- [Roadmap 0.4](roadmap-0.4.md)
+- [Catalogue semantics and insights](catalogue-insights.md)
+
+## Source navigation
+
+- [Angular source organization](angular-source-organization.md)
+- [Global stylesheet organization and cascade](stylesheet-organization.md)
+- [Domain, application, infrastructure and presentation migration map](source-organization-0.4.1.md)
+
+## Versioned review evidence
+
+- [0.4.0 baseline](refactor-baseline-0.4.md)
+- [Architecture audit](architecture-review-0.4.md)
+- [Angular audit](angular-review-0.4.md)
+- [Catalogue inventory and semantic audit](catalogue-audit-0.4.md)
+- [Quality controls and initial metrics](quality-controls-0.4.md)
+- [0.4.1 domain refactor and second review](domain-refactor-0.4.1.md)
+
+For the current local quality gate run `npm run verify`. No historical audit is rewritten solely to make its recorded evidence look current.

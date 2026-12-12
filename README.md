@@ -41,6 +41,19 @@ The project keeps domain rules independent from Angular and browser APIs. The cu
 
 The detailed dependency rules, aggregate boundaries, versioning rules, localization rules, and extension points are documented in [docs/architecture.md](docs/architecture.md).
 
+## Source layout and documentation
+
+| Location | Ownership |
+| --- | --- |
+| `src/domain` | Business models, invariants, validators and policies |
+| `src/application` | Use cases and outbound ports |
+| `src/infrastructure` | Persistence, codecs, catalogue data and concrete adapters |
+| `src/app` | Angular routes, state, DI, features and presentation |
+| `src/styles` | Global CSS in explicit cascade order; component styles stay with their owners |
+| `scripts/quality` | Static architecture, dependency and quality tooling |
+
+See the [documentation index](docs/README.md) for the architecture, roadmap, quality evidence and migration maps.
+
 ## Stack
 
 - Angular 22
@@ -54,11 +67,17 @@ The detailed dependency rules, aggregate boundaries, versioning rules, localizat
 ## Local development
 
 ```bash
-npm install
+npm ci
 npm start
 ```
 
-Run the test suite with:
+Run the complete local quality gate with:
+
+```bash
+npm run verify
+```
+
+Run only the test suite with:
 
 ```bash
 npm test

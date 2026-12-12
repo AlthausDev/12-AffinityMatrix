@@ -2,8 +2,8 @@ import {
   CATALOGUE_INSIGHT_TAGS as CATALOGUE_CORE_INSIGHT_TAGS,
   CATALOGUE_V3_PRACTICE_INSIGHTS as CATALOGUE_CORE_PRACTICE_INSIGHTS,
 } from './insights-core';
-import { applyCatalogueInsightClosingPass } from './insights-closing-pass';
-import { applyCatalogueInsightFinalPass } from './insights-final-pass';
+import { applyCatalogueInsightClosingPass } from './replacement-signals';
+import { applyCatalogueInsightFinalPass } from './signal-compaction-and-additions';
 import {
   applyManualInsightReview,
   MANUAL_REVIEW_INSIGHT_TAGS,

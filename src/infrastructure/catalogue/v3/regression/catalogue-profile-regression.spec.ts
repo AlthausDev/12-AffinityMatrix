@@ -7,7 +7,7 @@ import { AnswerKey, createAnswerKey, PracticeAnswer } from '../../../../domain/p
 import { Sex } from '../../../../domain/profile/models/profile-metadata';
 import { createProfile, Profile } from '../../../../domain/profile/models/profile';
 import { profileValidator } from '../../../../domain/profile/validation/profile.validator';
-import { VersionedProfileCodeCodec } from '../../../serialization/profile-codec';
+import { VersionedProfileCodeCodec } from '../../../serialization/versioned-profile-codec';
 import { CURRENT_CATALOGUE_SNAPSHOT } from '../catalogue';
 
 const timestamp = '2026-12-12T00:00:00.000Z';

@@ -4,8 +4,8 @@ import {
 } from '../../application/profile/ports/profile-repository';
 import { Profile, ProfileId } from '../../domain/profile/models/profile';
 import { DomainValidationError } from '../../domain/shared/validator';
-import { ProfileStoreMigrator } from './profile-store-migration';
-import { PROFILE_STORE_VERSION, StoredProfilesV6 } from './profile-store';
+import { ProfileStoreMigrator } from './stored-profiles-migration';
+import { PROFILE_STORE_VERSION, StoredProfilesV6 } from './stored-profiles';
 import { StoredProfilesValidator, storedProfilesValidator } from './stored-profiles.validator';
 
 export const DEFAULT_PROFILE_STORAGE_KEY = 'preference-profile-store';

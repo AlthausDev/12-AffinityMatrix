@@ -107,9 +107,9 @@ The table is a migration map. Historical audit documents retain their original s
 | src/infrastructure/catalogue/catalogue-v3-semantics-regression.spec.ts | src/infrastructure/catalogue/v3/regression/catalogue-semantics-regression.spec.ts |
 | src/infrastructure/catalogue/catalogue-v3.spec.ts | src/infrastructure/catalogue/v3/regression/catalogue.spec.ts |
 | src/infrastructure/catalogue/catalogue-v3.ts | src/infrastructure/catalogue/v3/catalogue.ts |
-| src/infrastructure/catalogue/v3/catalogue-insights-closing-pass.ts | src/infrastructure/catalogue/v3/insights/insights-closing-pass.ts |
+| src/infrastructure/catalogue/v3/catalogue-insights-closing-pass.ts | src/infrastructure/catalogue/v3/insights/replacement-signals.ts |
 | src/infrastructure/catalogue/v3/catalogue-insights-core.ts | src/infrastructure/catalogue/v3/insights/insights-core.ts |
-| src/infrastructure/catalogue/v3/catalogue-insights-final-pass.ts | src/infrastructure/catalogue/v3/insights/insights-final-pass.ts |
+| src/infrastructure/catalogue/v3/catalogue-insights-final-pass.ts | src/infrastructure/catalogue/v3/insights/signal-compaction-and-additions.ts |
 | src/infrastructure/catalogue/v3/catalogue-insights-manual-review.ts | src/infrastructure/catalogue/v3/insights/insights-manual-review.ts |
 | src/infrastructure/catalogue/v3/catalogue-insights-noise-cleanup.ts | src/infrastructure/catalogue/v3/insights/insights-noise-cleanup.ts |
 | src/infrastructure/catalogue/v3/catalogue-insights-questionnaire-followup.ts | src/infrastructure/catalogue/v3/insights/insights-questionnaire-followup.ts |
@@ -175,3 +175,11 @@ The table is a migration map. Historical audit documents retain their original s
 | src/infrastructure/catalogue/v3/content/social.ts | src/infrastructure/catalogue/v3/content/seeds/groups-roleplay-and-exhibition.ts |
 | src/infrastructure/catalogue/v3/content/soft.ts | src/infrastructure/catalogue/v3/content/seeds/affection-appearance-and-touch.ts |
 | src/infrastructure/catalogue/v3/content/types.ts | src/infrastructure/catalogue/v3/content/catalogue-seed.ts |
+| src/infrastructure/persistence/profile-store.ts | src/infrastructure/persistence/stored-profiles.ts |
+| src/infrastructure/persistence/profile-store-migration.ts | src/infrastructure/persistence/stored-profiles-migration.ts |
+| src/infrastructure/serialization/profile-codec.ts | src/infrastructure/serialization/versioned-profile-codec.ts |
+| src/infrastructure/serialization/profile-codec.spec.ts | src/infrastructure/serialization/versioned-profile-codec.spec.ts |
+
+## Follow-up naming review
+
+Storage models are `stored-profiles.ts`, migrations are `stored-profiles-migration.ts`, and the concrete serialization adapter is `versioned-profile-codec.ts` (the application port retains `profile-codec.ts`). The Angular `profile.store.ts` remains the reactive state adapter. Semantic stages with clear responsibilities now use `signal-compaction-and-additions.ts` and `replacement-signals.ts`. Names of mixed historical review stages remain until the content pipeline is consolidated with full equivalence tests. No changes to identifiers, exported declarations, invocation order, or rules.

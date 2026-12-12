@@ -1,6 +1,6 @@
 import { createAnswerKey } from '../../domain/profile/models/profile-answer';
 import { createProfile } from '../../domain/profile/models/profile';
-import { ProfileCodeError, VersionedProfileCodeCodec } from './profile-codec';
+import { ProfileCodeError, VersionedProfileCodeCodec } from './versioned-profile-codec';
 import { ProfilePayloadDecoderRegistry } from './profile-payload-decoder';
 
 const codec = new VersionedProfileCodeCodec();

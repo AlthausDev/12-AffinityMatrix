@@ -17,6 +17,10 @@ Current legacy presentation/domain and infrastructure/domain imports require a s
 - Abstract classes and interfaces express real contracts. Inheritance establishes stable patterns; composition assembles behavior. Explicit types, immutability and validation of unknown input at boundaries remain mandatory.
 - Readability is hierarchical: understand the flow at the coordinating level, inspect specialized implementations only when needed. Size is a signal, not a fixed threshold.
 
+## Source organization and naming
+
+Use bounded-area folders first; introduce models, validation, policies, ports or adapters only where there is a real group of responsibilities. Filenames describe the responsibility, not the chronology of a patch. Distinguish abstract ports, concrete adapters, persisted records and reactive presentation state. Keep tests next to their subject, except catalogue-wide regression suites. Preserve existing file names where they already explain the contract, and avoid moving code between logical layers simply to tidy directories. Historical content transformations keep their ordering until semantic equivalence is demonstrated. See the [source migration map](source-organization-0.4.1.md) and [documentation index](README.md).
+
 ## Delivery order
 
 Harden domain first (0.4.1), application use cases and boundaries (0.4.2), infrastructure adapters (0.4.3), Angular state and presentation (0.4.4), CSS ownership (0.4.5). Angular signals, DI, lazy loading, reusable components and directives are welcome within presentation. CSS design is delegated: cohesive design tokens, base styles, layouts, encapsulated component styles and reusable visual utilities. Do not mix business logic with presentation or change product semantics in refactor commits.

@@ -1,6 +1,6 @@
 import { ProfileValidator, profileValidator } from '../../domain/profile/validation/profile.validator';
 import { ValidationIssue, Validator } from '../../domain/shared/validator';
-import { MAX_STORED_PROFILES, PROFILE_STORE_VERSION, StoredProfilesV6 } from './profile-store';
+import { MAX_STORED_PROFILES, PROFILE_STORE_VERSION, StoredProfilesV6 } from './stored-profiles';
 
 const STORE_KEYS = ['version', 'profiles'] as const;
 
