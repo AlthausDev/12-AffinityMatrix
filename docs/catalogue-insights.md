@@ -1,5 +1,7 @@
 # Catalogue insight signals (0.2 foundation)
 
+> Historical foundation document. The executed final V3 inventory on 2026-12-12 has **23 categories, 94 subcategories and 507 practices**; the extra category separates accessories/equipment from purpose-made toys. See [0.4 catalogue audit](catalogue-audit-0.4.md) for the current measured projection. The migration narrative below describes an earlier state, not the current counts.
+
 The catalogue can attach hidden semantic signals to stable practice ids without changing answer identity, profile persistence, comparison semantics or export format.
 
 These signals are groundwork for a future **orientative** trends/profile view. They are not a psychological assessment and they do not score a user by themselves.

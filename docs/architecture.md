@@ -11,7 +11,7 @@ infrastructure -> application/domain
 
 The domain must not depend on Angular, browser APIs, persistence, routing, or presentation details. The application layer defines use cases and ports. Infrastructure implements those ports. Angular is the composition and presentation layer.
 
-`npm run architecture:check` enforces these layer dependencies and rejects direct browser-global access from domain/application code. CI runs this check before unit tests and the production build. Catalogue V3 content lives under `infrastructure/catalogue/v3/content`, so its dependencies are covered by the same mechanical architecture guard rather than living in an unguarded source root.
+`npm run architecture:check` enforces these layer dependencies using resolved TypeScript AST imports and rejects direct browser-global access from domain/application code. See [0.4 architecture review](architecture-review-0.4.md) for the stricter policy and its limits. CI runs this check before unit tests and the production build. Catalogue V3 content lives under `infrastructure/catalogue/v3/content`, so its dependencies are covered by the same mechanical architecture guard rather than living in an unguarded source root.
 
 ## Current patterns
 
@@ -76,7 +76,7 @@ Stable practice and role ids survive label-only changes. A semantic split may re
 
 Profiles record `catalogueVersion` independently of schema version. Catalogue snapshots are historical: once shipped, their question semantics and version numbers must not change.
 
-Catalogue V2 introduced role-declared `counterpartSex` axes. Catalogue V3 expands the catalogue to 17 ordered categories and a broad modular practice set, and adds role-declared `targetSite` values plus `targetOwner`. The static V3 seed is split into thematic modules under infrastructure and is transformed into the domain `CatalogueSnapshot` by shared practice builders. Future catalogue expansion should normally be a data addition, not a questionnaire-component change.
+Catalogue V2 introduced role-declared `counterpartSex` axes. Catalogue V3 initially expanded the catalogue to 17 ordered categories (the final projection now has 23; see [0.4 catalogue audit](catalogue-audit-0.4.md)) and a broad modular practice set, and adds role-declared `targetSite` values plus `targetOwner`. The static V3 seed is split into thematic modules under infrastructure and is transformed into the domain `CatalogueSnapshot` by shared practice builders. Future catalogue expansion should normally be a data addition, not a questionnaire-component change.
 
 The category order is editorial, from softer/general intimacy toward more intense/edge practices. It is not a risk score. Risk or safety classification, if introduced later, must be modelled as a separate explicit concept.
 
