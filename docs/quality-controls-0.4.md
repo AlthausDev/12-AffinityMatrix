@@ -81,3 +81,22 @@ Concrete review candidates from the production clone log: profile-store-migratio
 - Security: review dependency audit and static rules for DOM/HTML sinks; later verify deployed headers. No real user profile data in any report.
 - Architecture: compare diagnostic module graph against the current architecture guard, then strengthen enforcement separately with tests.
 - Performance: benchmark synthetic profiles, not production user information.
+
+## Calculation and security audit (2026-12-12)
+
+[CI 48993968176](https://github.com/AlthausDev/12-AffinityMatrix/actions/runs/48993968176), e2127e5. The synthetic calculation fixture constructs canonical answer opportunities from final V3 and cycles through the existing preference states. Sparse takes every tenth opportunity; full contains all 1,435. Each operation is repeated for equality and timed over 15 repetitions (median; no timing gate). Questionnaire projection applies the normal filtering policy. These are CI/jsdom compute timings, not browser end-to-end performance.
+
+| Operation | 144 answers (ms) | 1,435 answers (ms) |
+| --- | ---: | ---: |
+| Questionnaire summaries | 4.485 | 3.138 |
+| Distribution | 0.013 | 0.451 |
+| Role analysis plus coordinates | 1.291 | 4.022 |
+| Semantic insights, themes and maps | 0.681 | 1.974 |
+
+Timing variability, warm-up, runner scheduling and execution environment affect these results. Do not conclude questionnaire speed improves with more answers from one run. Repeat on the same setup before comparing.
+
+AST security-candidate scan returned no matches for the implemented literal DOM HTML sinks, sanitizer bypass calls, dynamic execution or inline template HTML bindings. This is not a full XSS audit: no dataflow analysis, arbitrary computed names, external HTML templates, URL review, dependency exploitability or browser verification.
+
+[npm advisory inventory](https://github.com/AlthausDev/12-AffinityMatrix/actions/runs/48993968135/job/150694692076) completed. Runtime npm audit: 2 high (direct @angular/router, transitive zod); all dependencies: 10 moderate, 8 high, 4 critical, 22 total including runtime. Counts are registry reports, not a confirmed exploitable vulnerability in DesireSync. Both npm audit commands returned exit 1; the workflow is informational and success means the report was obtained, not that dependencies are safe. Prioritize compatible dependency remediation in a separate reviewed change, re-run audit and CI, avoid --force. Public deployment blocked until high/critical findings are remediated or explicitly risk-assessed.
+
+Verification: 313/313 app tests, 5/5 quality-tool tests, 240 TS files checked, initial production bundle 494.91 kB. No production source changes.
