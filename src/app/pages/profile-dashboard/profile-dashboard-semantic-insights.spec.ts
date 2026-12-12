@@ -63,6 +63,51 @@ describe('semantic dashboard insights', () => {
     expect(connection?.score).toBe(59);
   });
 
+  it('characterizes the current scope weighting without changing it', () => {
+    const profile = createProfile({
+      id: 'synthetic-asymmetric-scope',
+      now: '2026-12-12T00:00:00.000Z',
+      answers: {
+        [createAnswerKey('shared', 'give', { counterpartSex: 'male' })]: {
+          practiceId: 'shared', roleId: 'give', scope: { counterpartSex: 'male' }, preference: 'favorite',
+        },
+        [createAnswerKey('shared', 'give', { counterpartSex: 'female' })]: {
+          practiceId: 'shared', roleId: 'give', scope: { counterpartSex: 'female' }, preference: 'favorite',
+        },
+        [createAnswerKey('shared', 'receive')]: {
+          practiceId: 'shared', roleId: 'receive', preference: 'not-interested',
+        },
+      },
+    });
+    // Current behavior averages all answered scopes, not equally weighted roles.
+    expect(buildSemanticInsights(profile, tags, practiceInsights)[0]).toMatchObject({
+      score: 67, evidenceCount: 1,
+    });
+  });
+
+  it('characterizes multi-tag score weighting separately from unique evidence', () => {
+    const profile = createProfile({
+      id: 'synthetic-overlap',
+      now: '2026-12-12T00:00:00.000Z',
+      answers: {
+        [createAnswerKey('shared', 'mutual')]: {
+          practiceId: 'shared', roleId: 'mutual', preference: 'not-interested',
+        },
+        [createAnswerKey('second', 'mutual')]: {
+          practiceId: 'second', roleId: 'mutual', preference: 'favorite',
+        },
+      },
+    });
+    const theme = {
+      id: 'synthetic-theme', en: 'Test', es: 'Prueba',
+      descriptionEn: 'Test', descriptionEs: 'Prueba',
+      tags: ['connection', 'intensity'] as const,
+    };
+    const result = buildSemanticThemes(buildSemanticInsights(profile, tags, practiceInsights), [theme]);
+    // Tag scores 33 and 100 with weights 1.5 and 1 => 60, rather than a unique-practice mean of 50.
+    expect(result[0]).toMatchObject({ score: 60, evidenceCount: 2 });
+  });
+
   it('does not turn negative answers into affinity for an opposite semantic signal', () => {
     const profile = createProfile({
       id: 'negative-profile',
