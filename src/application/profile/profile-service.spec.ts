@@ -166,3 +166,54 @@ describe('ProfileService', () => {
     expect(updated?.catalogueVersion).toBe(4);
   });
 });
+
+describe('Profile mutation contract', () => {
+  const setup = () => {
+    const repository = new MemoryProfileRepository();
+    const clock = new FixedClock();
+    const service = new ProfileService(repository, new ProfileFactory(new SequentialIds()), clock);
+    return { repository, clock, service };
+  };
+
+  it('does not write or advance revisions for missing profiles or absent answers', async () => {
+    const { repository, service, clock } = setup();
+    const save = vi.spyOn(repository, 'save');
+    const remove = vi.spyOn(repository, 'delete');
+    const now = vi.spyOn(clock, 'now');
+    const current = await service.create({ alias: 'Synthetic' });
+    save.mockClear();
+    now.mockClear();
+    expect(await service.removeAnswer(current.id, 'missing', 'role')).toBe(current);
+    expect(await service.duplicate('missing')).toBeUndefined();
+    expect(await service.updateProfile('missing', {}, { filterQuestionnaireByMetadata: true })).toBeUndefined();
+    expect(await service.upsertAnswer('missing', { practiceId: 'practice', roleId: 'role', preference: 'like' })).toBeUndefined();
+    expect(await service.removeAnswer('missing', 'practice', 'role')).toBeUndefined();
+    await service.delete('missing');
+    expect(save).not.toHaveBeenCalled();
+    expect(remove).not.toHaveBeenCalled();
+    expect(now).not.toHaveBeenCalled();
+  });
+
+  it('preserves omitted physical preferences and clears them only when explicitly empty', async () => {
+    const { service } = setup();
+    const current = await service.create({}, undefined, { group: { option: 5 } });
+    const updated = await service.updateProfile(current.id, {}, current.settings);
+    expect(updated?.physicalPreferences).toEqual({ group: { option: 5 } });
+    expect(updated?.physicalPreferences).not.toBe(current.physicalPreferences);
+    const cleared = await service.updateProfile(current.id, {}, current.settings, {});
+    expect(cleared?.physicalPreferences).toBeUndefined();
+    expect(Object.hasOwn(cleared ?? {}, 'physicalPreferences')).toBe(false);
+    expect(cleared?.revision).toBe(3);
+  });
+
+  it('propagates optimistic concurrency errors instead of retrying against stale data', async () => {
+    const { repository, service } = setup();
+    const current = await service.create({});
+    const error = new ProfileConcurrencyError();
+    const save = vi.spyOn(repository, 'save').mockRejectedValueOnce(error);
+    await expect(service.upsertAnswer(current.id, { practiceId: 'practice', roleId: 'role', preference: 'like' })).rejects.toBe(error);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ revision: 2 }), 1);
+    expect(await service.findById(current.id)).toBe(current);
+  });
+});

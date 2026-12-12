@@ -209,3 +209,52 @@ describe('QuestionnaireService', () => {
     expect(service.getCatalogueRelationship(snapshot, candidate)).toBe('profile-older');
   });
 });
+
+
+describe('Questionnaire projection contract', () => {
+  it('keeps category summary and detail counts identical across metadata and filter modes', () => {
+    for (const sex of ['male', 'female'] as const) {
+      for (const orientation of ['heterosexual', 'homosexual', 'bisexual'] as const) {
+        for (const filterQuestionnaireByMetadata of [true, false]) {
+          for (const includeFiltered of [true, false]) {
+            const current = {
+              ...profile(sex, orientation),
+              settings: { filterQuestionnaireByMetadata },
+              answers: {
+                [createAnswerKey('kissing', 'mutual', { counterpartSex: 'male' })]: {
+                  practiceId: 'kissing', roleId: 'mutual',
+                  scope: { counterpartSex: 'male' as const }, preference: 'boundary' as const,
+                },
+              },
+            };
+            for (const summary of service.getCategorySummaries(snapshot, current, includeFiltered)) {
+              const view = service.getCategory(snapshot, current, summary.category.id, includeFiltered);
+              expect(view).toBeDefined();
+              const { practices = [], ...counts } = view ?? {};
+              expect(counts).toEqual(summary);
+              expect(practices.length).toBe(summary.total);
+              expect(practices.filter(item => item.roles.some(role => role.answer)).length).toBe(summary.answered);
+            }
+          }
+        }
+      }
+    }
+  });
+
+  it('preserves hidden-only answers, empty categories and unknown category navigation', () => {
+    const current = {
+      ...profile('female', 'heterosexual'),
+      answers: {
+        [createAnswerKey('kissing', 'mutual', { counterpartSex: 'female' })]: {
+          practiceId: 'kissing', roleId: 'mutual', scope: { counterpartSex: 'female' as const }, preference: 'like' as const,
+        },
+      },
+    };
+    expect(service.getCategory(snapshot, current, 'general')).toMatchObject({ answered: 0, total: 1, filtered: 1 });
+    expect(service.getCategory(snapshot, current, 'general', true)).toMatchObject({ answered: 1, total: 1, filtered: 1 });
+    const empty = { ...snapshot, catalogue: { ...snapshot.catalogue, practices: [] } };
+    expect(service.getCategory(empty, current, 'general')).toMatchObject({ answered: 0, total: 0, filtered: 0, completionPercentage: 0, practices: [] });
+    expect(service.getCategory(snapshot, current, 'unknown')).toBeUndefined();
+    expect(service.getNeighbours(snapshot, 'unknown')).toEqual({});
+  });
+});
