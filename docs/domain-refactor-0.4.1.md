@@ -17,6 +17,60 @@ Pending browser checks and security remediation remain tracked separately in #20
 
 After implementation is complete, perform a second full review iteration. Do not merge this branch into develop_0.4.0.0 until Sam explicitly authorizes integration after that review.
 
+## Final second-pass review (2026-12-12)
+
+Status: **domain implementation and second source review complete; waiting for local browser verification and explicit integration authorization.** Verified code head: d4ee12eeb01efb8cfd8a4308882cf9b1f591b9dd. Parent develop_0.4.0.0 remains 867d6a8bdd3871d4785cf191b2e7c7be71be7a76; no merge performed.
+
+### Reviewed and adjusted
+
+- Reviewed production models, validation contracts, catalogue and visibility/scope policies, comparison matching/aggregation, shared type/identity utilities and the adjacent portable-profile contract. Preserve coherent specialists rather than extract by line count. Existing template-method and composition contracts remain; no speculative hierarchy.
+- d454e84: reject non-record class instances and sparse catalogue arrays, validate the optional taxonomy fields already declared in the domain model, compare canonical timestamps by their actual instants and correct empty path-prefix handling. Taxonomy validation assumes globally unique subcategory identifiers and order uniqueness within each category. Flat historical and current snapshots remain valid. No catalogue content changes.
+- 4c6203e: use focused validation imports in the core; leave the legacy shared validation entry point for existing infrastructure adapters. Single source for stable-id length. Architecture gate now rejects production dependency cycles, computed dynamic imports and new unlayered source; the existing main.ts bootstrap can only import presentation within the project.
+- d4ee12e: two full-catalogue synthetic regression tests exercise all 1,435 canonical answer keys, profile validation, P6 export/restore, default metadata minimization, deterministic comparison, symmetry of counts and affinity bounds. All 36 preference combinations remain characterized. No scoring or serialized format changes.
+
+### Verified evidence
+
+[CI](https://github.com/AlthausDev/12-AffinityMatrix/actions/runs/49007572305) and [quality audit](https://github.com/AlthausDev/12-AffinityMatrix/actions/runs/49007572302), all four jobs successful at the code head.
+
+| Metric | Parent baseline | Reviewed code |
+| --- | ---: | ---: |
+| Application tests | 313 | 391 |
+| Tooling tests | 5 | 9 |
+| Type assertions excluding as const | 76 | 50 |
+| Explicit any | 0 | 0 |
+| Non-null assertions | 5 | 5 |
+| Production module cycle groups | 0 | 0 |
+| Initial production bundle | 494.91 kB | 496.56 kB |
+| Domain catalogue lines coverage | 89.58% | 94.88% |
+| Domain comparison lines coverage | 97.72% | 97.97% |
+| Domain profile lines coverage | 81.62% | 97.12% |
+| Domain shared lines coverage | not recorded | 100% |
+
+Coverage is the existing V8 report scope (executed/instrumented files), not a claim that every possible input is covered. Production domain compiles separately with strict mode, no DOM/ambient package types, checked indexed access, exact optional properties, no unused locals/parameters.
+
+### Retained limits and subsequent work
+
+- The target boundary ratchet still records 85 existing forbidden imports (51 presentation, 34 infrastructure). Remove them in 0.4.2–0.4.4 with actual contracts and explicit composition root, not forwarding aliases. The gate checks resolved static references and literal dynamic imports; it does not prove runtime isolation or all possible dependency mechanisms.
+- Keep the generic Validator<T> trust assertion in one place. AnswerKey's structural template remains broad; canonical equality is checked at runtime in the answer collection. Branded identifiers and whole-application strict optional/indexed-access migration remain separate boundary decisions. Explicit undefined values in in-memory optional properties retain legacy acceptance; serialized JSON omits them. Validation is designed for ordinary data, not hostile executable objects, proxies or all possible custom accessors.
+- Snapshot model and validator remain co-located until the infrastructure caller can migrate without introducing a forbidden dependency. The optional taxonomy validator does not change how the currently published V3 taxonomy is assembled; reconcile that in infrastructure/catalogue work.
+- Security audit success is informational; advisory remediation remains #204. Browser checks, real storage and interaction checks remain #203 and local acceptance. No claim of browser verification or deployment readiness.
+
+### Local acceptance
+
+From the repository, with local work preserved:
+
+```bash
+git fetch origin
+git switch develop_0.4.1.0
+git pull --ff-only origin develop_0.4.1.0
+npm run verify
+npm start
+```
+
+For another device: `npm run start:mobile`. Verify existing local profiles and answers after reload, create/edit/duplicate, questionnaire scopes and filters, dashboard, P6 export/import (both metadata settings), comparator, and mobile/desktop navigation. Use synthetic data for shared test evidence. Do not clear existing storage as part of acceptance. Do not integrate until Sam explicitly authorizes it.
+
+The progress sections below are historical records of intermediate choices, superseded by this reviewed state where they conflict.
+
 ## Progress — 2026-12-12
 
 - c906511: shared profile validator delegates metadata and answer collection; original local/portable contracts preserved.
