@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import ts from 'typescript';
+import { inspectSource } from './source-metrics.mjs';
+import { moduleReferences, cycleGroups } from './dependency-graph.mjs';
+
+const source = (text) => ts.createSourceFile('fixture.ts', text, ts.ScriptTarget.Latest, true);
+
+test('AST metrics separate nested functions and exclude comment/string false positives', () => {
+  const result = inspectSource(source(`
+    // any if
+    const literal = 'any';
+    function outer(value: any): number {
+      if (value && value.ok) return 1;
+      const inner = () => value ? 1 : 0;
+      return inner();
+    }
+    const assertion = literal as string;
+    const constant = 'x' as const;
+    const required = assertion!;
+  `));
+  assert.equal(result.explicitAny, 1);
+  assert.equal(result.typeAssertions, 1);
+  assert.equal(result.nonNullAssertions, 1);
+  assert.deepEqual(result.functions.map(({ name, decisions }) => [name, decisions]), [['outer', 2], ['inner', 1]]);
+});
+
+test('references include side effects, re-exports, import types and literal lazy imports', () => {
+  const result = moduleReferences(source(`
+    import './side';
+    import type { A } from './types';
+    export { B } from './other';
+    type C = import('./dynamic-type').C;
+    const route = () => import('./lazy');
+    const ignored = "import('./fake')";
+  `));
+  assert.deepEqual(result, ['./dynamic-type', './lazy', './other', './side', './types']);
+});
+
+test('dependency cycles return deterministic strongly connected groups including self edges', () => {
+  const graph = new Map([
+    ['a', new Set(['b'])],
+    ['b', new Set(['a', 'c'])],
+    ['c', new Set(['d'])],
+    ['d', new Set(['c'])],
+    ['e', new Set(['e'])],
+    ['f', new Set(['a', 'external'])],
+  ]);
+  assert.deepEqual(cycleGroups(graph), [['a', 'b'], ['c', 'd'], ['e']]);
+});

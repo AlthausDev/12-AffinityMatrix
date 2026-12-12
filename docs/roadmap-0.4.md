@@ -40,7 +40,10 @@ Tests, performance measurement and documentation are cross-cutting, not deferred
 - Maintain local-first, no account, no tracking, no remote processing of intimate profiles. No dependency or service adoption without a concrete reason and privacy assessment.
 - Preserve stable catalogue/role/scope identity, saved answers, storage and portable compatibility. Any necessary semantic change needs explicit versioning and migration analysis, never silent reinterpretation.
 - Keep refactoring and deliberate changes of calculation semantics in separate commits, with characterization tests before changes.
-- Prefer small cohesive modules and explicit contracts. Use patterns when they remove actual coupling or duplication; no speculative framework or class hierarchy.
+- Single responsibility, low coupling, high cohesion, encapsulation, dependency inversion and strict typing are mandatory design constraints.
+- Prefer small cohesive modules and explicit contracts. Use interfaces and abstract classes for clear, reusable contracts; inheritance may establish a stable pattern with minimal shared behavior, while composition assembles independent responsibilities. No speculative framework or class hierarchy.
+- Explicit parameter, return and data-contract types are required at public boundaries and where inference obscures intent. Avoid unjustified any, assertions, magic values and implicit contracts. Validate unknown input at trust boundaries.
+- Keep business rules, scoring and interpretation outside presentation. Prepare the public web deployment with explicit trust boundaries and defense in depth (XSS prevention, CSP, security headers, HTTPS, dependency review). Browser-side separation is not a security boundary.
 - Review actual call sites and profile/export invariants before changing interfaces. Run architecture checks, tests and build for every integrated slice.
 - Preserve visual identity, localization and accessibility. No unrelated feature development.
 - Use synthetic profiles for all benchmarks and regression fixtures; do not export user data to CI or third-party services.

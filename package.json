@@ -9,7 +9,9 @@
     "test": "ng test --watch=false",
     "test:watch": "ng test",
     "architecture:check": "node scripts/check-architecture.mjs",
-    "verify": "npm run architecture:check && npm test && npm run build"
+    "quality:report": "node scripts/quality/report.mjs",
+    "quality:test": "node --test scripts/quality/*.test.mjs",
+    "verify": "npm run architecture:check && npm run quality:test && npm run quality:report && npm test && npm run build"
   },
   "dependencies": {
     "@angular/common": "^22.0.0",
