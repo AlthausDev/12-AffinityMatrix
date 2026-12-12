@@ -173,7 +173,7 @@ import { findRouteParam } from '../../shared/route-param';
       border-radius: 0.55rem;
       background: color-mix(in srgb, var(--surface-elevated) 38%, transparent);
       color: var(--text-secondary);
-      font-size: 0.9em;
+      font-size: 0.8em;
       line-height: 1.48;
     }
     .history-note { margin: 0.35rem 0 0.65rem; font-size: 0.85em; }
