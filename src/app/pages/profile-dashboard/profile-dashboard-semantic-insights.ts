@@ -50,6 +50,8 @@ export interface SemanticCoordinateMapEntry {
   readonly x: number;
   /** Relative balance from -100 (low family) to +100 (high family). */
   readonly y: number;
+  readonly xHasAffinity: boolean;
+  readonly yHasAffinity: boolean;
   readonly evidenceCount: number;
 }
 
@@ -293,6 +295,8 @@ export function buildSemanticCoordinateMaps(
       map,
       x: x.balance,
       y: y.balance,
+      xHasAffinity: x.hasAffinity,
+      yHasAffinity: y.hasAffinity,
       evidenceCount: new Set([...x.evidencePracticeIds, ...y.evidencePracticeIds]).size,
     };
   });
@@ -310,13 +314,14 @@ export function strongestSemanticInsights(
 function axisBalance(
   axis: SemanticAxisDefinition,
   byTag: ReadonlyMap<CatalogueInsightTagId, SemanticInsightEntry>,
-): { readonly balance: number; readonly evidencePracticeIds: readonly string[] } {
+): { readonly balance: number; readonly hasAffinity: boolean; readonly evidencePracticeIds: readonly string[] } {
   const low = familyScore(axis.lowTags, byTag);
   const high = familyScore(axis.highTags, byTag);
   const total = low.score + high.score;
   const balance = total <= 0 ? 0 : Math.round(((high.score - low.score) / total) * 100);
   return {
     balance: Math.max(-100, Math.min(100, balance)),
+    hasAffinity: total > 0,
     evidencePracticeIds: [...new Set([...low.evidencePracticeIds, ...high.evidencePracticeIds])],
   };
 }

@@ -292,3 +292,20 @@ app-catalogue-glossary-page .glossary-search input {
     box-shadow: none !important;
   }
 }
+
+/* Preserve a readable equivalent of the coordinate plane at narrow widths. */
+.profile-dashboard .semantic-coordinate-summary {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.6rem;
+  overflow-wrap: anywhere;
+}
+.profile-dashboard .semantic-coordinate-summary small {
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+@media (max-width: 420px) {
+  .profile-dashboard .semantic-coordinate-plane { display: none; }
+  .profile-dashboard .dashboard-role-spectrum-labels > * { min-width: 0; overflow-wrap: anywhere; }
+}

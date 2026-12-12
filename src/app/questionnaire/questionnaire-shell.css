@@ -12,6 +12,7 @@
   overflow-y: auto;
   box-sizing: border-box;
   overscroll-behavior: contain;
+  scroll-padding-block: var(--questionnaire-top-space) calc(var(--questionnaire-bottom-space) + 1rem);
   padding: var(--questionnaire-top-space) clamp(1rem, 4vw, 3rem)
     calc(var(--questionnaire-bottom-space) + clamp(1rem, 4vw, 3rem));
   background: rgba(10, 14, 29, 0.78);
@@ -357,4 +358,15 @@
   }
   .sequence-arrow-previous { left:1rem; }
   .sequence-arrow-next { right:1rem; }
+}
+
+/* Keep confirmation controls reachable when zoom or a short viewport limits height. */
+.questionnaire-exit-backdrop {
+  overflow-y: auto;
+  align-items: safe center;
+}
+.questionnaire-exit-dialog {
+  min-width: 0;
+  max-height: 100%;
+  overflow-y: auto;
 }

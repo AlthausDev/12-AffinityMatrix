@@ -110,11 +110,13 @@ import {
                         <span>{{ i18n.t('dashboard.semantic.coordinatesCenter') }}</span>
                         <strong>{{ axisLabel(entry.map.x, 'high') }}</strong>
                       </div>
-                      <div class="semantic-relative-rail" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.x, entry.map.x)">
+                      <div class="semantic-relative-rail" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.x, entry.map.x, entry.xHasAffinity)">
                         <span class="semantic-relative-midline" aria-hidden="true"></span>
-                        <span class="semantic-relative-marker" [style.left.%]="coordinateLeft(entry.x)" aria-hidden="true"></span>
+                        @if (entry.xHasAffinity) {
+                          <span class="semantic-relative-marker" [style.left.%]="coordinateLeft(entry.x)" aria-hidden="true"></span>
+                        }
                       </div>
-                      <small>{{ relativeDiagnosis(entry.x, entry.map.x) }}</small>
+                      <small>{{ relativeAxisSummary(entry.x, entry.map.x, entry.xHasAffinity) }}</small>
                     </div>
 
                     <div class="semantic-relative-axis">
@@ -123,11 +125,13 @@ import {
                         <span>{{ i18n.t('dashboard.semantic.coordinatesCenter') }}</span>
                         <strong>{{ axisLabel(entry.map.y, 'high') }}</strong>
                       </div>
-                      <div class="semantic-relative-rail semantic-relative-rail-secondary" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.y, entry.map.y)">
+                      <div class="semantic-relative-rail semantic-relative-rail-secondary" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.y, entry.map.y, entry.yHasAffinity)">
                         <span class="semantic-relative-midline" aria-hidden="true"></span>
-                        <span class="semantic-relative-marker semantic-relative-marker-secondary" [style.left.%]="coordinateLeft(entry.y)" aria-hidden="true"></span>
+                        @if (entry.yHasAffinity) {
+                          <span class="semantic-relative-marker semantic-relative-marker-secondary" [style.left.%]="coordinateLeft(entry.y)" aria-hidden="true"></span>
+                        }
                       </div>
-                      <small>{{ relativeDiagnosis(entry.y, entry.map.y) }}</small>
+                      <small>{{ relativeAxisSummary(entry.y, entry.map.y, entry.yHasAffinity) }}</small>
                     </div>
                   </div>
                 </article>
@@ -150,7 +154,8 @@ import {
                     <strong>{{ coordinateMapLabel(entry) }}</strong>
                     <small>{{ evidenceLabel(entry.evidenceCount) }}</small>
                   </header>
-                  <div class="semantic-coordinate-plane" role="img" [attr.aria-label]="coordinateMapAriaLabel(entry)">
+                  @if (entry.xHasAffinity && entry.yHasAffinity) {
+                  <div class="semantic-coordinate-plane" aria-hidden="true">
                     <span class="semantic-coordinate-axis axis-x" aria-hidden="true"></span>
                     <span class="semantic-coordinate-axis axis-y" aria-hidden="true"></span>
                     <span class="coordinate-label label-left">{{ axisLabel(entry.map.x, 'low') }}</span>
@@ -163,6 +168,11 @@ import {
                       [style.top.%]="coordinateTop(entry.y)"
                       aria-hidden="true"
                     ></span>
+                  </div>
+                  }
+                  <div class="semantic-coordinate-summary">
+                    <small>{{ relativeAxisAriaLabel(entry.x, entry.map.x, entry.xHasAffinity) }}</small>
+                    <small>{{ relativeAxisAriaLabel(entry.y, entry.map.y, entry.yHasAffinity) }}</small>
                   </div>
                 </article>
               }
@@ -318,12 +328,14 @@ export class DashboardSemanticMapComponent {
     return `${this.themeLabel(entry)} · ${this.dimensionEndpointLabel(entry, 'low')} 0% ↔ ${this.dimensionEndpointLabel(entry, 'high')} 100% · ${entry.score}% · ${this.evidenceLabel(entry.evidenceCount)}`;
   }
 
-  relativeAxisAriaLabel(value: number, axis: SemanticAxisDefinition): string {
-    return `${this.axisLabel(axis, 'low')} ↔ ${this.axisLabel(axis, 'high')}: ${this.sensitiveBalance(value)}`;
+  relativeAxisSummary(value: number, axis: SemanticAxisDefinition, hasAffinity: boolean): string {
+    return hasAffinity
+      ? this.relativeDiagnosis(value, axis)
+      : this.text('Sin afinidad positiva suficiente para situar este eje', 'Not enough positive affinity to position this axis');
   }
 
-  coordinateMapAriaLabel(entry: SemanticCoordinateMapEntry): string {
-    return `${this.coordinateMapLabel(entry)} · ${this.axisLabel(entry.map.x, 'low')} ↔ ${this.axisLabel(entry.map.x, 'high')}: ${this.sensitiveBalance(entry.x)}; ${this.axisLabel(entry.map.y, 'low')} ↔ ${this.axisLabel(entry.map.y, 'high')}: ${this.sensitiveBalance(entry.y)}`;
+  relativeAxisAriaLabel(value: number, axis: SemanticAxisDefinition, hasAffinity: boolean): string {
+    return `${this.axisLabel(axis, 'low')} ↔ ${this.axisLabel(axis, 'high')}: ${this.relativeAxisSummary(value, axis, hasAffinity)}`;
   }
 
   evidenceLabel(count: number): string {

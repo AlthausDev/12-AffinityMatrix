@@ -148,7 +148,15 @@ describe('semantic dashboard insights', () => {
     }];
 
     expect(buildSemanticCoordinateMaps(insights, maps)).toEqual([
-      expect.objectContaining({ x: -33, y: -33, evidenceCount: 2 }),
+      expect.objectContaining({ x: -33, y: -33, xHasAffinity: true, yHasAffinity: true, evidenceCount: 2 }),
+    ]);
+
+    // Zero from missing or wholly negative evidence must not be presented as balance.
+    expect(buildSemanticCoordinateMaps(insights.map((entry) => ({ ...entry, score: 0 })), maps)).toEqual([
+      expect.objectContaining({ x: 0, y: 0, xHasAffinity: false, yHasAffinity: false, evidenceCount: 2 }),
+    ]);
+    expect(buildSemanticCoordinateMaps([], maps)).toEqual([
+      expect.objectContaining({ x: 0, y: 0, xHasAffinity: false, yHasAffinity: false, evidenceCount: 0 }),
     ]);
   });
 

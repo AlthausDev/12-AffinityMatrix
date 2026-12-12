@@ -37,7 +37,7 @@ import {
                 'How much of the detected role affinity falls into each form of participation.'
               ) }}</small>
             </div>
-            <span>{{ text('Suma 100%', 'Adds to 100%') }}</span>
+            <span>{{ hasRoleAffinity() ? text('Suma 100%', 'Adds to 100%') : text('Sin afinidad positiva', 'No positive affinity') }}</span>
           </div>
 
           <div class="dashboard-role-composition-rail" role="img" [attr.aria-label]="roleCompositionAriaLabel()">
@@ -77,9 +77,9 @@ import {
                 <div class="dashboard-role-metric">
                   <div class="dashboard-role-metric-label">
                     <span>{{ text('Afinidad', 'Affinity') }}</span>
-                    <strong>{{ entry.affinityPercentage }}% · {{ affinityDescriptor(entry.affinityPercentage) }}</strong>
+                    <strong>{{ entry.answerCount > 0 ? entry.affinityPercentage + '% · ' + affinityDescriptor(entry.affinityPercentage) : text('Sin datos', 'No data') }}</strong>
                   </div>
-                  <div class="dashboard-role-track" role="img" [attr.aria-label]="roleMetricAriaLabel(entry, 'affinity')">
+                  <div class="dashboard-role-track" aria-hidden="true">
                     <span class="dashboard-role-fill dashboard-role-fill-affinity" [style.width.%]="entry.affinityPercentage"></span>
                   </div>
                   <small class="dashboard-role-metric-hint">{{ text('No me interesa ↔ Favorito', 'Not interested ↔ Favorite') }}</small>
@@ -88,7 +88,7 @@ import {
 
               <div class="dashboard-role-row-meta">
                 <span>{{ text('Favoritos en esta familia', 'Favorites in this family') }}</span>
-                <strong>{{ entry.favoritePercentage }}%</strong>
+                <strong>{{ entry.answerCount > 0 ? entry.favoritePercentage + '%' : text('Sin datos', 'No data') }}</strong>
               </div>
             </div>
           }
@@ -115,7 +115,9 @@ import {
               </div>
               <div class="dashboard-role-spectrum-rail">
                 <span class="dashboard-role-spectrum-midline" aria-hidden="true"></span>
-                <span class="dashboard-role-spectrum-marker" [style.left.%]="roleCoordinateLeft()" aria-hidden="true"></span>
+                @if (hasDirectionalAffinity()) {
+                  <span class="dashboard-role-spectrum-marker" [style.left.%]="roleCoordinateLeft()" aria-hidden="true"></span>
+                }
               </div>
               <strong class="dashboard-role-spectrum-diagnosis">{{ roleTrendDiagnosis() }}</strong>
             </div>
@@ -204,7 +206,13 @@ export class DashboardRoleProfileComponent {
     return this.text('muy alta', 'very high');
   }
 
+  readonly hasRoleAffinity = computed(() => this.roleProfile().some((entry) => entry.profileWeightPercentage > 0));
+  readonly hasDirectionalAffinity = computed(() => this.roleProfile().some((entry) =>
+    entry.perspective !== 'neutral' && entry.affinityPercentage > 0,
+  ));
+
   roleProfileDiagnosis(): string {
+    if (!this.hasRoleAffinity()) return this.text('Todavía no hay afinidad positiva que repartir.', 'There is no positive affinity to distribute yet.');
     const entries = this.roleProfile();
     const active = entries.find((entry) => entry.perspective === 'active')?.profileWeightPercentage ?? 0;
     const receptive = entries.find((entry) => entry.perspective === 'receptive')?.profileWeightPercentage ?? 0;
@@ -262,6 +270,7 @@ export class DashboardRoleProfileComponent {
   }
 
   roleCompositionAriaLabel(): string {
+    if (!this.hasRoleAffinity()) return this.text('Sin afinidad positiva que repartir', 'No positive affinity to distribute');
     const values = this.roleProfile()
       .map((entry) => `${this.rolePerspectiveLabel(entry.perspective)} ${entry.profileWeightPercentage}%`)
       .join(', ');
@@ -290,6 +299,11 @@ export class DashboardRoleProfileComponent {
   }
 
   roleTrendDiagnosis(): string {
+    if (!this.hasDirectionalAffinity()) {
+      return this.roleProfileCoordinates().roleEvidenceCount === 0
+        ? this.text('Sin respuestas direccionales', 'No directional answers')
+        : this.text('Sin afinidad direccional positiva', 'No positive directional affinity');
+    }
     return this.balanceDiagnosis(
       this.roleProfileCoordinates().roleBalance,
       this.i18n.t('dashboard.roleProfile.receptive'),
@@ -315,12 +329,12 @@ export class DashboardRoleProfileComponent {
 
   roleSpectrumAriaLabel(): string {
     const coordinates = this.roleProfileCoordinates();
-    return `${this.text('Tendencia activa / receptiva', 'Active / receptive tendency')} · ${this.i18n.t('dashboard.roleProfile.receptive')} ↔ ${this.i18n.t('dashboard.roleProfile.active')}: ${coordinates.roleBalance}`;
+    return `${this.text('Tendencia activa / receptiva', 'Active / receptive tendency')} · ${this.roleTrendDiagnosis()} · ${this.roleDirectionEvidenceLabel()}${this.hasDirectionalAffinity() ? ' · ' + coordinates.roleBalance : ''}`;
   }
 
   initiativeSpectrumAriaLabel(): string {
     const coordinates = this.roleProfileCoordinates();
-    return `${this.text('Preferencia de iniciativa', 'Initiative preference')} · ${this.i18n.t('dashboard.roleProfile.initiativePartner')} ↔ ${this.i18n.t('dashboard.roleProfile.initiativeSelf')}: ${coordinates.initiativeBalance}`;
+    return `${this.text('Preferencia de iniciativa', 'Initiative preference')} · ${this.initiativeTrendDiagnosis()} · ${this.roleInitiativeEvidenceLabel()} · ${coordinates.initiativeBalance}`;
   }
 
   text(es: string, en: string): string {
