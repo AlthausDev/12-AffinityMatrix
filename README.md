@@ -51,10 +51,37 @@ The detailed dependency rules, aggregate boundaries, versioning rules, localizat
 - Vitest
 - Browser local storage for the current persistence layer
 
-## Development approach
+## Local development
+
+```bash
+npm install
+npm start
+```
+
+Run the test suite with:
+
+```bash
+npm test
+```
+
+## Development principles
 
 The project is developed incrementally, keeping catalogue semantics, profile portability, comparison behavior, backwards compatibility, localization, and UI presentation independently maintainable.
 
-## License
+A few rules guide that work:
+
+1. Domain rules should not depend on Angular.
+2. Profile data must remain portable across compatible versions.
+3. New UI features should not silently change catalogue semantics.
+4. Compatibility logic should remain explicit and testable.
+5. Privacy-sensitive data should stay local unless the user deliberately exports or shares it.
+
+## Status
+
+Active personal project. The current priority is refining the catalogue, profile workflow, comparison model, responsive UI and documentation before considering optional persistence or synchronization features.
+
+## License and attribution
 
 Licensed under the [MIT License](LICENSE).
+
+If you reuse substantial parts of DesireSync, please retain the license notice and include a reasonable credit to **Sam Althaus / AlthausDev** and, where practical, a link back to this repository.
