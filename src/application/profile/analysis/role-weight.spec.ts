@@ -1,7 +1,7 @@
-import { Practice } from '../../../../domain/catalogue/models/practice';
-import { createProfile } from '../../../../domain/profile/models/profile';
-import { createAnswerKey } from '../../../../domain/profile/models/profile-answer';
-import { buildRoleProfile } from './dashboard-insights';
+import { Practice } from '../../../domain/catalogue/models/practice';
+import { createProfile } from '../../../domain/profile/models/profile';
+import { createAnswerKey } from '../../../domain/profile/models/profile-answer';
+import { buildRoleProfile } from './profile-analysis';
 
 const practices: readonly Practice[] = [
   {

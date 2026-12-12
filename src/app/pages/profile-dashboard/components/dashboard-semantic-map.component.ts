@@ -1,20 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Profile } from '../../../../domain/profile/models/profile';
-import {
-  CATALOGUE_INSIGHT_TAGS,
-  CATALOGUE_V3_PRACTICE_INSIGHTS,
-} from '../../../../infrastructure/catalogue/v3/insights/insights';
+import { AnalysisProfile } from '../../../../application/profile/analysis/profile-analysis';
+import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-service.token';
 import { TranslationService } from '../../../i18n/translation.service';
 import {
-  buildSemanticCoordinateMaps,
-  buildSemanticInsights,
-  buildSemanticThemes,
   SemanticAxisDefinition,
   SemanticCoordinateMapEntry,
   SemanticInsightEntry,
   SemanticThemeEntry,
-  strongestSemanticInsights,
-} from '../analysis/dashboard-semantic-insights';
+} from '../../../../application/profile/analysis/semantic-analysis';
 
 @Component({
   selector: 'app-dashboard-semantic-map',
@@ -219,18 +212,18 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardSemanticMapComponent {
-  readonly profile = input<Profile | undefined>();
+  readonly profile = input<AnalysisProfile | undefined>();
   readonly i18n = inject(TranslationService);
 
-  readonly insights = computed(() =>
-    buildSemanticInsights(this.profile(), CATALOGUE_INSIGHT_TAGS, CATALOGUE_V3_PRACTICE_INSIGHTS),
-  );
-  readonly themes = computed(() => buildSemanticThemes(this.insights()));
-  readonly highlights = computed(() => strongestSemanticInsights(this.insights(), 10));
+  private readonly analysisService = inject(SEMANTIC_ANALYSIS_SERVICE);
+  private readonly analysis = computed(() => this.analysisService.analyze(this.profile()));
+  readonly insights = computed(() => this.analysis().insights);
+  readonly themes = computed(() => this.analysis().themes);
+  readonly highlights = computed(() => this.analysis().highlights);
   readonly coordinateMaps = computed(() =>
-    buildSemanticCoordinateMaps(this.insights()).filter((entry) => entry.evidenceCount >= 3),
+    this.analysis().coordinateMaps.filter((entry) => entry.evidenceCount >= 3),
   );
-  readonly semanticTagCount = computed(() => CATALOGUE_INSIGHT_TAGS.length);
+  readonly semanticTagCount = computed(() => this.analysis().tagCount);
   readonly hasEvidence = computed(() => this.themes().some((entry) => entry.evidenceCount > 0));
 
   themeLabel(entry: SemanticThemeEntry): string {

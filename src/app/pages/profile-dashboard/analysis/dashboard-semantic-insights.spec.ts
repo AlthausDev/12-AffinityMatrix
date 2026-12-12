@@ -9,7 +9,7 @@ import {
   DASHBOARD_SEMANTIC_THEMES,
   SemanticCoordinateMapDefinition,
   strongestSemanticInsights,
-} from './dashboard-semantic-insights';
+} from '../../../../application/profile/analysis/semantic-analysis';
 
 const tags: readonly CatalogueInsightTagDefinition[] = [
   {

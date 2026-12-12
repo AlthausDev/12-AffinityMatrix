@@ -1,12 +1,12 @@
-import { Practice } from '../../../../domain/catalogue/models/practice';
-import { createProfile } from '../../../../domain/profile/models/profile';
-import { createAnswerKey } from '../../../../domain/profile/models/profile-answer';
+import { Practice } from '../../../domain/catalogue/models/practice';
+import { createProfile } from '../../../domain/profile/models/profile';
+import { createAnswerKey } from '../../../domain/profile/models/profile-answer';
 import {
   buildPreferenceDistribution,
   buildRoleProfile,
   buildRoleProfileCoordinates,
   buildSubcategoryProgress,
-} from './dashboard-insights';
+} from './profile-analysis';
 
 describe('buildPreferenceDistribution', () => {
   it('summarizes saved preferences without treating unanswered questions as neutral', () => {

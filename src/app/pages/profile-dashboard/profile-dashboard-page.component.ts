@@ -17,7 +17,7 @@ import { DashboardSemanticMapComponent } from './components/dashboard-semantic-m
 import {
   buildPreferenceDistribution,
   buildSubcategoryProgress,
-} from './analysis/dashboard-insights';
+} from '../../../application/profile/analysis/profile-analysis';
 
 @Component({
   selector: 'app-profile-dashboard-page',

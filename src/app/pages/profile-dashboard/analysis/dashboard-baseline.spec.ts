@@ -5,8 +5,8 @@ import { AnswerKey, createAnswerKey, PracticeAnswer } from '../../../../domain/p
 import { PREFERENCE_VALUES } from '../../../../domain/profile/models/preference';
 import { CURRENT_CATALOGUE_SNAPSHOT } from '../../../../infrastructure/catalogue/v3/catalogue';
 import { CATALOGUE_INSIGHT_TAGS, CATALOGUE_V3_PRACTICE_INSIGHTS } from '../../../../infrastructure/catalogue/v3/insights/insights';
-import { buildPreferenceDistribution, buildRoleProfile, buildRoleProfileCoordinates } from './dashboard-insights';
-import { buildSemanticInsights, buildSemanticThemes, buildSemanticCoordinateMaps } from './dashboard-semantic-insights';
+import { buildPreferenceDistribution, buildRoleProfile, buildRoleProfileCoordinates } from '../../../../application/profile/analysis/profile-analysis';
+import { buildSemanticInsights, buildSemanticThemes, buildSemanticCoordinateMaps } from '../../../../application/profile/analysis/semantic-analysis';
 
 describe('0.4 synthetic calculation baseline', () => {
   it('records repeatable workload sizes and informational compute timings', () => {

@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { Practice, RolePerspective } from '../../../../domain/catalogue/models/practice';
-import { Profile } from '../../../../domain/profile/models/profile';
 import { TranslationService } from '../../../i18n/translation.service';
 import {
+  AnalysisProfile,
+  RoleAnalysisPractice,
   buildRoleProfile,
   buildRoleProfileCoordinates,
   RoleProfileEntry,
-} from '../analysis/dashboard-insights';
+} from '../../../../application/profile/analysis/profile-analysis';
 
 @Component({
   selector: 'app-dashboard-role-profile',
@@ -163,8 +163,8 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DashboardRoleProfileComponent {
-  readonly profile = input<Profile | undefined>();
-  readonly practices = input<readonly Practice[] | undefined>();
+  readonly profile = input<AnalysisProfile | undefined>();
+  readonly practices = input<readonly RoleAnalysisPractice[] | undefined>();
   readonly i18n = inject(TranslationService);
 
   readonly roleProfile = computed(() => buildRoleProfile(this.profile(), this.practices()));
@@ -173,13 +173,13 @@ export class DashboardRoleProfileComponent {
     this.roleProfile().reduce((sum, entry) => sum + entry.answerCount, 0),
   );
 
-  rolePerspectiveLabel(perspective: RolePerspective): string {
+  rolePerspectiveLabel(perspective: RoleProfileEntry['perspective']): string {
     if (perspective === 'active') return this.i18n.t('dashboard.roleProfile.active');
     if (perspective === 'receptive') return this.i18n.t('dashboard.roleProfile.receptive');
     return this.i18n.t('dashboard.roleProfile.neutral');
   }
 
-  rolePerspectiveDescription(perspective: RolePerspective): string {
+  rolePerspectiveDescription(perspective: RoleProfileEntry['perspective']): string {
     if (perspective === 'active') {
       return this.text('Roles donde tú haces, das, aplicas o diriges la acción.', 'Roles where you do, give, apply, or direct the action.');
     }
@@ -341,7 +341,7 @@ export class DashboardRoleProfileComponent {
     return this.i18n.locale() === 'es' ? es : en;
   }
 
-  private roleProfileFamilyPhrase(perspective: RolePerspective): string {
+  private roleProfileFamilyPhrase(perspective: RoleProfileEntry['perspective']): string {
     if (perspective === 'active') return this.text('de lo activo', 'of active roles');
     if (perspective === 'receptive') return this.text('de lo receptivo', 'of receptive roles');
     return this.text('de lo mutuo/recíproco', 'of mutual/reciprocal roles');

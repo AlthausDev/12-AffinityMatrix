@@ -1,4 +1,4 @@
-import { Preference } from '../../../../domain/profile/models/preference';
+import { Preference } from '../../../domain/profile/models/preference';
 
 /**
  * Shared orientative weight used by dashboard insight views. It intentionally preserves the

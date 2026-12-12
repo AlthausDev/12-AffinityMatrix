@@ -1,8 +1,15 @@
-import { Practice, RolePerspective } from '../../../../domain/catalogue/models/practice';
-import { Profile } from '../../../../domain/profile/models/profile';
-import { InitiativePreference, PracticeAnswer } from '../../../../domain/profile/models/profile-answer';
-import { PREFERENCE_VALUES, Preference } from '../../../../domain/profile/models/preference';
-import { preferenceAffinity } from './profile-preference-affinity';
+import { Practice, PracticeRole, RolePerspective } from '../../../domain/catalogue/models/practice';
+import { Profile } from '../../../domain/profile/models/profile';
+import { InitiativePreference, PracticeAnswer } from '../../../domain/profile/models/profile-answer';
+import { PREFERENCE_VALUES, Preference } from '../../../domain/profile/models/preference';
+import { preferenceAffinity } from './preference-affinity';
+
+/** Inputs contain only the data the analysis needs, not persistence or UI state. */
+export type AnalysisProfile = Pick<Profile, 'answers'>;
+export interface RoleAnalysisPractice {
+  readonly id: Practice['id'];
+  readonly roles: readonly Pick<PracticeRole, 'id' | 'perspective'>[];
+}
 
 export interface PreferenceDistributionEntry {
   readonly preference: Preference;
@@ -73,7 +80,7 @@ interface RolePerspectiveAggregate {
 const ROLE_PERSPECTIVES: readonly RolePerspective[] = ['active', 'receptive', 'neutral'];
 
 export function buildPreferenceDistribution(
-  profile: Pick<Profile, 'answers'> | undefined,
+  profile: AnalysisProfile | undefined,
 ): readonly PreferenceDistributionEntry[] {
   const answers = Object.values(profile?.answers ?? {});
   const total = answers.length;
@@ -125,8 +132,8 @@ export function buildSubcategoryProgress(
 }
 
 export function buildRoleProfile(
-  profile: Pick<Profile, 'answers'> | undefined,
-  practices: readonly Practice[] | undefined,
+  profile: AnalysisProfile | undefined,
+  practices: readonly RoleAnalysisPractice[] | undefined,
 ): readonly RoleProfileEntry[] {
   const aggregates = buildRolePerspectiveAggregates(profile, practices);
   const totalAffinityMass = aggregates.reduce((sum, entry) => sum + entry.affinityMass, 0);
@@ -151,8 +158,8 @@ export function buildRoleProfile(
 }
 
 export function buildRoleProfileCoordinates(
-  profile: Pick<Profile, 'answers'> | undefined,
-  practices: readonly Practice[] | undefined,
+  profile: AnalysisProfile | undefined,
+  practices: readonly RoleAnalysisPractice[] | undefined,
 ): RoleProfileCoordinates {
   const roleProfile = buildRoleProfile(profile, practices);
   const active = roleProfile.find((entry) => entry.perspective === 'active');
@@ -186,8 +193,8 @@ export function buildRoleProfileCoordinates(
 }
 
 function buildRolePerspectiveAggregates(
-  profile: Pick<Profile, 'answers'> | undefined,
-  practices: readonly Practice[] | undefined,
+  profile: AnalysisProfile | undefined,
+  practices: readonly RoleAnalysisPractice[] | undefined,
 ): readonly RolePerspectiveAggregate[] {
   const groups = buildRoleAnswerGroups(profile, practices);
 
@@ -211,8 +218,8 @@ function buildRolePerspectiveAggregates(
 }
 
 function buildRoleAnswerGroups(
-  profile: Pick<Profile, 'answers'> | undefined,
-  practices: readonly Practice[] | undefined,
+  profile: AnalysisProfile | undefined,
+  practices: readonly RoleAnalysisPractice[] | undefined,
 ): readonly RoleAnswerGroup[] {
   const perspectiveByRole = new Map<string, RolePerspective>();
   for (const practice of practices ?? []) {

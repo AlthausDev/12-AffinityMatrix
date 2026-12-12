@@ -1,6 +1,6 @@
-import { CatalogueInsightTagDefinition, CatalogueInsightTagId, PracticeInsightSignals } from '../../../../domain/catalogue/models/catalogue-insight';
-import { Profile } from '../../../../domain/profile/models/profile';
-import { preferenceAffinity } from './profile-preference-affinity';
+import { CatalogueInsightTagDefinition, CatalogueInsightTagId, PracticeInsightSignals } from '../../../domain/catalogue/models/catalogue-insight';
+import { AnalysisProfile } from './profile-analysis';
+import { preferenceAffinity } from './preference-affinity';
 
 export interface SemanticInsightEntry {
   readonly tag: CatalogueInsightTagDefinition;
@@ -203,7 +203,7 @@ export const DASHBOARD_SEMANTIC_COORDINATE_MAPS: readonly SemanticCoordinateMapD
  * trait.
  */
 export function buildSemanticInsights(
-  profile: Pick<Profile, 'answers'> | undefined,
+  profile: AnalysisProfile | undefined,
   tagDefinitions: readonly CatalogueInsightTagDefinition[],
   practiceInsights: readonly PracticeInsightSignals[],
 ): readonly SemanticInsightEntry[] {
