@@ -41,10 +41,43 @@ The temporary quality-audit workflow on develop_0.4.0.0 uses the existing locked
 
 Coverage uses Angular's supported ng test --coverage and text reporter. Duplication uses exact token matching (weak mode, 50 tokens, 5 lines), separate scopes for production logic, catalogue, i18n and standalone CSS. Exclusions are scope definitions, not an attempt to hide duplication. Mixed data/logic and inline component templates need manual interpretation. No threshold, no external analysis service, no semantic embedding features, and no user profiles. The exploratory workflow does not replace regular CI. See [Angular coverage](https://angular.dev/guide/testing/code-coverage) and [jscpd CLI](https://jscpd.dev/reference/cli).
 
+## Coverage and duplication baseline (2026-12-12)
+
+[Quality audit 48992997607](https://github.com/AlthausDev/12-AffinityMatrix/actions/runs/48992997607), d290774, both jobs successful.
+
+Vitest V8 coverage of the files reported by Angular's test runner (default inclusion; not asserted to cover every source file):
+
+| Scope | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: |
+| All reported files | 70.72% | 67.46% | 78.63% | 76.06% |
+| Domain catalogue | 84.48% | 81.73% | 94.33% | 89.58% |
+| Domain comparison | 96.03% | 89.70% | 100% | 97.72% |
+| Domain profile | 73.27% | 71.42% | 95.45% | 81.62% |
+| Application profile | 79.72% | 69.56% | 83.33% | 86.56% |
+| Application questionnaire | 96.29% | 90.74% | 100% | 100% |
+| App core | 86.84% | 81.91% | 81.70% | 89% |
+| App dashboard | 46.32% | 29.56% | 61.49% | 48.32% |
+| App questionnaire | 39.26% | 40.80% | 39.13% | 48.05% |
+
+Dashboard pure insight files have 100% line coverage each, but the two chart components are around 10–12% line coverage. This suggests characterization of user-visible interactions and interpretation before presentation refactors. Loaded catalogue data can inflate overall coverage; coverage is execution evidence, not assertion quality. Lazy pages absent from the default report must be inventoried separately before defining a full-source gate.
+
+jscpd 5.4.3, weak mode, minimum 50 tokens and 5 lines:
+
+| Scope | Files reported | Clone blocks | Duplicated lines | Duplicated tokens |
+| --- | ---: | ---: | ---: | ---: |
+| Production TS excluding catalogue/i18n | 74 | 13 | 0.96% (103) | 1.59% |
+| Catalogue TS | 69 | 18 | 2.78% (308) | 2.38% |
+| i18n TS | 18 | 3 | 1.65% (41) | 3.48% |
+| Standalone CSS | 29 | 14 | 2.33% (154) | 2.42% |
+
+The TS detector reports 161 files across the three scopes, versus 176 in the AST inventory. These are tool-reported denominators, not an exhaustive whole-project percentage; the file-level difference needs reconciliation before enforcing a threshold. Exact-token matching does not identify all conceptual duplication, conflicting CSS declarations, similar but renamed logic or cross-scope clones. Do not treat editorial duplication as an automatic defect.
+
+Concrete review candidates from the production clone log: profile-store-migration.ts (repeated version-specific transformations, also one match with profile-payload-decoder.ts), catalogue.validator.ts, physical-preferences.ts, questionnaire category navigation/scroll/focus, semantic theme/family aggregation, dashboard/export profile summary calculation. Keep migration semantics explicit; reuse only common invariant-preserving behavior.
+
 ## Remaining measurement decisions
 
-- Coverage: locked Vitest 4.1.10 is present, but neither @vitest/coverage-v8 nor @vitest/coverage-istanbul is installed. Evaluate a compatible coverage provider and collect a separate baseline; no fabricated coverage from test count.
-- Duplicates: evaluate a real token-based detector, separating editorial catalogue data, translations, generated content, tests and executable code. Do not equate repeated words or lines with duplicated logic.
+- Coverage: the ephemeral V8 evaluation succeeded. Reconcile report inclusion with the full source inventory, then choose permanent locked installation and suitable risk-based thresholds.
+- Duplicates: token-based baseline collected. Reconcile scope and classify clones before deciding on a permanent tool, threshold or abstraction. Do not equate repeated words or lines with duplicated logic.
 - Security: review dependency audit and static rules for DOM/HTML sinks; later verify deployed headers. No real user profile data in any report.
 - Architecture: compare diagnostic module graph against the current architecture guard, then strengthen enforcement separately with tests.
 - Performance: benchmark synthetic profiles, not production user information.

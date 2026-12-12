@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - develop_0.4.0.0
+    paths:
+      - 'src/**'
+      - 'angular.json'
+      - 'tsconfig*.json'
+      - 'package*.json'
+      - '.github/workflows/quality-audit.yml'
   workflow_dispatch:
 
 permissions:
