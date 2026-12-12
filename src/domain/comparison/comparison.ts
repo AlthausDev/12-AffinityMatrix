@@ -1,4 +1,4 @@
-import { PracticeAnswer, AnswerKey } from '../profile/profile-answer';
+import { PracticeAnswer, AnswerKey, ProfileAnswers } from '../profile/profile-answer';
 import { ProfileMetadata } from '../profile/profile-metadata';
 
 export type ComparisonClassification =
@@ -14,7 +14,7 @@ export type RoleRelation = 'mutual' | 'complementary';
 /** Minimal profile shape needed by the pure comparison engine. */
 export interface ComparisonSubject {
   readonly metadata: ProfileMetadata;
-  readonly answers: Readonly<Record<AnswerKey, PracticeAnswer>>;
+  readonly answers: ProfileAnswers;
 }
 
 export interface PreferenceCompatibility {

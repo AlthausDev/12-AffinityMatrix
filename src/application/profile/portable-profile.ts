@@ -1,7 +1,7 @@
 import { CatalogueVersion } from '../../domain/catalogue/catalogue-version';
-import { AnswerKey, cloneAnswers, PracticeAnswer } from '../../domain/profile/profile-answer';
-import { clonePhysicalPreferences, PhysicalPreferences } from '../../domain/profile/physical-preferences';
-import { createProfile, Profile } from '../../domain/profile/profile';
+import { cloneAnswers } from '../../domain/profile/profile-answer';
+import { clonePhysicalPreferences } from '../../domain/profile/physical-preferences';
+import { createProfile, Profile, ProfileDataShape } from '../../domain/profile/profile';
 import { ProfileMetadata } from '../../domain/profile/profile-metadata';
 
 export const PORTABLE_PROFILE_V6_FORMAT_VERSION = 6 as const;
@@ -14,13 +14,10 @@ export interface ProfileExportOptions {
   readonly includeSensitiveMetadata?: boolean;
 }
 
-export interface PortableProfileV6 {
+export interface PortableProfileV6 extends ProfileDataShape {
   readonly formatVersion: typeof PORTABLE_PROFILE_V6_FORMAT_VERSION;
   readonly profileSchemaVersion: typeof PORTABLE_PROFILE_V6_PROFILE_SCHEMA_VERSION;
   readonly catalogueVersion: CatalogueVersion;
-  readonly metadata: ProfileMetadata;
-  readonly physicalPreferences?: PhysicalPreferences;
-  readonly answers: Readonly<Record<AnswerKey, PracticeAnswer>>;
 }
 
 export type PortableProfile = PortableProfileV6;

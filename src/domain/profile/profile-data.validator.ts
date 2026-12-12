@@ -1,15 +1,12 @@
 import { ValidationIssue, Validator } from '../shared/validator';
 import { ProfileMetadata } from './profile-metadata';
 import { profileMetadataValidator } from './profile-metadata.validator';
-import { ProfileAnswers, profileAnswersValidator } from './profile-answers.validator';
+import { ProfileAnswers } from './profile-answer';
+import { profileAnswersValidator } from './profile-answers.validator';
+import { ProfileDataShape } from './profile';
 import { PhysicalPreferences } from './physical-preferences';
 import { physicalPreferencesValidator } from './physical-preferences.validator';
 
-export interface ProfileDataShape {
-  readonly metadata: ProfileMetadata;
-  readonly answers: ProfileAnswers;
-  readonly physicalPreferences?: PhysicalPreferences;
-}
 
 /**
  * Template for local and portable profile representations.

@@ -1,7 +1,8 @@
-import { ProfileDataShape, ProfileDataValidator } from './profile-data.validator';
+import { ProfileDataValidator } from './profile-data.validator';
+import { ProfileDataShape } from './profile';
 import { ValidationIssue, Validator } from '../shared/validator';
 import { ProfileMetadata } from './profile-metadata';
-import { ProfileAnswers } from './profile-answers.validator';
+import { ProfileAnswers } from './profile-answer';
 
 class MetadataStub extends Validator<ProfileMetadata> {
   override validate(_value: unknown): readonly ValidationIssue[] {

@@ -70,6 +70,9 @@ export type AnswerKey =
   | TargetSiteAnswerKey
   | CounterpartTargetSiteAnswerKey;
 
+/** Sparse collection of answers, indexed by their canonical identity. */
+export type ProfileAnswers = Readonly<Record<AnswerKey, PracticeAnswer>>;
+
 /** Canonical answer identity. Scope fields are serialized in a stable order here only. */
 export function createAnswerKey(
   practiceId: string,
@@ -101,8 +104,8 @@ export function clonePracticeAnswer(answer: PracticeAnswer): PracticeAnswer {
 }
 
 export function cloneAnswers(
-  answers: Readonly<Record<AnswerKey, PracticeAnswer>>,
-): Readonly<Record<AnswerKey, PracticeAnswer>> {
+  answers: ProfileAnswers,
+): ProfileAnswers {
   return Object.fromEntries<PracticeAnswer>(
     Object.entries(answers).map(([key, answer]): [string, PracticeAnswer] => [key, clonePracticeAnswer(answer)]),
   );

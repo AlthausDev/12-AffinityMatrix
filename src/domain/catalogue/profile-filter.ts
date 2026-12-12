@@ -1,9 +1,7 @@
 import { AnswerScope, TargetSite } from '../profile/profile-answer';
 import { Practice, PracticeRole, SelfProfileApplicabilityExclusion } from './practice';
-import { ProfileMetadata, Sex } from '../profile/profile-metadata';
+import { ProfileMetadata, Sex, SEX_VALUES } from '../profile/profile-metadata';
 import { ProfileSettings } from '../profile/profile-settings';
-
-const ALL_SEXES: readonly Sex[] = ['male', 'female'];
 
 export interface ProfileQuestionContext {
   readonly metadata: ProfileMetadata;
@@ -13,7 +11,7 @@ export interface ProfileQuestionContext {
 export function getRelevantPartnerSexes(metadata: ProfileMetadata): readonly Sex[] | undefined {
   const { sex, orientation } = metadata;
   if (!sex || !orientation) return undefined;
-  if (orientation === 'bisexual') return ALL_SEXES;
+  if (orientation === 'bisexual') return SEX_VALUES;
   if (orientation === 'homosexual') return [sex];
   return [sex === 'male' ? 'female' : 'male'];
 }

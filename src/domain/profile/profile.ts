@@ -1,5 +1,5 @@
 import { CURRENT_CATALOGUE_VERSION, CatalogueVersion } from '../catalogue/catalogue-version';
-import { AnswerKey, cloneAnswers, PracticeAnswer } from './profile-answer';
+import { cloneAnswers, ProfileAnswers } from './profile-answer';
 import { clonePhysicalPreferences, PhysicalPreferences } from './physical-preferences';
 import { ProfileMetadata } from './profile-metadata';
 import { DEFAULT_PROFILE_SETTINGS, ProfileSettings } from './profile-settings';
@@ -9,15 +9,18 @@ export const INITIAL_PROFILE_REVISION = 1 as const;
 
 export type ProfileId = string;
 
-export interface Profile {
+export interface ProfileDataShape {
+  readonly metadata: ProfileMetadata;
+  readonly physicalPreferences?: PhysicalPreferences;
+  readonly answers: ProfileAnswers;
+}
+
+export interface Profile extends ProfileDataShape {
   readonly schemaVersion: typeof PROFILE_SCHEMA_VERSION;
   readonly id: ProfileId;
   readonly revision: number;
   readonly catalogueVersion: CatalogueVersion;
-  readonly metadata: ProfileMetadata;
   readonly settings: ProfileSettings;
-  readonly physicalPreferences?: PhysicalPreferences;
-  readonly answers: Readonly<Record<AnswerKey, PracticeAnswer>>;
   readonly createdAt: string;
   readonly updatedAt: string;
 }
@@ -29,7 +32,7 @@ export interface CreateProfileInput {
   readonly metadata?: ProfileMetadata;
   readonly settings?: Partial<ProfileSettings>;
   readonly physicalPreferences?: PhysicalPreferences;
-  readonly answers?: Readonly<Record<AnswerKey, PracticeAnswer>>;
+  readonly answers?: ProfileAnswers;
 }
 
 export function createProfile(input: CreateProfileInput): Profile {
