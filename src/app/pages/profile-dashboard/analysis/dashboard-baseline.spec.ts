@@ -1,3 +1,5 @@
+import { SemanticAnalysisService } from '../../../../application/profile/analysis/semantic-analysis-service';
+import { StaticCatalogueProvider } from '../../../../infrastructure/catalogue/static-catalogue.provider';
 import { QuestionnaireService } from '../../../../application/questionnaire/questionnaire-service';
 import { defaultQuestionScopePolicy } from '../../../../domain/catalogue/policies/question-scope-policy';
 import { createProfile } from '../../../../domain/profile/models/profile';
@@ -6,7 +8,7 @@ import { PREFERENCE_VALUES } from '../../../../domain/profile/models/preference'
 import { CURRENT_CATALOGUE_SNAPSHOT } from '../../../../infrastructure/catalogue/v3/catalogue';
 import { CATALOGUE_INSIGHT_TAGS, CATALOGUE_V3_PRACTICE_INSIGHTS } from '../../../../infrastructure/catalogue/v3/insights/insights';
 import { buildPreferenceDistribution, buildRoleProfile, buildRoleProfileCoordinates } from '../../../../application/profile/analysis/profile-analysis';
-import { buildSemanticInsights, buildSemanticThemes, buildSemanticCoordinateMaps } from '../../../../application/profile/analysis/semantic-analysis';
+import { buildSemanticInsights, buildSemanticThemes, buildSemanticCoordinateMaps, strongestSemanticInsights } from '../../../../application/profile/analysis/semantic-analysis';
 
 describe('0.4 synthetic calculation baseline', () => {
   it('records repeatable workload sizes and informational compute timings', () => {
@@ -32,7 +34,18 @@ describe('0.4 synthetic calculation baseline', () => {
       answers: Object.fromEntries(Object.entries(answers).filter((_, i) => i % 10 === 0)) as Record<AnswerKey, PracticeAnswer>,
     });
     const service = new QuestionnaireService();
+    const provider = new StaticCatalogueProvider();
+    expect(provider.getInsights()).toEqual({ tags: CATALOGUE_INSIGHT_TAGS, practices: CATALOGUE_V3_PRACTICE_INSIGHTS });
+    const semanticService = new SemanticAnalysisService(provider);
     for (const profile of [sparse, full]) {
+      const expectedInsights = buildSemanticInsights(profile, CATALOGUE_INSIGHT_TAGS, CATALOGUE_V3_PRACTICE_INSIGHTS);
+      expect(semanticService.analyze(profile)).toEqual({
+        insights: expectedInsights,
+        themes: buildSemanticThemes(expectedInsights),
+        highlights: strongestSemanticInsights(expectedInsights, 10),
+        coordinateMaps: buildSemanticCoordinateMaps(expectedInsights),
+        tagCount: CATALOGUE_INSIGHT_TAGS.length,
+      });
       const jobs: Readonly<Record<string, () => unknown>> = {
         questionnaire: () => service.getCategorySummaries(snapshot, profile),
         distribution: () => buildPreferenceDistribution(profile),
