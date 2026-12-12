@@ -1,3 +1,5 @@
+import { isOneOf } from '../shared/literal-value';
+
 export const PREFERENCE_VALUES = [
   'favorite',
   'like',
@@ -17,5 +19,5 @@ export const DETAIL_CAPABLE_PREFERENCES: readonly Preference[] = [
 ];
 
 export function isPreference(value: unknown): value is Preference {
-  return typeof value === 'string' && PREFERENCE_VALUES.includes(value as Preference);
+  return isOneOf(value, PREFERENCE_VALUES);
 }

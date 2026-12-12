@@ -30,20 +30,33 @@ export abstract class Validator<T> {
   }
 
   protected isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
+    return isRecord(value);
   }
 
   protected validateAllowedKeys(
     value: Record<string, unknown>,
     allowedKeys: readonly string[],
-    path = '',
+    path: string = '',
   ): ValidationIssue[] {
-    const allowed = new Set(allowedKeys);
-    return Object.keys(value)
-      .filter((key) => !allowed.has(key))
-      .map((key) => ({
-        path: path ? `${path}.${key}` : key,
-        message: 'Property is not part of this schema version.',
-      }));
+    return validateAllowedKeys(value, allowedKeys, path);
   }
+}
+
+/** Structural check for an object-shaped input at a validation boundary. */
+export function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function validateAllowedKeys(
+  value: Record<string, unknown>,
+  allowedKeys: readonly string[],
+  path: string = '',
+): ValidationIssue[] {
+  const allowed: ReadonlySet<string> = new Set(allowedKeys);
+  return Object.keys(value)
+    .filter((key: string): boolean => !allowed.has(key))
+    .map((key: string): ValidationIssue => ({
+      path: path ? `${path}.${key}` : key,
+      message: 'Property is not part of this schema version.',
+    }));
 }
