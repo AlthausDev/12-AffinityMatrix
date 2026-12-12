@@ -60,3 +60,8 @@ export function validateAllowedKeys(
       message: 'Property is not part of this schema version.',
     }));
 }
+
+/** Array.isArray narrows to any[]; this boundary preserves unknown element types. */
+export function isUnknownArray(value: unknown): value is readonly unknown[] {
+  return Array.isArray(value);
+}
