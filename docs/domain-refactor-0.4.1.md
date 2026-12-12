@@ -30,3 +30,11 @@ After implementation is complete, perform a second full review iteration. Do not
 - 937380a: ProfileDataValidator is now a Template Method for the envelope, shared validation (metadata, answers and physical preferences) and representation-specific invariants. Child validators supply schema and invariant hook. Constructor dependencies use Validator<T> rather than concrete types. ValidationResult<T> and inspect() centralize typed success/failure; issue paths use prefixValidationIssues. Numeric checks avoid unnecessary casts. Existing validation contracts and error order preserved by tests. The generic assertion remains at the validator trust boundary.
 - 0349b58: QuestionVisibilityPolicy owns the applicability/optional-filter/relevance sequence; subclasses implement applicability and a protected relevance hook. The previous override extension point for visibility is intentionally replaced internally; TypeScript does not offer final methods, so subclasses must preserve the template by convention. Named relevance predicates preserve default policy behavior. New tests characterize the template and its short-circuit behavior. Scope and compatibility policies retained without gratuitous hierarchy.
 - No integration; second review and explicit authorization remain required. Security dependency remediation remains #204.
+
+## Shared module organization (SRP)
+
+- shared/utils: generic, pure operations, grouped by a single coherent purpose (literal membership, structural narrowing).
+- shared/identity: stable identifier contract and validation; this is a domain convention, not a generic string helper.
+- shared/validation: validator contract, typed result, domain error, schema-key checks and issue-path composition in separate focused modules.
+- Domain-specific rules stay within their owning feature. Avoid CommonUtils, miscellaneous helpers, gratuitous static classes and speculative abstractions. Prefer pure exported functions in TypeScript.
+- Existing shared entry points temporarily re-export the canonical modules to preserve consumers during the refactor; no duplicate implementation. New code should import the focused modules directly; migrate old imports in the second review.

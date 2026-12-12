@@ -1,4 +1,7 @@
-import { DomainValidationError, prefixValidationIssues, ValidationIssue, Validator } from './validator';
+import { DomainValidationError } from './domain-validation.error';
+import { prefixValidationIssues } from './issue-path';
+import { ValidationIssue } from './validation-result';
+import { Validator } from './validator';
 
 class StringValidator extends Validator<string> {
   calls: number = 0;
