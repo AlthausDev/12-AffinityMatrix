@@ -1,15 +1,15 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { CatalogueStore } from '../../core/catalogue.store';
-import { ProfileStore } from '../../core/profile.store';
-import { QUESTIONNAIRE_SERVICE } from '../../core/questionnaire-service.token';
-import { UiPreferencesService } from '../../core/ui-preferences.service';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { ProfileStore } from '../../core/state/profile.store';
+import { QUESTIONNAIRE_SERVICE } from '../../core/di/questionnaire-service.token';
+import { UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { CatalogueTextService } from '../../i18n/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
-import { BrandMarkComponent } from '../../shared/brand-mark.component';
-import { CompletionProgressComponent } from '../../shared/completion-progress.component';
-import { findRouteParam } from '../../shared/route-param';
+import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
+import { CompletionProgressComponent } from '../../shared/ui/completion-progress.component';
+import { findRouteParam } from '../../shared/navigation/route-param';
 
 @Component({
   selector: 'app-questionnaire-categories-page',

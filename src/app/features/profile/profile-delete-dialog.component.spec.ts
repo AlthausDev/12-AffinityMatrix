@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import { ProfileStore } from '../core/profile.store';
-import { UiPreferencesService } from '../core/ui-preferences.service';
+import { ProfileStore } from '../../core/state/profile.store';
+import { UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { ProfileDeleteDialogComponent } from './profile-delete-dialog.component';
 
 describe('ProfileDeleteDialogComponent', () => {

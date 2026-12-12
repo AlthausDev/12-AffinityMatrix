@@ -3,10 +3,10 @@ import { afterNextRender, ChangeDetectionStrategy, Component, inject, Injector, 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
-import { UiPreferencesService } from './core/ui-preferences.service';
+import { UiPreferencesService } from './core/state/ui-preferences.service';
 import { LanguageSwitcherComponent } from './i18n/language-switcher.component';
 import { TranslationService } from './i18n/translation.service';
-import { activePageMain, focusPageElement, returnLink, routePath } from './shared/page-focus';
+import { activePageMain, focusPageElement, returnLink, routePath } from './shared/navigation/page-focus';
 
 @Component({
   selector: 'app-root',

@@ -7,7 +7,7 @@ import {
   localizedFinalCatalogueGlossary,
 } from '../../i18n/catalogue-glossary-final';
 import { TranslationService } from '../../i18n/translation.service';
-import { findRouteParam } from '../../shared/route-param';
+import { findRouteParam } from '../../shared/navigation/route-param';
 
 interface GlossaryGroup {
   readonly category: FinalCatalogueGlossaryCategory;

@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
-import { ProfileFactory } from '../../application/profile/profile-factory';
-import { ProfileConcurrencyError, ProfileRepository } from '../../application/profile/profile-repository';
-import { ProfileService } from '../../application/profile/profile-service';
-import { Profile, ProfileId } from '../../domain/profile/profile';
-import { PROFILE_SERVICE } from './profile-service.token';
+import { ProfileFactory } from '../../../application/profile/profile-factory';
+import { ProfileConcurrencyError, ProfileRepository } from '../../../application/profile/profile-repository';
+import { ProfileService } from '../../../application/profile/profile-service';
+import { Profile, ProfileId } from '../../../domain/profile/profile';
+import { PROFILE_SERVICE } from '../di/profile-service.token';
 import { ProfileStore } from './profile.store';
 
 class MemoryProfileRepository implements ProfileRepository {

@@ -3,17 +3,17 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { RouterLink } from '@angular/router';
 import { Profile } from '../../../domain/profile/profile';
 import { PROFILE_ALIAS_MAX_LENGTH, Sex, SexualOrientation } from '../../../domain/profile/profile-metadata';
-import { CatalogueStore } from '../../core/catalogue.store';
-import { PROFILE_STORAGE_CONTEXT } from '../../core/profile-repository.token';
-import { ProfileStore } from '../../core/profile.store';
-import { QUESTIONNAIRE_SERVICE } from '../../core/questionnaire-service.token';
-import { ProfileSortMode, UiPreferencesService } from '../../core/ui-preferences.service';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { PROFILE_STORAGE_CONTEXT } from '../../core/di/profile-repository.token';
+import { ProfileStore } from '../../core/state/profile.store';
+import { QUESTIONNAIRE_SERVICE } from '../../core/di/questionnaire-service.token';
+import { ProfileSortMode, UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { TranslationService } from '../../i18n/translation.service';
-import { ProfileDeleteDialogComponent } from '../../profile/profile-delete-dialog.component';
-import { APP_VERSION } from '../../shared/app-version';
-import { CompletionProgressComponent } from '../../shared/completion-progress.component';
-import { PointerGlowDirective } from '../../shared/pointer-glow.directive';
-import { PRODUCT_MONOGRAM, PRODUCT_NAME } from '../../shared/product-brand';
+import { ProfileDeleteDialogComponent } from '../../features/profile/profile-delete-dialog.component';
+import { APP_VERSION } from '../../shared/config/app-version';
+import { CompletionProgressComponent } from '../../shared/ui/completion-progress.component';
+import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
+import { PRODUCT_MONOGRAM, PRODUCT_NAME } from '../../shared/config/product-brand';
 
 interface ProfileCardView {
   readonly profile: Profile;

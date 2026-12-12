@@ -1,10 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ProfileStore } from '../../core/profile.store';
-import { PROFILE_CODE_CODEC } from '../../core/profile-codec.token';
+import { ProfileStore } from '../../core/state/profile.store';
+import { PROFILE_CODE_CODEC } from '../../core/di/profile-codec.token';
 import { TranslationService } from '../../i18n/translation.service';
 import { TranslationKey } from '../../i18n/ui/es-ui.translations';
-import { BrandMarkComponent } from '../../shared/brand-mark.component';
+import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 
 @Component({
   selector: 'app-profile-export-page',

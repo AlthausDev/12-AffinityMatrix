@@ -10,9 +10,9 @@ import {
   computed,
   ViewChild,
 } from '@angular/core';
-import { UiPreferencesService } from '../core/ui-preferences.service';
-import { splitFinalCatalogueGlossaryText } from '../i18n/catalogue-glossary-final';
-import { TranslationService } from '../i18n/translation.service';
+import { UiPreferencesService } from '../../core/state/ui-preferences.service';
+import { splitFinalCatalogueGlossaryText } from '../../i18n/catalogue-glossary-final';
+import { TranslationService } from '../../i18n/translation.service';
 
 interface GlossaryPopupPlacement {
   readonly left: number;

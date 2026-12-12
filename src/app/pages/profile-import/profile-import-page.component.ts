@@ -2,11 +2,11 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { Router, RouterLink } from '@angular/router';
 import { PortableProfile } from '../../../application/profile/portable-profile';
 import { Sex, SexualOrientation } from '../../../domain/profile/profile-metadata';
-import { ProfileStore } from '../../core/profile.store';
-import { PROFILE_CODE_CODEC } from '../../core/profile-codec.token';
+import { ProfileStore } from '../../core/state/profile.store';
+import { PROFILE_CODE_CODEC } from '../../core/di/profile-codec.token';
 import { TranslationService } from '../../i18n/translation.service';
 import { TranslationKey } from '../../i18n/ui/es-ui.translations';
-import { BrandMarkComponent } from '../../shared/brand-mark.component';
+import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 
 @Component({
   selector: 'app-profile-import-page',

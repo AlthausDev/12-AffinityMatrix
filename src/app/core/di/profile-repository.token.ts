@@ -1,10 +1,10 @@
 import { inject, InjectionToken } from '@angular/core';
-import { ProfileRepository } from '../../application/profile/profile-repository';
+import { ProfileRepository } from '../../../application/profile/profile-repository';
 import {
   DEFAULT_PROFILE_STORAGE_KEY,
   LEGACY_PROFILE_STORAGE_KEYS,
   LocalStorageProfileRepository,
-} from '../../infrastructure/persistence/local-storage-profile.repository';
+} from '../../../infrastructure/persistence/local-storage-profile.repository';
 
 export type ProfileStorageMode = 'persistent' | 'session' | 'memory';
 

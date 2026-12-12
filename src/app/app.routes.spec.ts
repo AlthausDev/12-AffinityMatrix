@@ -6,8 +6,8 @@ import { ProfileService } from '../application/profile/profile-service';
 import { Profile, ProfileId } from '../domain/profile/profile';
 import { AppComponent } from './app.component';
 import { routes } from './app.routes';
-import { PROFILE_SERVICE } from './core/profile-service.token';
-import { ProfileStore } from './core/profile.store';
+import { PROFILE_SERVICE } from './core/di/profile-service.token';
+import { ProfileStore } from './core/state/profile.store';
 
 class MemoryProfileRepository implements ProfileRepository {
   private readonly values = new Map<ProfileId, Profile>();

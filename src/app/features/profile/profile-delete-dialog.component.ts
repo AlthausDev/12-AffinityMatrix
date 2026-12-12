@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject, input, output, signal } from '@angular/core';
-import { ProfileStore } from '../core/profile.store';
-import { UiPreferencesService } from '../core/ui-preferences.service';
-import { TranslationService } from '../i18n/translation.service';
-import { ModalFocusTrapDirective } from '../shared/modal-focus-trap.directive';
+import { ProfileStore } from '../../core/state/profile.store';
+import { UiPreferencesService } from '../../core/state/ui-preferences.service';
+import { TranslationService } from '../../i18n/translation.service';
+import { ModalFocusTrapDirective } from '../../shared/ui/modal-focus-trap.directive';
 
 @Component({
   selector: 'app-profile-delete-dialog',

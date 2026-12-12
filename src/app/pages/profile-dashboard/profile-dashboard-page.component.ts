@@ -2,16 +2,16 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
 import { Preference } from '../../../domain/profile/preference';
 import { Sex, SexualOrientation } from '../../../domain/profile/profile-metadata';
-import { CatalogueStore } from '../../core/catalogue.store';
-import { PROFILE_STORAGE_CONTEXT } from '../../core/profile-repository.token';
-import { ProfileStore } from '../../core/profile.store';
-import { QUESTIONNAIRE_SERVICE } from '../../core/questionnaire-service.token';
-import { UiPreferencesService } from '../../core/ui-preferences.service';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { PROFILE_STORAGE_CONTEXT } from '../../core/di/profile-repository.token';
+import { ProfileStore } from '../../core/state/profile.store';
+import { QUESTIONNAIRE_SERVICE } from '../../core/di/questionnaire-service.token';
+import { UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { CatalogueTaxonomyService } from '../../i18n/catalogue-taxonomy.service';
 import { CatalogueTextService } from '../../i18n/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
-import { CompletionProgressComponent } from '../../shared/completion-progress.component';
-import { PointerGlowDirective } from '../../shared/pointer-glow.directive';
+import { CompletionProgressComponent } from '../../shared/ui/completion-progress.component';
+import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
 import { DashboardRoleProfileComponent } from './dashboard-role-profile.component';
 import { DashboardSemanticMapComponent } from './dashboard-semantic-map.component';
 import {

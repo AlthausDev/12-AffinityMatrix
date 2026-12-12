@@ -12,13 +12,13 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
-import { CatalogueStore } from '../core/catalogue.store';
-import { ProfileStore } from '../core/profile.store';
-import { QUESTIONNAIRE_SERVICE } from '../core/questionnaire-service.token';
-import { UiPreferencesService } from '../core/ui-preferences.service';
-import { TranslationService } from '../i18n/translation.service';
-import { findRouteParam } from '../shared/route-param';
-import { ModalFocusTrapDirective } from '../shared/modal-focus-trap.directive';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { ProfileStore } from '../../core/state/profile.store';
+import { QUESTIONNAIRE_SERVICE } from '../../core/di/questionnaire-service.token';
+import { UiPreferencesService } from '../../core/state/ui-preferences.service';
+import { TranslationService } from '../../i18n/translation.service';
+import { findRouteParam } from '../../shared/navigation/route-param';
+import { ModalFocusTrapDirective } from '../../shared/ui/modal-focus-trap.directive';
 
 @Component({
   selector: 'app-questionnaire-shell',

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { PRODUCT_NAME } from './shared/product-brand';
+import { PRODUCT_NAME } from './shared/config/product-brand';
 
 const brandedTitle = (page: string): string => `${PRODUCT_NAME} · ${page}`;
 
@@ -70,7 +70,7 @@ export const routes: Routes = [
       {
         path: 'questionnaire',
         loadComponent: () =>
-          import('./questionnaire/questionnaire-shell.component')
+          import('./features/questionnaire/questionnaire-shell.component')
             .then((module) => module.QuestionnaireShellComponent),
         children: [
           {

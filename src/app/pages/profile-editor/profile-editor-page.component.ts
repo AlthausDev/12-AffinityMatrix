@@ -9,14 +9,14 @@ import {
   SexualOrientation,
 } from '../../../domain/profile/profile-metadata';
 import { ProfileSettings } from '../../../domain/profile/profile-settings';
-import { CatalogueStore } from '../../core/catalogue.store';
-import { ProfileStore } from '../../core/profile.store';
-import { UiPreferencesService } from '../../core/ui-preferences.service';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { ProfileStore } from '../../core/state/profile.store';
+import { UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { CatalogueTextService } from '../../i18n/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
-import { PhysicalPreferencesEditorComponent } from '../../profile/physical-preferences-editor.component';
-import { ProfileDeleteDialogComponent } from '../../profile/profile-delete-dialog.component';
-import { BrandMarkComponent } from '../../shared/brand-mark.component';
+import { PhysicalPreferencesEditorComponent } from '../../features/profile/physical-preferences-editor.component';
+import { ProfileDeleteDialogComponent } from '../../features/profile/profile-delete-dialog.component';
+import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 
 interface ProfileFormModel {
   alias: string;

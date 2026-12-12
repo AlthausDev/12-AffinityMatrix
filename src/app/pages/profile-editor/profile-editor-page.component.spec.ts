@@ -4,9 +4,9 @@ import { ProfileFactory } from '../../../application/profile/profile-factory';
 import { ProfileConcurrencyError, ProfileRepository } from '../../../application/profile/profile-repository';
 import { ProfileService } from '../../../application/profile/profile-service';
 import { Profile, ProfileId } from '../../../domain/profile/profile';
-import { CatalogueStore } from '../../core/catalogue.store';
-import { PROFILE_SERVICE } from '../../core/profile-service.token';
-import { ProfileStore } from '../../core/profile.store';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { PROFILE_SERVICE } from '../../core/di/profile-service.token';
+import { ProfileStore } from '../../core/state/profile.store';
 import { ProfileEditorPageComponent } from './profile-editor-page.component';
 
 class MemoryProfileRepository implements ProfileRepository {

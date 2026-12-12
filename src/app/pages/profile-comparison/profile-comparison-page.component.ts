@@ -6,16 +6,16 @@ import {
   RoleRelation,
 } from '../../../domain/comparison/comparison';
 import { Preference } from '../../../domain/profile/preference';
-import { CatalogueStore } from '../../core/catalogue.store';
-import { COMPARISON_SERVICE } from '../../core/comparison-service.token';
-import { ProfileStore } from '../../core/profile.store';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { COMPARISON_SERVICE } from '../../core/di/comparison-service.token';
+import { ProfileStore } from '../../core/state/profile.store';
 import { CatalogueTextService } from '../../i18n/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import {
   COMPARISON_CLASSIFICATION_LABEL_KEYS,
   PREFERENCE_LABEL_KEYS,
   ROLE_RELATION_LABEL_KEYS,
-} from '../../shared/comparison-presentation';
+} from '../../shared/ui/comparison-presentation';
 
 @Component({
   selector: 'app-profile-comparison-page',

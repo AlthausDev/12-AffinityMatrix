@@ -1,4 +1,4 @@
-import { DEFAULT_PROFILE_STORAGE_KEY } from '../../infrastructure/persistence/local-storage-profile.repository';
+import { DEFAULT_PROFILE_STORAGE_KEY } from '../../../infrastructure/persistence/local-storage-profile.repository';
 import { resolveProfileStorage } from './profile-repository.token';
 
 class TestStorage implements Storage {

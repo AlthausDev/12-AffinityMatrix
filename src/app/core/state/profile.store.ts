@@ -1,12 +1,12 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { PortableProfile } from '../../application/profile/portable-profile';
-import { AnswerScope, PracticeAnswer } from '../../domain/profile/profile-answer';
-import { PhysicalPreferences } from '../../domain/profile/physical-preferences';
-import { Profile, ProfileId } from '../../domain/profile/profile';
-import { ProfileMetadata } from '../../domain/profile/profile-metadata';
-import { DEFAULT_PROFILE_SETTINGS, ProfileSettings } from '../../domain/profile/profile-settings';
-import { CatalogueVersion } from '../../domain/catalogue/catalogue-version';
-import { PROFILE_SERVICE } from './profile-service.token';
+import { PortableProfile } from '../../../application/profile/portable-profile';
+import { AnswerScope, PracticeAnswer } from '../../../domain/profile/profile-answer';
+import { PhysicalPreferences } from '../../../domain/profile/physical-preferences';
+import { Profile, ProfileId } from '../../../domain/profile/profile';
+import { ProfileMetadata } from '../../../domain/profile/profile-metadata';
+import { DEFAULT_PROFILE_SETTINGS, ProfileSettings } from '../../../domain/profile/profile-settings';
+import { CatalogueVersion } from '../../../domain/catalogue/catalogue-version';
+import { PROFILE_SERVICE } from '../di/profile-service.token';
 
 @Injectable({ providedIn: 'root' })
 export class ProfileStore {

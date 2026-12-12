@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { FontScale, UiPreferencesService } from '../../core/ui-preferences.service';
+import { FontScale, UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { TranslationService } from '../../i18n/translation.service';
-import { BrandMarkComponent } from '../../shared/brand-mark.component';
+import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 
 @Component({
   selector: 'app-settings-page',

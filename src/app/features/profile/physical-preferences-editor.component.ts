@@ -5,9 +5,9 @@ import {
   PHYSICAL_ATTRACTION_NEUTRAL_SCORE,
   PhysicalPreferences,
   normalizePhysicalPreferences,
-} from '../../domain/profile/physical-preferences';
-import { Sex, SexualOrientation } from '../../domain/profile/profile-metadata';
-import { TranslationService } from '../i18n/translation.service';
+} from '../../../domain/profile/physical-preferences';
+import { Sex, SexualOrientation } from '../../../domain/profile/profile-metadata';
+import { TranslationService } from '../../i18n/translation.service';
 import { physicalPreferenceGroupsFor } from './physical-preferences.config';
 
 @Component({

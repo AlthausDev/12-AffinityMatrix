@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnDestroy, OnInit, output } from '@angular/core';
-import { PracticeRole } from '../../domain/catalogue/practice';
+import { PracticeRole } from '../../../domain/catalogue/practice';
 import {
   AnswerDetails,
   AnswerScope,
@@ -9,12 +9,12 @@ import {
   InitiativePreference,
   PracticeAnswer,
   TargetSite,
-} from '../../domain/profile/profile-answer';
-import { Sex } from '../../domain/profile/profile-metadata';
-import { DETAIL_CAPABLE_PREFERENCES, PREFERENCE_VALUES, Preference } from '../../domain/profile/preference';
-import { CatalogueTextService } from '../i18n/catalogue-text.service';
-import { TranslationService } from '../i18n/translation.service';
-import { PREFERENCE_PRESENTATION } from '../shared/comparison-presentation';
+} from '../../../domain/profile/profile-answer';
+import { Sex } from '../../../domain/profile/profile-metadata';
+import { DETAIL_CAPABLE_PREFERENCES, PREFERENCE_VALUES, Preference } from '../../../domain/profile/preference';
+import { CatalogueTextService } from '../../i18n/catalogue-text.service';
+import { TranslationService } from '../../i18n/translation.service';
+import { PREFERENCE_PRESENTATION } from '../../shared/ui/comparison-presentation';
 import { QuestionnaireCounterpartContextService } from './questionnaire-counterpart-context.service';
 
 const PREFERENCE_OPTIONS = PREFERENCE_VALUES.map((value) => ({

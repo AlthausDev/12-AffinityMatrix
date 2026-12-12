@@ -2,17 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, injec
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AnswerScope, PracticeAnswer } from '../../../domain/profile/profile-answer';
-import { CatalogueStore } from '../../core/catalogue.store';
-import { ProfileStore } from '../../core/profile.store';
-import { QUESTIONNAIRE_SERVICE } from '../../core/questionnaire-service.token';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { ProfileStore } from '../../core/state/profile.store';
+import { QUESTIONNAIRE_SERVICE } from '../../core/di/questionnaire-service.token';
 import { CatalogueTaxonomyService } from '../../i18n/catalogue-taxonomy.service';
 import { CatalogueTextService } from '../../i18n/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
-import { QuestionnaireRoleComponent } from '../../questionnaire/questionnaire-role.component';
-import { CatalogueGlossaryTextComponent } from '../../shared/catalogue-glossary-text.component';
-import { BrandMarkComponent } from '../../shared/brand-mark.component';
-import { CompletionProgressComponent } from '../../shared/completion-progress.component';
-import { findRouteParam } from '../../shared/route-param';
+import { QuestionnaireRoleComponent } from '../../features/questionnaire/questionnaire-role.component';
+import { CatalogueGlossaryTextComponent } from '../../shared/ui/catalogue-glossary-text.component';
+import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
+import { CompletionProgressComponent } from '../../shared/ui/completion-progress.component';
+import { findRouteParam } from '../../shared/navigation/route-param';
 import {
   initialSubcategoryId,
   isSubcategoryComplete,
