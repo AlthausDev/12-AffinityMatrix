@@ -1,5 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
-import { CatalogueSnapshot } from '../../../domain/catalogue/catalogue-snapshot';
+import { CatalogueSnapshot } from '../../../domain/catalogue/models/catalogue-snapshot';
 import { CATALOGUE_SERVICE } from '../di/catalogue-service.token';
 
 @Injectable({ providedIn: 'root' })

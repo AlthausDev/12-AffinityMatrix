@@ -1,5 +1,5 @@
-import { Practice, PracticeRole } from '../catalogue/practice';
-import { ComparisonInteraction, ComparisonSubject, RoleRelation } from './comparison';
+import { Practice, PracticeRole } from '../catalogue/models/practice';
+import { ComparisonInteraction, ComparisonSubject, RoleRelation } from './comparison-model';
 import { ComparisonAnswerMatcher, comparisonAnswerMatcher } from './comparison-answer-matcher';
 import { defaultPreferenceCompatibilityPolicy, PreferenceCompatibilityPolicy } from './preference-compatibility-policy';
 

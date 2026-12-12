@@ -1,19 +1,19 @@
-import { CatalogueVersion } from '../../domain/catalogue/catalogue-version';
+import { CatalogueVersion } from '../../domain/catalogue/models/catalogue-version';
 import {
   AnswerScope,
   cloneAnswers,
   clonePracticeAnswer,
   createAnswerKey,
   PracticeAnswer,
-} from '../../domain/profile/profile-answer';
-import { clonePhysicalPreferences, PhysicalPreferences } from '../../domain/profile/physical-preferences';
-import { Profile, ProfileId } from '../../domain/profile/profile';
-import { ProfileMetadata } from '../../domain/profile/profile-metadata';
-import { DEFAULT_PROFILE_SETTINGS, ProfileSettings } from '../../domain/profile/profile-settings';
-import { Clock } from '../shared/clock';
-import { PortableProfile } from './portable-profile';
+} from '../../domain/profile/models/profile-answer';
+import { clonePhysicalPreferences, PhysicalPreferences } from '../../domain/profile/models/physical-preferences';
+import { Profile, ProfileId } from '../../domain/profile/models/profile';
+import { ProfileMetadata } from '../../domain/profile/models/profile-metadata';
+import { DEFAULT_PROFILE_SETTINGS, ProfileSettings } from '../../domain/profile/models/profile-settings';
+import { Clock } from '../ports/clock';
+import { PortableProfile } from './portability/portable-profile';
 import { ProfileFactory } from './profile-factory';
-import { ProfileRepository } from './profile-repository';
+import { ProfileRepository } from './ports/profile-repository';
 
 export class ProfileService {
   constructor(

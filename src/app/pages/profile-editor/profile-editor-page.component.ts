@@ -1,18 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormField, form, maxLength } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { PhysicalPreferences } from '../../../domain/profile/physical-preferences';
+import { PhysicalPreferences } from '../../../domain/profile/models/physical-preferences';
 import {
   PROFILE_ALIAS_MAX_LENGTH,
   ProfileMetadata,
   Sex,
   SexualOrientation,
-} from '../../../domain/profile/profile-metadata';
-import { ProfileSettings } from '../../../domain/profile/profile-settings';
+} from '../../../domain/profile/models/profile-metadata';
+import { ProfileSettings } from '../../../domain/profile/models/profile-settings';
 import { CatalogueStore } from '../../core/state/catalogue.store';
 import { ProfileStore } from '../../core/state/profile.store';
 import { UiPreferencesService } from '../../core/state/ui-preferences.service';
-import { CatalogueTextService } from '../../i18n/catalogue-text.service';
+import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import { PhysicalPreferencesEditorComponent } from '../../features/profile/physical-preferences-editor.component';
 import { ProfileDeleteDialogComponent } from '../../features/profile/profile-delete-dialog.component';

@@ -1,11 +1,11 @@
-import { ProfileCodeCodec } from '../../application/profile/profile-codec';
+import { ProfileCodeCodec } from '../../application/profile/ports/profile-codec';
 import {
   PortableProfile,
   ProfileExportOptions,
   toPortableProfile,
-} from '../../application/profile/portable-profile';
-import { Profile } from '../../domain/profile/profile';
-import { profileValidator } from '../../domain/profile/profile.validator';
+} from '../../application/profile/portability/portable-profile';
+import { Profile } from '../../domain/profile/models/profile';
+import { profileValidator } from '../../domain/profile/validation/profile.validator';
 import { DomainValidationError } from '../../domain/shared/validator';
 import {
   CURRENT_PROFILE_CODE_PREFIX,

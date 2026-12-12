@@ -5,7 +5,7 @@ import { CatalogueStore } from '../../core/state/catalogue.store';
 import { ProfileStore } from '../../core/state/profile.store';
 import { QUESTIONNAIRE_SERVICE } from '../../core/di/questionnaire-service.token';
 import { UiPreferencesService } from '../../core/state/ui-preferences.service';
-import { CatalogueTextService } from '../../i18n/catalogue-text.service';
+import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 import { CompletionProgressComponent } from '../../shared/ui/completion-progress.component';

@@ -1,5 +1,5 @@
-import { CatalogueSnapshot } from '../catalogue/catalogue-snapshot';
-import { ComparisonInteraction, ComparisonSubject, ProfileComparisonResult } from './comparison';
+import { CatalogueSnapshot } from '../catalogue/models/catalogue-snapshot';
+import { ComparisonInteraction, ComparisonSubject, ProfileComparisonResult } from './comparison-model';
 import { ComparisonAnswerMatcher, comparisonAnswerMatcher } from './comparison-answer-matcher';
 import { ComparisonSummary, comparisonSummary } from './comparison-summary';
 import { PracticeComparator } from './practice-comparator';

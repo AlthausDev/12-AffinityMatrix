@@ -1,9 +1,9 @@
-import { Profile, ProfileId } from '../../domain/profile/profile';
-import { createAnswerKey } from '../../domain/profile/profile-answer';
-import { Clock } from '../shared/clock';
-import { IdGenerator } from '../shared/id-generator';
+import { Profile, ProfileId } from '../../domain/profile/models/profile';
+import { createAnswerKey } from '../../domain/profile/models/profile-answer';
+import { Clock } from '../ports/clock';
+import { IdGenerator } from '../ports/id-generator';
 import { ProfileFactory } from './profile-factory';
-import { ProfileConcurrencyError, ProfileRepository } from './profile-repository';
+import { ProfileConcurrencyError, ProfileRepository } from './ports/profile-repository';
 import { ProfileService } from './profile-service';
 
 class MemoryProfileRepository implements ProfileRepository {

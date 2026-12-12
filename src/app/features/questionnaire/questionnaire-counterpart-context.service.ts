@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { Sex } from '../../../domain/profile/profile-metadata';
+import { Sex } from '../../../domain/profile/models/profile-metadata';
 
 /** Tracks the counterpart-sex variants currently rendered for each practice role. */
 @Injectable({ providedIn: 'root' })

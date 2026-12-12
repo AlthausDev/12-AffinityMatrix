@@ -5,7 +5,7 @@ import {
   FinalCatalogueGlossaryCategory,
   LocalizedFinalCatalogueGlossaryEntry,
   localizedFinalCatalogueGlossary,
-} from '../../i18n/catalogue-glossary-final';
+} from '../../i18n/glossary/complete-glossary';
 import { TranslationService } from '../../i18n/translation.service';
 import { findRouteParam } from '../../shared/navigation/route-param';
 

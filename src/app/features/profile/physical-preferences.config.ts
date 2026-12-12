@@ -1,4 +1,4 @@
-import { Sex, SexualOrientation } from '../../../domain/profile/profile-metadata';
+import { Sex, SexualOrientation } from '../../../domain/profile/models/profile-metadata';
 
 export interface PhysicalPreferenceOptionDefinition {
   readonly id: string;

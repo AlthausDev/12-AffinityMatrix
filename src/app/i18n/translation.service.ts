@@ -11,7 +11,7 @@ import {
   DashboardUxTranslationKey,
   EN_DASHBOARD_UX_TRANSLATIONS,
   ES_DASHBOARD_UX_TRANSLATIONS,
-} from './ui/dashboard-ux.translations';
+} from './ui/dashboard.translations';
 import { EN_UI_TRANSLATIONS } from './ui/en-ui.translations';
 import { ES_UI_TRANSLATIONS, TranslationKey as BaseTranslationKey } from './ui/es-ui.translations';
 import {
@@ -28,7 +28,7 @@ import {
   EN_QUESTIONNAIRE_UX_TRANSLATIONS,
   ES_QUESTIONNAIRE_UX_TRANSLATIONS,
   QuestionnaireUxTranslationKey,
-} from './ui/questionnaire-ux.translations';
+} from './ui/questionnaire.translations';
 import {
   EN_SEMANTIC_DASHBOARD_TRANSLATIONS,
   ES_SEMANTIC_DASHBOARD_TRANSLATIONS,

@@ -4,12 +4,12 @@ import {
   ComparisonClassification,
   ComparisonContextIssues,
   RoleRelation,
-} from '../../../domain/comparison/comparison';
-import { Preference } from '../../../domain/profile/preference';
+} from '../../../domain/comparison/comparison-model';
+import { Preference } from '../../../domain/profile/models/preference';
 import { CatalogueStore } from '../../core/state/catalogue.store';
 import { COMPARISON_SERVICE } from '../../core/di/comparison-service.token';
 import { ProfileStore } from '../../core/state/profile.store';
-import { CatalogueTextService } from '../../i18n/catalogue-text.service';
+import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import {
   COMPARISON_CLASSIFICATION_LABEL_KEYS,

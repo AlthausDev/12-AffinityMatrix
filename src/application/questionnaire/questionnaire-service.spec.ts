@@ -1,6 +1,6 @@
-import { CatalogueSnapshot } from '../../domain/catalogue/catalogue-snapshot';
-import { createProfile } from '../../domain/profile/profile';
-import { createAnswerKey } from '../../domain/profile/profile-answer';
+import { CatalogueSnapshot } from '../../domain/catalogue/models/catalogue-snapshot';
+import { createProfile } from '../../domain/profile/models/profile';
+import { createAnswerKey } from '../../domain/profile/models/profile-answer';
 import { QuestionnaireService } from './questionnaire-service';
 
 const snapshot: CatalogueSnapshot = {

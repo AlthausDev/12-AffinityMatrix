@@ -1,10 +1,10 @@
-import { CURRENT_CATALOGUE_VERSION, CatalogueVersion } from '../../domain/catalogue/catalogue-version';
-import { PhysicalPreferences } from '../../domain/profile/physical-preferences';
-import { createProfile, Profile } from '../../domain/profile/profile';
-import { ProfileMetadata } from '../../domain/profile/profile-metadata';
-import { ProfileSettings } from '../../domain/profile/profile-settings';
-import { IdGenerator } from '../shared/id-generator';
-import { PortableProfile, restorePortableProfile } from './portable-profile';
+import { CURRENT_CATALOGUE_VERSION, CatalogueVersion } from '../../domain/catalogue/models/catalogue-version';
+import { PhysicalPreferences } from '../../domain/profile/models/physical-preferences';
+import { createProfile, Profile } from '../../domain/profile/models/profile';
+import { ProfileMetadata } from '../../domain/profile/models/profile-metadata';
+import { ProfileSettings } from '../../domain/profile/models/profile-settings';
+import { IdGenerator } from '../ports/id-generator';
+import { PortableProfile, restorePortableProfile } from './portability/portable-profile';
 
 export class ProfileFactory {
   constructor(

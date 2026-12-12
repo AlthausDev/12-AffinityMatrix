@@ -1,5 +1,5 @@
-import { ComparisonClassification, RoleRelation } from '../../../domain/comparison/comparison';
-import { PREFERENCE_VALUES, Preference } from '../../../domain/profile/preference';
+import { ComparisonClassification, RoleRelation } from '../../../domain/comparison/comparison-model';
+import { PREFERENCE_VALUES, Preference } from '../../../domain/profile/models/preference';
 import { TranslationKey } from '../../i18n/translation.service';
 
 export type PreferenceTone =

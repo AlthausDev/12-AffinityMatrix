@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { ProfileFactory } from '../../../application/profile/profile-factory';
-import { ProfileConcurrencyError, ProfileRepository } from '../../../application/profile/profile-repository';
+import { ProfileConcurrencyError, ProfileRepository } from '../../../application/profile/ports/profile-repository';
 import { ProfileService } from '../../../application/profile/profile-service';
-import { Profile, ProfileId } from '../../../domain/profile/profile';
+import { Profile, ProfileId } from '../../../domain/profile/models/profile';
 import { PROFILE_SERVICE } from '../di/profile-service.token';
 import { ProfileStore } from './profile.store';
 

@@ -1,8 +1,8 @@
-import { Practice, PracticeRole, RoleApplicability } from '../../../domain/catalogue/practice';
-import { TargetSite } from '../../../domain/profile/profile-answer';
-import { Sex } from '../../../domain/profile/profile-metadata';
-import { describeCataloguePractice } from './content/practice-description';
-import { CataloguePracticeSeed, CatalogueToyRoleId } from './content/types';
+import { Practice, PracticeRole, RoleApplicability } from '../../../domain/catalogue/models/practice';
+import { TargetSite } from '../../../domain/profile/models/profile-answer';
+import { Sex } from '../../../domain/profile/models/profile-metadata';
+import { describeCataloguePractice } from './content/text/practice-description';
+import { CataloguePracticeSeed, CatalogueToyRoleId } from './content/catalogue-seed';
 
 const DEFAULT_TOY_ROLES: readonly CatalogueToyRoleId[] = [
   'use-on-self',

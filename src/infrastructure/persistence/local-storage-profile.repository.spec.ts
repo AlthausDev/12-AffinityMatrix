@@ -1,6 +1,6 @@
-import { ProfileConcurrencyError } from '../../application/profile/profile-repository';
-import { createAnswerKey } from '../../domain/profile/profile-answer';
-import { createProfile } from '../../domain/profile/profile';
+import { ProfileConcurrencyError } from '../../application/profile/ports/profile-repository';
+import { createAnswerKey } from '../../domain/profile/models/profile-answer';
+import { createProfile } from '../../domain/profile/models/profile';
 import {
   DEFAULT_PROFILE_STORAGE_KEY,
   LocalStorageProfileRepository,

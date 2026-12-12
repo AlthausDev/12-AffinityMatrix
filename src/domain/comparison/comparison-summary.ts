@@ -1,4 +1,4 @@
-import { PracticeCategory } from '../catalogue/practice';
+import { PracticeCategory } from '../catalogue/models/practice';
 import {
   CategoryComparison,
   ComparisonClassificationCounts,
@@ -6,7 +6,7 @@ import {
   ComparisonInteraction,
   emptyClassificationCounts,
   ProfileComparisonResult,
-} from './comparison';
+} from './comparison-model';
 
 /** Aggregates existing interactions without changing matching or compatibility policy. */
 export class ComparisonSummary {

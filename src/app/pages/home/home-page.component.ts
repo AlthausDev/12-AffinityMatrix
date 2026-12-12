@@ -1,8 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { Profile } from '../../../domain/profile/profile';
-import { PROFILE_ALIAS_MAX_LENGTH, Sex, SexualOrientation } from '../../../domain/profile/profile-metadata';
+import { Profile } from '../../../domain/profile/models/profile';
+import { PROFILE_ALIAS_MAX_LENGTH, Sex, SexualOrientation } from '../../../domain/profile/models/profile-metadata';
 import { CatalogueStore } from '../../core/state/catalogue.store';
 import { PROFILE_STORAGE_CONTEXT } from '../../core/di/profile-repository.token';
 import { ProfileStore } from '../../core/state/profile.store';

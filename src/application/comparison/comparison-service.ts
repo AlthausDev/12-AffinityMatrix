@@ -1,5 +1,5 @@
-import { CatalogueSnapshot } from '../../domain/catalogue/catalogue-snapshot';
-import { ComparisonSubject, ProfileComparisonResult } from '../../domain/comparison/comparison';
+import { CatalogueSnapshot } from '../../domain/catalogue/models/catalogue-snapshot';
+import { ComparisonSubject, ProfileComparisonResult } from '../../domain/comparison/comparison-model';
 import { ProfileComparator } from '../../domain/comparison/profile-comparator';
 
 export class ComparisonService {

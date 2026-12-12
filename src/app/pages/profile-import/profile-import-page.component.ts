@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { PortableProfile } from '../../../application/profile/portable-profile';
-import { Sex, SexualOrientation } from '../../../domain/profile/profile-metadata';
+import { PortableProfile } from '../../../application/profile/portability/portable-profile';
+import { Sex, SexualOrientation } from '../../../domain/profile/models/profile-metadata';
 import { ProfileStore } from '../../core/state/profile.store';
 import { PROFILE_CODE_CODEC } from '../../core/di/profile-codec.token';
 import { TranslationService } from '../../i18n/translation.service';

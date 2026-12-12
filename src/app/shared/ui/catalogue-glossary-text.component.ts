@@ -11,7 +11,7 @@ import {
   ViewChild,
 } from '@angular/core';
 import { UiPreferencesService } from '../../core/state/ui-preferences.service';
-import { splitFinalCatalogueGlossaryText } from '../../i18n/catalogue-glossary-final';
+import { splitFinalCatalogueGlossaryText } from '../../i18n/glossary/complete-glossary';
 import { TranslationService } from '../../i18n/translation.service';
 
 interface GlossaryPopupPlacement {

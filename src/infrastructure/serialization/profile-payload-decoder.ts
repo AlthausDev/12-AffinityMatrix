@@ -2,10 +2,10 @@ import {
   PORTABLE_PROFILE_V6_FORMAT_VERSION,
   PORTABLE_PROFILE_V6_PROFILE_SCHEMA_VERSION,
   PortableProfile,
-} from '../../application/profile/portable-profile';
-import { portableProfileValidator } from '../../application/profile/portable-profile.validator';
-import { CATALOGUE_VERSION_V3 } from '../../domain/catalogue/catalogue-version';
-import { ORIENTATION_VALUES, SEX_VALUES } from '../../domain/profile/profile-metadata';
+} from '../../application/profile/portability/portable-profile';
+import { portableProfileValidator } from '../../application/profile/portability/portable-profile.validator';
+import { CATALOGUE_VERSION_V3 } from '../../domain/catalogue/models/catalogue-version';
+import { ORIENTATION_VALUES, SEX_VALUES } from '../../domain/profile/models/profile-metadata';
 
 export const CURRENT_PROFILE_CODE_PREFIX = 'P6';
 export const LEGACY_PROFILE_CODE_PREFIX_V5 = 'P5';

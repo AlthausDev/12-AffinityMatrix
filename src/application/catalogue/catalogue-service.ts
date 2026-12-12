@@ -1,4 +1,4 @@
-import { CatalogueSnapshot } from '../../domain/catalogue/catalogue-snapshot';
+import { CatalogueSnapshot } from '../../domain/catalogue/models/catalogue-snapshot';
 import { CatalogueProvider } from './catalogue-provider';
 
 export class CatalogueService {

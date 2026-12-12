@@ -1,12 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { AnswerScope, PracticeAnswer } from '../../../domain/profile/profile-answer';
+import { AnswerScope, PracticeAnswer } from '../../../domain/profile/models/profile-answer';
 import { CatalogueStore } from '../../core/state/catalogue.store';
 import { ProfileStore } from '../../core/state/profile.store';
 import { QUESTIONNAIRE_SERVICE } from '../../core/di/questionnaire-service.token';
-import { CatalogueTaxonomyService } from '../../i18n/catalogue-taxonomy.service';
-import { CatalogueTextService } from '../../i18n/catalogue-text.service';
+import { CatalogueTaxonomyService } from '../../i18n/catalogue/catalogue-taxonomy.service';
+import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import { QuestionnaireRoleComponent } from '../../features/questionnaire/questionnaire-role.component';
 import { CatalogueGlossaryTextComponent } from '../../shared/ui/catalogue-glossary-text.component';

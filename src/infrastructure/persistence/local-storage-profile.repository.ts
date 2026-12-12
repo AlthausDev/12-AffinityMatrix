@@ -1,8 +1,8 @@
 import {
   ProfileConcurrencyError,
   ProfileRepository,
-} from '../../application/profile/profile-repository';
-import { Profile, ProfileId } from '../../domain/profile/profile';
+} from '../../application/profile/ports/profile-repository';
+import { Profile, ProfileId } from '../../domain/profile/models/profile';
 import { DomainValidationError } from '../../domain/shared/validator';
 import { ProfileStoreMigrator } from './profile-store-migration';
 import { PROFILE_STORE_VERSION, StoredProfilesV6 } from './profile-store';

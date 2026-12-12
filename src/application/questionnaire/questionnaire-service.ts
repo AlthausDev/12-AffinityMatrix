@@ -1,22 +1,22 @@
-import { CatalogueSnapshot } from '../../domain/catalogue/catalogue-snapshot';
+import { CatalogueSnapshot } from '../../domain/catalogue/models/catalogue-snapshot';
 import {
   defaultQuestionVisibilityPolicy,
   ProfileQuestionContext,
   QuestionVisibilityPolicy,
-} from '../../domain/catalogue/profile-filter';
-import { Practice, PracticeCategory, PracticeRole } from '../../domain/catalogue/practice';
+} from '../../domain/catalogue/policies/question-visibility-policy';
+import { Practice, PracticeCategory, PracticeRole } from '../../domain/catalogue/models/practice';
 import {
   defaultQuestionScopePolicy,
   QuestionScopePolicy,
-} from '../../domain/catalogue/question-scope-policy';
+} from '../../domain/catalogue/policies/question-scope-policy';
 import {
   AnswerKey,
   AnswerScope,
   createAnswerKey,
   PracticeAnswer,
-} from '../../domain/profile/profile-answer';
-import { Sex } from '../../domain/profile/profile-metadata';
-import { Profile } from '../../domain/profile/profile';
+} from '../../domain/profile/models/profile-answer';
+import { Sex } from '../../domain/profile/models/profile-metadata';
+import { Profile } from '../../domain/profile/models/profile';
 
 export interface QuestionnaireCategorySummary {
   readonly category: PracticeCategory;

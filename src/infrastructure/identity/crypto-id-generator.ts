@@ -1,4 +1,4 @@
-import { IdGenerator } from '../../application/shared/id-generator';
+import { IdGenerator } from '../../application/ports/id-generator';
 
 type RandomUuid = () => string;
 type FillRandomBytes = (array: Uint8Array<ArrayBuffer>) => void;

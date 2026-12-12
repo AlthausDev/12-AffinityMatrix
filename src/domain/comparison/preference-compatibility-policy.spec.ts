@@ -1,5 +1,5 @@
-import { Preference } from '../profile/preference';
-import { PreferenceCompatibility } from './comparison';
+import { Preference } from '../profile/models/preference';
+import { PreferenceCompatibility } from './comparison-model';
 import { DefaultPreferenceCompatibilityPolicy } from './preference-compatibility-policy';
 
 const policy = new DefaultPreferenceCompatibilityPolicy();

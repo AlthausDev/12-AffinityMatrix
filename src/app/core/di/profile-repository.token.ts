@@ -1,5 +1,5 @@
 import { inject, InjectionToken } from '@angular/core';
-import { ProfileRepository } from '../../../application/profile/profile-repository';
+import { ProfileRepository } from '../../../application/profile/ports/profile-repository';
 import {
   DEFAULT_PROFILE_STORAGE_KEY,
   LEGACY_PROFILE_STORAGE_KEYS,

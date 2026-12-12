@@ -1,6 +1,6 @@
-import { CatalogueSnapshot } from '../catalogue/catalogue-snapshot';
-import { createProfile, Profile } from '../profile/profile';
-import { AnswerScope, createAnswerKey, PracticeAnswer } from '../profile/profile-answer';
+import { CatalogueSnapshot } from '../catalogue/models/catalogue-snapshot';
+import { createProfile, Profile } from '../profile/models/profile';
+import { AnswerScope, createAnswerKey, PracticeAnswer } from '../profile/models/profile-answer';
 import { ProfileComparator } from './profile-comparator';
 
 const snapshot: CatalogueSnapshot = {

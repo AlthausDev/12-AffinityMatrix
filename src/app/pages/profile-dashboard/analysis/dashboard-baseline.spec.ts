@@ -1,0 +1,64 @@
+import { QuestionnaireService } from '../../../../application/questionnaire/questionnaire-service';
+import { defaultQuestionScopePolicy } from '../../../../domain/catalogue/policies/question-scope-policy';
+import { createProfile } from '../../../../domain/profile/models/profile';
+import { AnswerKey, createAnswerKey, PracticeAnswer } from '../../../../domain/profile/models/profile-answer';
+import { PREFERENCE_VALUES } from '../../../../domain/profile/models/preference';
+import { CURRENT_CATALOGUE_SNAPSHOT } from '../../../../infrastructure/catalogue/v3/catalogue';
+import { CATALOGUE_INSIGHT_TAGS, CATALOGUE_V3_PRACTICE_INSIGHTS } from '../../../../infrastructure/catalogue/v3/insights/insights';
+import { buildPreferenceDistribution, buildRoleProfile, buildRoleProfileCoordinates } from './dashboard-insights';
+import { buildSemanticInsights, buildSemanticThemes, buildSemanticCoordinateMaps } from './dashboard-semantic-insights';
+
+describe('0.4 synthetic calculation baseline', () => {
+  it('records repeatable workload sizes and informational compute timings', () => {
+    const snapshot = CURRENT_CATALOGUE_SNAPSHOT;
+    const practices = snapshot.catalogue.practices;
+    const answers: Record<AnswerKey, PracticeAnswer> = {};
+    let index = 0;
+    for (const practice of practices) {
+      for (const role of practice.roles) {
+        for (const scope of defaultQuestionScopePolicy.getScopes(role)) {
+          const key = createAnswerKey(practice.id, role.id, scope);
+          answers[key] = {
+            practiceId: practice.id,
+            roleId: role.id,
+            ...(Object.keys(scope).length ? { scope } : {}),
+            preference: PREFERENCE_VALUES[index++ % PREFERENCE_VALUES.length] ?? 'like',
+          };
+        }
+      }
+    }
+    const full = createProfile({ id: 'synthetic-full', now: '2026-12-12T00:00:00.000Z', answers });
+    const sparse = createProfile({ id: 'synthetic-sparse', now: full.createdAt,
+      answers: Object.fromEntries(Object.entries(answers).filter((_, i) => i % 10 === 0)) as Record<AnswerKey, PracticeAnswer>,
+    });
+    const service = new QuestionnaireService();
+    for (const profile of [sparse, full]) {
+      const jobs: Readonly<Record<string, () => unknown>> = {
+        questionnaire: () => service.getCategorySummaries(snapshot, profile),
+        distribution: () => buildPreferenceDistribution(profile),
+        roleAnalysis: () => [buildRoleProfile(profile, practices), buildRoleProfileCoordinates(profile, practices)],
+        semanticAnalysis: () => {
+          const insights = buildSemanticInsights(profile, CATALOGUE_INSIGHT_TAGS, CATALOGUE_V3_PRACTICE_INSIGHTS);
+          return [insights, buildSemanticThemes(insights), buildSemanticCoordinateMaps(insights)];
+        },
+      };
+      const timings: Record<string, number> = {};
+      for (const [name, run] of Object.entries(jobs)) {
+        const expected = run();
+        expect(run()).toEqual(expected);
+        const samples: number[] = [];
+        for (let i = 0; i < 15; i++) {
+          const start = performance.now();
+          run();
+          samples.push(performance.now() - start);
+        }
+        samples.sort((a, b) => a - b);
+        timings[name] = Number((samples[7] ?? 0).toFixed(3));
+      }
+      console.log('CALCULATION_AUDIT_04 ' + JSON.stringify({
+        answers: Object.keys(profile.answers).length, medianMs: timings, samplesPerOperation: 15,
+      }));
+    }
+    expect(Object.keys(full.answers).length).toBe(index);
+  });
+});

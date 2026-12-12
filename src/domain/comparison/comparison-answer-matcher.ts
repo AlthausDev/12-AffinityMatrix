@@ -1,7 +1,7 @@
-import { PracticeRole } from '../catalogue/practice';
-import { AnswerKey, PracticeAnswer } from '../profile/profile-answer';
-import { Sex } from '../profile/profile-metadata';
-import { ComparedAnswer, ComparisonContextIssues, ComparisonSubject } from './comparison';
+import { PracticeRole } from '../catalogue/models/practice';
+import { AnswerKey, PracticeAnswer } from '../profile/models/profile-answer';
+import { Sex } from '../profile/models/profile-metadata';
+import { ComparedAnswer, ComparisonContextIssues, ComparisonSubject } from './comparison-model';
 
 /** Selects existing answers for a declared role and matches their relational scope. */
 export class ComparisonAnswerMatcher {
