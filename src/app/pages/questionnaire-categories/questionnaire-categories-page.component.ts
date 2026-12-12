@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CatalogueStore } from '../../core/catalogue.store';
 import { ProfileStore } from '../../core/profile.store';
@@ -297,6 +297,7 @@ export class QuestionnaireCategoriesPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly document = inject(DOCUMENT);
+  private readonly injector = inject(Injector);
 
   readonly profileId = findRouteParam(this.route, 'id') ?? '';
   readonly includeFiltered = signal(this.route.snapshot.queryParamMap.get('filtered') === '1');
@@ -340,16 +341,30 @@ export class QuestionnaireCategoriesPageComponent {
     const index = visible.findIndex((summary) => summary.category.id === categoryId);
     const focusId = visible[index + 1]?.category.id ?? visible[index - 1]?.category.id;
     this.preferences.setCategoryHidden(this.profileId, categoryId, true);
-    queueMicrotask(() => {
+    afterNextRender(() => {
       const target = focusId
         ? this.document.getElementById(`category-link-${focusId}`)
         : this.document.getElementById('show-all-hidden-categories');
-      target?.focus({ preventScroll: true });
-    });
+      target?.focus();
+    }, { injector: this.injector });
   }
 
-  showCategory(categoryId: string): void { this.preferences.setCategoryHidden(this.profileId, categoryId, false); }
-  showAllCategories(): void { this.preferences.showAllCategories(this.profileId); }
+  showCategory(categoryId: string): void {
+    this.preferences.setCategoryHidden(this.profileId, categoryId, false);
+    this.focusRestoredCategory(categoryId);
+  }
+
+  showAllCategories(): void {
+    const firstHidden = this.hiddenSummaries()[0]?.category.id;
+    this.preferences.showAllCategories(this.profileId);
+    if (firstHidden) this.focusRestoredCategory(firstHidden);
+  }
+
+  private focusRestoredCategory(categoryId: string): void {
+    afterNextRender(() => {
+      this.document.getElementById(`category-link-${categoryId}`)?.focus();
+    }, { injector: this.injector });
+  }
 
   toggleFiltered(event: Event): void {
     const include = (event.target as HTMLInputElement).checked;

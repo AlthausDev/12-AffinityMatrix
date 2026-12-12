@@ -27,6 +27,10 @@ import { ModalFocusTrapDirective } from '../shared/modal-focus-trap.directive';
     <div
       #viewport
       class="questionnaire-overlay"
+      appModalFocusTrap
+      role="dialog"
+      aria-modal="true"
+      [attr.aria-label]="i18n.t('questionnaire.windowAria')"
       [class.category-navigation-active]="currentCategoryId()"
       [attr.inert]="finishDialogOpen() ? '' : null"
       [attr.aria-hidden]="finishDialogOpen() ? 'true' : null"

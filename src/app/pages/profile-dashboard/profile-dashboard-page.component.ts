@@ -30,7 +30,7 @@ import {
     DashboardSemanticMapComponent,
   ],
   template: `
-    <main class="page profile-dashboard">
+    <main class="page profile-dashboard" [attr.inert]="questionnaireOpen() ? '' : null">
       <nav class="dashboard-topbar" [attr.aria-label]="i18n.t('dashboard.actionsLabel')">
         <a class="dashboard-back-link" routerLink="/">{{ i18n.t('dashboard.backProfiles') }}</a>
 
@@ -329,11 +329,12 @@ import {
         </section>
       }
     </main>
-    <router-outlet />
+    <router-outlet (activate)="questionnaireOpen.set(true)" (deactivate)="questionnaireOpen.set(false)" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileDashboardPageComponent {
+  readonly questionnaireOpen = signal(false);
   readonly profileStore = inject(ProfileStore);
   readonly catalogueStore = inject(CatalogueStore);
   readonly i18n = inject(TranslationService);

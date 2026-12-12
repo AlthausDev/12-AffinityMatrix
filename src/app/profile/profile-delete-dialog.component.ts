@@ -47,10 +47,15 @@ import { ModalFocusTrapDirective } from '../shared/modal-focus-trap.directive';
       display: grid;
       place-items: center;
       padding: 1rem;
+      overflow-y: auto;
+      align-items: safe center;
       background: rgba(5, 7, 16, 0.86);
     }
     .delete-dialog {
       width: min(100%, 34rem);
+      min-width: 0;
+      max-height: 100%;
+      overflow-y: auto;
       padding: clamp(1.25rem, 4vw, 2rem);
       border: 2px solid transparent;
       border-radius: 10px;

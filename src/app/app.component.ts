@@ -1,17 +1,20 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { afterNextRender, ChangeDetectionStrategy, Component, inject, Injector, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { UiPreferencesService } from './core/ui-preferences.service';
 import { LanguageSwitcherComponent } from './i18n/language-switcher.component';
 import { TranslationService } from './i18n/translation.service';
+import { activePageMain, focusPageElement, returnLink, routePath } from './shared/page-focus';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, LanguageSwitcherComponent],
   template: `
     <a class="skip-link" href="#main-content" (click)="skipToMain($event)">{{ i18n.t('a11y.skipToMain') }}</a>
-    <app-language-switcher />
-    <router-outlet (activate)="announceCurrentPage()" />
+    <app-language-switcher [attr.inert]="questionnaireOpen() ? '' : null" />
+    <router-outlet />
     <p class="route-announcer" aria-live="polite" aria-atomic="true">{{ routeAnnouncement() }}</p>
   `,
   styles: `
@@ -52,39 +55,48 @@ import { TranslationService } from './i18n/translation.service';
 export class AppComponent {
   readonly i18n = inject(TranslationService);
   readonly routeAnnouncement = signal('');
+  readonly questionnaireOpen = signal(false);
+  private readonly injector = inject(Injector);
+  private readonly router = inject(Router);
+  private previousUrl: string | null = null;
   private readonly uiPreferences = inject(UiPreferencesService);
   private readonly document = inject(DOCUMENT);
 
   constructor() {
     this.uiPreferences.initialize();
     this.installMobileScrollRecovery();
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      takeUntilDestroyed(),
+    ).subscribe((event) => this.onNavigation(event.urlAfterRedirects));
   }
 
   skipToMain(event: Event): void {
     event.preventDefault();
-    const main = this.document.querySelector<HTMLElement>('main');
+    const main = activePageMain(this.document);
     if (!main) return;
 
-    if (!main.id) main.id = 'main-content';
-    const previousTabIndex = main.getAttribute('tabindex');
-    main.tabIndex = -1;
-    main.focus({ preventScroll: true });
+    focusPageElement(main);
     main.scrollIntoView({ block: 'start', behavior: this.reducedMotion() ? 'auto' : 'smooth' });
-    main.addEventListener('blur', () => {
-      if (previousTabIndex === null) main.removeAttribute('tabindex');
-      else main.setAttribute('tabindex', previousTabIndex);
-    }, { once: true });
   }
 
-  announceCurrentPage(): void {
-    queueMicrotask(() => {
-      const headings = [...this.document.querySelectorAll<HTMLElement>('h1')];
-      const heading = headings.at(-1)?.textContent?.trim();
-      if (!heading) return;
+  private onNavigation(url: string): void {
+    const previous = this.previousUrl;
+    this.previousUrl = url;
+    this.questionnaireOpen.set(routePath(url).split('/').includes('questionnaire'));
+    if (previous !== null && routePath(previous) === routePath(url)) return;
 
-      this.routeAnnouncement.set('');
-      queueMicrotask(() => this.routeAnnouncement.set(heading));
-    });
+    afterNextRender(() => {
+      if (this.previousUrl !== url) return;
+      const main = activePageMain(this.document);
+      const heading = main?.querySelector<HTMLElement>('h1');
+      this.routeAnnouncement.set(heading?.textContent?.trim() || this.document.title);
+
+      if (previous !== null && main) {
+        const target = returnLink(main, previous, url) ?? heading ?? main;
+        focusPageElement(target);
+      }
+    }, { injector: this.injector });
   }
 
   private installMobileScrollRecovery(): void {
