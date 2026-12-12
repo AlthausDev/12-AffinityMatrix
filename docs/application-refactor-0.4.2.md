@@ -1,0 +1,22 @@
+# 0.4.2.0 — Application refactoring
+
+Base: consolidated develop_0.4.0.0 at 6670b11e70cd8d622034c4de8952471ac3c5df18. The preceding increment was accepted by Sam and integrated without rewriting its history.
+
+## Objective
+
+Strengthen the application layer as the sole business-facing boundary for presentation. Use explicit use-case contracts, cohesive orchestration and reusable analysis services, inspired by Spring architecture while preserving framework-independent TypeScript.
+
+## Working order
+
+1. Inventory application services, ports, contracts, domain imports, presentation callers and test coverage; characterize existing behavior before extraction.
+2. Review profile lifecycle, mutation orchestration, factory and portable-profile operations. Separate responsibilities only where justified.
+3. Review catalogue and questionnaire projections, reuse traversal results where safe, retain visibility and answer identity.
+4. Review comparison use cases and extract reusable analysis from presentation behind application-owned contracts. Preserve exact current formulas, order, rounding and missing-data behavior.
+5. Migrate presentation consumers to application boundaries in coherent slices. Reduce the 85 existing forbidden dependency edges with real contracts, not re-export aliases. Preserve the existing strict domain gate and dependency ratchet. Evaluate equivalent strict compiler options for application before imposing them.
+6. Verify characterization, full tests, build, architecture and metrics; perform a second full review before requesting explicit local acceptance and integration approval.
+
+## Frozen behavior and exclusions
+
+No changes to catalogue vocabulary, meta tags, weights, scoring, affinity formulas, semantic interpretation, or visual design. Semantic work belongs to 0.4.6–0.4.8. No storage format changes, no dependency upgrades or new framework dependencies in this initialization. Infrastructure adapter and Angular presentation changes are restricted to necessary boundary adaptations; their full refactors remain 0.4.3–0.4.4. No automatic integration of this increment.
+
+Initial state inherited: 391 application tests, 9 tooling tests, 85 legacy dependency edges, zero cycles, 50 non-const assertions, 496.56 kB production initial bundle. Security remediation remains tracked in #204. Local acceptance of 0.4.1 is user-reported; independent browser matrix remains open.

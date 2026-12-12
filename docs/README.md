@@ -15,6 +15,10 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 - [Global stylesheet organization and cascade](stylesheet-organization.md)
 - [Domain, application, infrastructure and presentation migration map](source-organization-0.4.1.md)
 
+## Current increment
+
+- [0.4.2 application refactoring scope](application-refactor-0.4.2.md)
+
 ## Versioned review evidence
 
 - [0.4.0 baseline](refactor-baseline-0.4.md)
