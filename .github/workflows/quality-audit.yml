@@ -1,0 +1,67 @@
+name: Quality audit (0.4 baseline)
+
+on:
+  push:
+    branches:
+      - develop_0.4.0.0
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.15.0'
+          cache: npm
+      - name: Install locked project
+        run: npm ci --no-audit --no-fund
+      - name: Install matching coverage provider for this audit only
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund @vitest/coverage-v8@4.1.10
+          git diff --exit-code -- package.json package-lock.json
+          npm ls vitest @vitest/coverage-v8
+      - name: Coverage baseline
+        run: npm test -- --coverage --coverage-reporters=text
+  duplication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.15.0'
+      - name: Production TypeScript excluding catalogue and i18n
+        run: >-
+          npm exec --yes --package=jscpd@5.4.3 --
+          jscpd --mode weak --min-tokens 50 --min-lines 5 --format typescript
+          --ignore "**/*.spec.ts,**/*.d.ts,**/infrastructure/catalogue/**,**/app/i18n/**"
+          --reporters console src
+      - name: Catalogue TypeScript
+        run: >-
+          npm exec --yes --package=jscpd@5.4.3 --
+          jscpd --mode weak --min-tokens 50 --min-lines 5 --format typescript
+          --ignore "**/*.spec.ts,**/*.d.ts" --reporters console src/infrastructure/catalogue
+      - name: Internationalization TypeScript
+        run: >-
+          npm exec --yes --package=jscpd@5.4.3 --
+          jscpd --mode weak --min-tokens 50 --min-lines 5 --format typescript
+          --ignore "**/*.spec.ts,**/*.d.ts" --reporters console src/app/i18n
+      - name: Standalone CSS
+        run: >-
+          npm exec --yes --package=jscpd@5.4.3 --
+          jscpd --mode weak --min-tokens 50 --min-lines 5 --format css
+          --reporters console src
