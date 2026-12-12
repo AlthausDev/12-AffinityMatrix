@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import ts from 'typescript';
 import { inspectSource } from './source-metrics.mjs';
 import { moduleReferences, cycleGroups } from './dependency-graph.mjs';
+import { dependencyViolation } from './architecture-rules.mjs';
 
 const source = (text) => ts.createSourceFile('fixture.ts', text, ts.ScriptTarget.Latest, true);
 
@@ -47,4 +48,18 @@ test('dependency cycles return deterministic strongly connected groups including
     ['f', new Set(['a', 'external'])],
   ]);
   assert.deepEqual(cycleGroups(graph), [['a', 'b'], ['c', 'd'], ['e']]);
+});
+
+test('domain and application only depend on authorized layers and no production external frameworks', () => {
+  const check = (sourceLayer, targetLayer, specifier, isInternal = true, isTest = false) =>
+    dependencyViolation({ sourceLayer, targetLayer, specifier, isInternal, isTest });
+  assert.equal(check('application', 'domain', '../domain/model'), undefined);
+  assert.match(check('domain', 'application', '../application/service'), /cannot depend/);
+  assert.match(check('domain', 'app', '@alias/page'), /cannot depend/);
+  assert.match(check('application', undefined, '@angular/core', false), /external module/);
+  assert.match(check('domain', undefined, '../unlayered'), /unlayered/);
+  assert.equal(check('domain', undefined, 'vitest', false, true), undefined);
+  assert.match(check('domain', undefined, 'vitest', false), /external module/);
+  assert.equal(check('infrastructure', 'application', '../application/port'), undefined);
+  assert.equal(check('app', 'infrastructure', '../infrastructure/adapter'), undefined);
 });

@@ -1,69 +1,57 @@
-import { readdir, readFile } from 'node:fs/promises';
-import { dirname, relative, resolve, sep } from 'node:path';
+import ts from 'typescript';
+import { readFile } from 'node:fs/promises';
+import { resolve, relative, sep, isAbsolute } from 'node:path';
 import process from 'node:process';
+import { moduleReferences } from './quality/dependency-graph.mjs';
+import { layerOf, dependencyViolation } from './quality/architecture-rules.mjs';
 
-const srcRoot = resolve('src');
-const layerOrder = ['domain', 'application', 'infrastructure', 'app'];
-const allowedDependencies = {
-  domain: new Set(['domain']),
-  application: new Set(['application', 'domain']),
-  infrastructure: new Set(['infrastructure', 'application', 'domain']),
-  app: new Set(layerOrder),
-};
+const root = process.cwd();
+const srcRoot = resolve(root, 'src');
+const config = ts.readConfigFile(resolve(root, 'tsconfig.json'), ts.sys.readFile);
+if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'));
+const parsed = ts.parseJsonConfigFileContent(
+  { ...config.config, include: ['src/**/*.ts'], exclude: [] }, ts.sys, root,
+);
+if (parsed.errors.length) throw new Error(parsed.errors.map((error) =>
+  ts.flattenDiagnosticMessageText(error.messageText, '\n')).join('\n'));
+
+const files = parsed.fileNames.map((file) => resolve(file)).sort();
+const known = new Set(files);
+const cache = ts.createModuleResolutionCache(root,
+  (file) => ts.sys.useCaseSensitiveFileNames ? file : file.toLowerCase(), parsed.options);
 const browserGlobalPattern = /\b(?:window|document|navigator|localStorage|sessionStorage|indexedDB)\b|\bcrypto\s*\./u;
-const importPattern = /(?:from\s+|import\s*\()\s*['"]([^'"]+)['"]/gu;
-
-const files = await collectTypeScriptFiles(srcRoot);
+const display = (file) => relative(root, file).split(sep).join('/');
 const violations = [];
 
 for (const file of files) {
-  const sourceLayer = layerOf(file);
+  const sourceLayer = layerOf(srcRoot, file);
   if (!sourceLayer) continue;
-
   const content = await readFile(file, 'utf8');
+  // Preserve the previous conservative browser-global check until a symbol-aware replacement is tested.
   if ((sourceLayer === 'domain' || sourceLayer === 'application') && browserGlobalPattern.test(content)) {
     violations.push(`${display(file)}: ${sourceLayer} must not access browser globals directly.`);
   }
-
-  for (const match of content.matchAll(importPattern)) {
-    const specifier = match[1];
-    if (!specifier?.startsWith('.')) continue;
-
-    const target = resolve(dirname(file), specifier);
-    const targetLayer = layerOf(target);
-    if (targetLayer && !allowedDependencies[sourceLayer].has(targetLayer)) {
-      violations.push(
-        `${display(file)} imports ${specifier}: ${sourceLayer} cannot depend on ${targetLayer}.`,
-      );
+  const source = ts.createSourceFile(file, content, ts.ScriptTarget.Latest, true);
+  for (const specifier of moduleReferences(source)) {
+    const result = ts.resolveModuleName(specifier, file, parsed.options, ts.sys, cache).resolvedModule;
+    if (!result) {
+      violations.push(`${display(file)}: unresolved module ${specifier}`);
+      continue;
     }
+    const target = resolve(result.resolvedFileName);
+    const rel = relative(srcRoot, target);
+    const isInternal = known.has(target) || (rel !== '..' && !rel.startsWith('..' + sep) && !isAbsolute(rel));
+    const violation = dependencyViolation({
+      sourceLayer, targetLayer: layerOf(srcRoot, target), specifier, isInternal,
+      isTest: file.endsWith('.spec.ts'),
+    });
+    if (violation) violations.push(`${display(file)} imports ${specifier}: ${violation}.`);
   }
 }
 
-if (violations.length > 0) {
-  console.error('Architecture boundary violations detected:\n');
-  for (const violation of violations) console.error(`- ${violation}`);
+if (violations.length) {
+  console.error('Architecture boundary violations detected:\n' + violations.map((v) => '- ' + v).join('\n'));
   process.exitCode = 1;
 } else {
-  console.log(`Architecture boundaries verified across ${files.length} TypeScript files.`);
-}
-
-async function collectTypeScriptFiles(directory) {
-  const entries = await readdir(directory, { withFileTypes: true });
-  const nested = await Promise.all(
-    entries.map(async (entry) => {
-      const path = resolve(directory, entry.name);
-      if (entry.isDirectory()) return collectTypeScriptFiles(path);
-      return entry.isFile() && entry.name.endsWith('.ts') ? [path] : [];
-    }),
-  );
-  return nested.flat();
-}
-
-function layerOf(path) {
-  const segments = relative(srcRoot, path).split(sep);
-  return layerOrder.includes(segments[0]) ? segments[0] : undefined;
-}
-
-function display(path) {
-  return relative(process.cwd(), path).split(sep).join('/');
+  console.log(`Architecture boundaries verified across ${files.length} TypeScript files (resolved AST imports).`);
 }
