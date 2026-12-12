@@ -2,6 +2,7 @@ import ts from 'typescript';
 import { readFile } from 'node:fs/promises';
 import { resolve, relative, sep } from 'node:path';
 import { inspectSource } from './source-metrics.mjs';
+import { inspectSecurityCandidates } from './security-candidates.mjs';
 import { moduleReferences, cycleGroups } from './dependency-graph.mjs';
 
 const root = process.cwd();
@@ -20,12 +21,14 @@ const graph = new Map();
 const incoming = new Map(paths.map((file) => [file, 0]));
 const metrics = [];
 const unresolved = [];
+const securityCandidates = [];
 const cache = ts.createModuleResolutionCache(root, (file) => ts.sys.useCaseSensitiveFileNames ? file : file.toLowerCase(), parsed.options);
 
 const display = (file) => relative(root, file).split(sep).join('/');
 for (const file of paths) {
   const source = ts.createSourceFile(file, await readFile(file, 'utf8'), ts.ScriptTarget.Latest, true);
   const stats = inspectSource(source);
+  securityCandidates.push(...inspectSecurityCandidates(source).map((candidate) => ({ file: display(file), ...candidate })));
   const dependencies = new Set();
   for (const specifier of moduleReferences(source)) {
     const result = ts.resolveModuleName(specifier, file, parsed.options, ts.sys, cache).resolvedModule;
@@ -63,6 +66,7 @@ const report = {
   internalModuleEdges: sum('outgoing'),
   cycleGroups: groups,
   unresolvedModuleReferences: unresolved,
+  securityCandidates,
   largestFiles: largest,
   decisionHotspots,
   couplingHotspots,

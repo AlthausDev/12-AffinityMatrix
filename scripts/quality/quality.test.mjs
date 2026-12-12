@@ -4,6 +4,7 @@ import ts from 'typescript';
 import { inspectSource } from './source-metrics.mjs';
 import { moduleReferences, cycleGroups } from './dependency-graph.mjs';
 import { dependencyViolation } from './architecture-rules.mjs';
+import { inspectSecurityCandidates } from './security-candidates.mjs';
 
 const source = (text) => ts.createSourceFile('fixture.ts', text, ts.ScriptTarget.Latest, true);
 
@@ -62,4 +63,17 @@ test('domain and application only depend on authorized layers and no production 
   assert.match(check('domain', undefined, 'vitest', false), /external module/);
   assert.equal(check('infrastructure', 'application', '../application/port'), undefined);
   assert.equal(check('app', 'infrastructure', '../infrastructure/adapter'), undefined);
+});
+
+test('security inventory recognizes literal HTML sinks and bypasses without calling them vulnerabilities', () => {
+  const result = inspectSecurityCandidates(source(`
+    element.innerHTML = value;
+    element['outerHTML'] = value;
+    sanitizer.bypassSecurityTrustHtml(value);
+    eval(value);
+    const component = { template: '<div [innerHTML]="value"></div>' };
+    // element.innerHTML = value
+    const ordinary = 'element.innerHTML';
+  `));
+  assert.deepEqual(result.map(({ kind }) => kind), ['html-sink', 'html-sink', 'sanitizer-bypass', 'dynamic-code', 'template-html']);
 });

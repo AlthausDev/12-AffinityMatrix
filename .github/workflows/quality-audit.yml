@@ -71,3 +71,32 @@ jobs:
           npm exec --yes --package=jscpd@5.4.3 --
           jscpd --mode weak --min-tokens 50 --min-lines 5 --format css
           --reporters console src
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.15.0'
+      - name: Dependency advisory inventory (informational)
+        shell: bash
+        run: |
+          for scope in runtime all; do
+            args=()
+            if [ "$scope" = runtime ]; then args+=(--omit=dev); fi
+            status=0
+            npm audit "${args[@]}" --json > "audit-$scope.json" || status=$?
+            echo "Audit scope: $scope (npm exit $status)"
+            node --input-type=module -e '
+              import { readFileSync } from "node:fs";
+              const result = JSON.parse(readFileSync(process.argv[1], "utf8"));
+              if (!result.metadata?.vulnerabilities || result.error) {
+                console.error(result.error ?? "Missing audit metadata");
+                process.exitCode = 1;
+              } else {
+                console.log(JSON.stringify({ counts: result.metadata.vulnerabilities, advisories: Object.values(result.vulnerabilities ?? {}).map(v => ({ name: v.name, severity: v.severity, direct: v.isDirect, range: v.range, fixAvailable: v.fixAvailable })) }, null, 2));
+              }' "audit-$scope.json"
+          done
