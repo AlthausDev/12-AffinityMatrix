@@ -7,12 +7,13 @@ import { QUESTIONNAIRE_SERVICE } from '../../core/questionnaire-service.token';
 import { UiPreferencesService } from '../../core/ui-preferences.service';
 import { CatalogueTextService } from '../../i18n/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
+import { BrandMarkComponent } from '../../shared/brand-mark.component';
 import { CompletionProgressComponent } from '../../shared/completion-progress.component';
 import { findRouteParam } from '../../shared/route-param';
 
 @Component({
   selector: 'app-questionnaire-categories-page',
-  imports: [RouterLink, CompletionProgressComponent],
+  imports: [RouterLink, BrandMarkComponent, CompletionProgressComponent],
   template: `
     <main class="questionnaire-modal-page categories-page">
       @if (profile()) {
@@ -20,7 +21,10 @@ import { findRouteParam } from '../../shared/route-param';
           <header class="page-header categories-header">
             <div class="categories-intro">
               <p class="eyebrow">{{ i18n.t('questionnaire.eyebrow', { version: currentSnapshot.version }) }}</p>
-              <h1>{{ i18n.t('questionnaire.categories.title') }}</h1>
+              <h1 class="categories-title">
+                <app-brand-mark />
+                <span>{{ i18n.t('questionnaire.categories.title') }}</span>
+              </h1>
               <p class="muted lead">{{ i18n.t('questionnaire.categories.description') }}</p>
               @if (hiddenSummaries().length > 0) {
                 <p class="muted hidden-count">{{ hiddenCountLabel(hiddenSummaries().length) }}</p>
@@ -127,21 +131,29 @@ import { findRouteParam } from '../../shared/route-param';
       align-items: center;
       padding: 1rem 1.15rem;
     }
-    .categories-intro { min-width: 0; }
-    .categories-header .eyebrow { margin-bottom: 0.15rem; }
-    .categories-header h1 {
+    /* Use the inherited body font scale, not rem-based text overrides. */
+    .categories-intro { min-width: 0; text-align: left; }
+    .categories-header .eyebrow { margin-bottom: 0.35rem; font-size: 0.78em; }
+    .categories-header .categories-title {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.72rem;
       margin: 0;
-      font-size: clamp(2.15rem, 4.4vw, 3.25rem);
-      line-height: 0.98;
+      font-size: 2.6em;
+      line-height: 1.1;
       letter-spacing: -0.045em;
+      text-align: left;
     }
+    .categories-title app-brand-mark { --brand-mark-size: 2.9rem; }
+    .categories-title span { min-width: 0; overflow-wrap: anywhere; }
     .categories-header .lead {
-      max-width: 50rem;
-      margin: 0.38rem 0 0;
-      font-size: 0.86rem;
-      line-height: 1.42;
+      max-width: 46rem;
+      margin: 0.52rem 0 0;
+      font-size: 0.95em;
+      line-height: 1.5;
     }
-    .hidden-count { margin: 0.35rem 0 0; font-size: 0.75rem; }
+    .hidden-count { margin: 0.35rem 0 0; font-size: 0.85em; }
     .overall-progress {
       display: grid;
       gap: 0.42rem;
@@ -151,20 +163,20 @@ import { findRouteParam } from '../../shared/route-param';
       background: color-mix(in srgb, var(--surface-elevated) 60%, transparent);
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.035);
     }
-    .overall-progress-metrics { display: flex; align-items: baseline; justify-content: space-between; gap: 0.75rem; }
-    .overall-progress strong { font-size: 1.55rem; line-height: 1; }
-    .overall-progress span { min-width: 0; font-size: 0.72rem; text-align: right; }
+    .overall-progress-metrics { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.35rem 0.75rem; }
+    .overall-progress strong { font-size: 1.55em; line-height: 1.1; }
+    .overall-progress span { min-width: 0; font-size: 0.85em; text-align: right; }
     .consent-note {
       margin: -0.15rem 0 0.7rem;
-      padding: 0.48rem 0.68rem;
+      padding: 0.62rem 0.78rem;
       border: 1px solid color-mix(in srgb, var(--focus-ring) 42%, transparent);
       border-radius: 0.55rem;
       background: color-mix(in srgb, var(--surface-elevated) 38%, transparent);
       color: var(--text-secondary);
-      font-size: 0.74rem;
-      line-height: 1.35;
+      font-size: 0.9em;
+      line-height: 1.48;
     }
-    .history-note { margin: 0.35rem 0 0.65rem; font-size: 0.75rem; }
+    .history-note { margin: 0.35rem 0 0.65rem; font-size: 0.85em; }
     .questionnaire-filter-toggle { margin-bottom: 0.8rem; padding-block: 0.55rem; }
     .category-list {
       display: grid;
@@ -173,8 +185,8 @@ import { findRouteParam } from '../../shared/route-param';
       align-items: stretch;
     }
     .category-card {
-      position: relative;
       display: grid;
+      grid-template-rows: 1fr auto;
       min-width: 0;
       border: 1px solid transparent;
       border-radius: 0.72rem;
@@ -187,49 +199,43 @@ import { findRouteParam } from '../../shared/route-param';
       transform: translateY(-1px);
     }
     .category-main-link {
-      display: grid;
-      align-content: start;
+      display: flex;
+      flex-direction: column;
       gap: 0.38rem;
       min-width: 0;
-      padding: 0.78rem 0.85rem 1.95rem;
+      padding: 0.78rem 0.85rem 0.3rem;
       text-decoration: none;
     }
     .category-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.65rem; min-width: 0; }
     .category-card-heading h2 {
       min-width: 0;
       margin: 0;
-      font-size: 1.05rem;
-      line-height: 1.12;
+      font-size: 1.05em;
+      line-height: 1.2;
       letter-spacing: -0.018em;
     }
-    .category-percentage { flex: 0 0 auto; font-size: 0.92rem; line-height: 1.15; }
+    .category-percentage { flex: 0 0 auto; font-size: 0.92em; line-height: 1.2; }
     .category-meta {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       gap: 0.2rem 0.6rem;
       color: var(--text-secondary);
-      font-size: 0.62rem;
+      font-size: 0.76em;
       font-weight: 720;
       letter-spacing: 0.055em;
-      line-height: 1.2;
+      line-height: 1.35;
       text-transform: uppercase;
     }
     .category-card-description {
-      display: -webkit-box;
-      min-height: 2.25em;
-      margin: 0;
-      overflow: hidden;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      font-size: 0.75rem;
-      line-height: 1.35;
+      margin: 0 0 0.25rem;
+      font-size: 0.88em;
+      line-height: 1.45;
     }
-    .category-main-link app-completion-progress { display: block; margin-top: 0.12rem; }
+    .category-main-link app-completion-progress { display: block; margin-top: auto; }
     .category-visibility-action {
-      position: absolute;
-      right: 0.48rem;
-      bottom: 0.2rem;
+      justify-self: end;
+      margin: 0 0.48rem 0.2rem;
       min-width: 2.75rem;
       min-height: 1.65rem;
       padding: 0.18rem 0.28rem;
@@ -237,8 +243,8 @@ import { findRouteParam } from '../../shared/route-param';
       background: transparent;
       color: var(--text-secondary);
       cursor: pointer;
-      font-size: 0.65rem;
-      line-height: 1;
+      font-size: 0.8em;
+      line-height: 1.25;
       text-decoration: underline;
       text-underline-offset: 0.16em;
     }
@@ -246,14 +252,18 @@ import { findRouteParam } from '../../shared/route-param';
     .hidden-categories { margin-top: 1rem; padding: 0.9rem; }
     .hidden-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
     .hidden-heading h2, .hidden-heading p { margin-top: 0; }
-    .hidden-heading p { margin-bottom: 0; font-size: 0.8rem; }
+    .hidden-heading p { margin-bottom: 0; font-size: 0.9em; }
+    .hidden-heading h2, .all-hidden-panel h2 { font-size: 1.25em; }
     .hidden-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; margin-top: 0.65rem; }
-    .hidden-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-top: 1px solid var(--border-subtle); font-size: 0.82rem; }
+    .hidden-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.4rem 0; border-top: 1px solid var(--border-subtle); font-size: 0.9em; }
     .text-action { min-height: 1.75rem; padding: 0 0.2rem; border: 0; background: transparent; color: var(--text-secondary); cursor: pointer; text-decoration: underline; }
-    .compact-action { min-height: 2.1rem; padding: 0.35rem 0.62rem; font-size: 0.74rem; }
+    .compact-action { min-height: 2.1rem; padding: 0.35rem 0.62rem; font-size: 0.85em; }
     .all-hidden-panel { display: grid; gap: 0.8rem; }
     .all-hidden-panel h2, .all-hidden-panel p { margin: 0; }
     .all-hidden-panel .button { width: fit-content; }
+    @media (pointer: coarse) {
+      .category-visibility-action, .text-action { min-height: 2.75rem; }
+    }
     @media (prefers-reduced-motion: reduce) {
       .category-card { transition: none; }
       .category-card:hover, .category-card:focus-within { transform: none; }
@@ -264,13 +274,13 @@ import { findRouteParam } from '../../shared/route-param';
     }
     @media (max-width: 720px) {
       .categories-header { grid-template-columns: 1fr; gap: 0.65rem; padding: 0.85rem; }
-      .categories-header h1 { font-size: clamp(2rem, 12vw, 2.8rem); }
+      .categories-header .categories-title { font-size: 1.9em; }
+      .categories-title app-brand-mark { --brand-mark-size: 2.55rem; }
       .overall-progress { padding: 0.62rem 0.68rem; }
       .overall-progress span { text-align: left; }
       .consent-note { margin-top: 0; }
       .category-list { grid-template-columns: 1fr; gap: 0.55rem; }
-      .category-main-link { padding: 0.72rem 0.78rem 1.9rem; }
-      .category-card-description { min-height: 0; -webkit-line-clamp: 2; font-size: 0.76rem; }
+      .category-main-link { padding: 0.72rem 0.78rem 0.3rem; }
       .hidden-heading { flex-direction: column; }
       .hidden-list { grid-template-columns: 1fr; }
     }

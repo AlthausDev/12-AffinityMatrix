@@ -7,7 +7,6 @@
   .profile-entry-page .profile-entry-header > .eyebrow,
   .page-header > .eyebrow,
   app-profile-comparison-page .page-header > div > .eyebrow,
-  app-questionnaire-categories-page .categories-intro > .eyebrow,
   app-questionnaire-category-page .category-header > div:first-child > .eyebrow,
   app-catalogue-glossary-page .glossary-header .eyebrow
 ) {
@@ -20,7 +19,6 @@
   .page-header:has(> .subpage-title-row) > .muted,
   .profile-entry-page .profile-entry-header > .muted,
   app-profile-comparison-page .page-header .lead,
-  app-questionnaire-categories-page .categories-intro .lead,
   app-questionnaire-category-page .category-header > div:first-child > .muted,
   app-catalogue-glossary-page .glossary-header .lead
 ) {
@@ -35,7 +33,6 @@ app-profile-comparison-page .page-header > div { width: 100%; text-align: left; 
 
 :is(
   app-profile-comparison-page .page-header h1,
-  app-questionnaire-categories-page .categories-intro h1,
   app-questionnaire-category-page .category-header > div:first-child h1,
   app-catalogue-glossary-page .glossary-header h1
 ) {
@@ -48,33 +45,8 @@ app-profile-comparison-page .page-header > div { width: 100%; text-align: left; 
   margin-left: 0;
 }
 
-/* The catalogue landing page is deliberately less ceremonial than the other
-   utility subpages: keep its identity mark and title tied to the explanatory
-   copy instead of centering the title independently. */
-app-questionnaire-categories-page .categories-intro {
-  display: grid;
-  justify-items: start;
-}
-
-app-questionnaire-categories-page .categories-intro h1 {
-  justify-content: flex-start;
-  gap: .72rem;
-}
-
-app-questionnaire-categories-page .categories-header .lead {
-  max-width: 46rem;
-  margin-top: .52rem;
-  line-height: 1.5;
-}
-
-app-questionnaire-categories-page .consent-note {
-  padding: .62rem .78rem;
-  line-height: 1.48;
-}
-
 :is(
   app-profile-comparison-page .page-header h1,
-  app-questionnaire-categories-page .categories-intro h1,
   app-questionnaire-category-page .category-header > div:first-child h1,
   app-catalogue-glossary-page .glossary-header h1
 )::before {
@@ -162,17 +134,6 @@ app-catalogue-glossary-page .glossary-search {
 }
 
 @media (min-width: 981px) {
-  app-questionnaire-categories-page .categories-header .lead { font-size: .94rem; }
-  app-questionnaire-categories-page .hidden-count { font-size: .88rem; }
-  app-questionnaire-categories-page .overall-progress span { font-size: .88rem; }
-  app-questionnaire-categories-page .consent-note { font-size: .9rem; }
-  app-questionnaire-categories-page .history-note { font-size: .88rem; }
-  app-questionnaire-categories-page .category-meta { font-size: .86rem; line-height: 1.35; }
-  app-questionnaire-categories-page .category-card-description { font-size: .9rem; }
-  app-questionnaire-categories-page .category-visibility-action { font-size: .84rem; }
-  app-questionnaire-categories-page .hidden-heading p { font-size: .9rem; }
-  app-questionnaire-categories-page .hidden-row { font-size: .9rem; }
-  app-questionnaire-categories-page .compact-action { font-size: .86rem; }
   app-questionnaire-category-page .category-progress-label { font-size: .84rem; }
   app-questionnaire-category-page .category-progress-count { font-size: .9rem; }
   app-questionnaire-category-page .save-state { font-size: .92rem; }
@@ -194,7 +155,6 @@ app-catalogue-glossary-page .glossary-search {
   :is(
     .subpage-title-row,
     app-profile-comparison-page .page-header h1,
-    app-questionnaire-categories-page .categories-intro h1,
     app-questionnaire-category-page .category-header > div:first-child h1,
     app-catalogue-glossary-page .glossary-header h1
   ) { margin-left: 0; gap: .68rem; }
@@ -203,14 +163,12 @@ app-catalogue-glossary-page .glossary-search {
     .page-header:has(> .subpage-title-row) > .muted,
     .profile-entry-page .profile-entry-header > .muted,
     app-profile-comparison-page .page-header .lead,
-    app-questionnaire-categories-page .categories-intro .lead,
     app-questionnaire-category-page .category-header > div:first-child > .muted,
     app-catalogue-glossary-page .glossary-header .lead
   ) { max-width: 100%; margin-left: 0; }
 
   :is(
     app-profile-comparison-page .page-header h1,
-    app-questionnaire-categories-page .categories-intro h1,
     app-questionnaire-category-page .category-header > div:first-child h1,
     app-catalogue-glossary-page .glossary-header h1
   )::before { width: 2.55rem; height: 2.55rem; flex-basis: 2.55rem; border-radius: .72rem; }
