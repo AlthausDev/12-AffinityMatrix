@@ -1,7 +1,7 @@
 import { TARGET_SITE_VALUES } from '../profile/profile-answer';
-import { isOneOf } from '../shared/utils/type.utils';
-import { isRecord, isUnknownArray, validateAllowedKeys, ValidationIssue } from '../shared/validator';
-
+import { isDenseArray, isOneOf, isRecord } from '../shared/utils/type.utils';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { validateAllowedKeys } from '../shared/validation/validation.utils';
 import { ROLE_CONTEXT_AXES, TARGET_OWNERS } from './practice';
 
 const CONTEXT_VALUE_KEYS = ['targetSite'] as const;
@@ -13,10 +13,10 @@ export class RoleContextValidator {
     if (value['contextAxes'] !== undefined) issues.push(...this.validateContextAxes(value['contextAxes'], `${path}.contextAxes`));
     if (value['contextValues'] !== undefined) issues.push(...this.validateContextValues(value['contextValues'], `${path}.contextValues`));
 
-    const axes = isUnknownArray(value['contextAxes']) ? value['contextAxes'] : [];
+    const axes = isDenseArray(value['contextAxes']) ? value['contextAxes'] : [];
     const contextValues = isRecord(value['contextValues']) ? value['contextValues'] : undefined;
     if (axes.includes('targetSite')) {
-      if (!isUnknownArray(contextValues?.['targetSite']) || contextValues['targetSite'].length === 0) {
+      if (!isDenseArray(contextValues?.['targetSite']) || contextValues['targetSite'].length === 0) {
         issues.push({ path: `${path}.contextValues.targetSite`, message: 'Target-site context requires explicit allowed values.' });
       }
     } else if (contextValues?.['targetSite'] !== undefined) {
@@ -36,7 +36,7 @@ export class RoleContextValidator {
   }
 
   private validateContextAxes(value: unknown, path: string): ValidationIssue[] {
-    if (!isUnknownArray(value) || value.length === 0) return [{ path, message: 'Role context axes must be a non-empty array when provided.' }];
+    if (!isDenseArray(value) || value.length === 0) return [{ path, message: 'Role context axes must be a non-empty array when provided.' }];
     const issues: ValidationIssue[] = [];
     if (new Set(value).size !== value.length) issues.push({ path, message: 'Role context axes cannot contain duplicates.' });
     if (!value.every((axis) => isOneOf(axis, ROLE_CONTEXT_AXES))) {
@@ -50,7 +50,7 @@ export class RoleContextValidator {
     const issues = validateAllowedKeys(value, CONTEXT_VALUE_KEYS, path);
     const targetSites = value['targetSite'];
     if (targetSites !== undefined) {
-      if (!isUnknownArray(targetSites) || targetSites.length === 0) {
+      if (!isDenseArray(targetSites) || targetSites.length === 0) {
         issues.push({ path: `${path}.targetSite`, message: 'Target-site values must be a non-empty array.' });
       } else {
         if (new Set(targetSites).size !== targetSites.length) issues.push({ path: `${path}.targetSite`, message: 'Target-site values cannot contain duplicates.' });

@@ -1,10 +1,12 @@
 import { isStableId } from '../shared/stable-id';
-import { isUnknownArray, ValidationIssue, Validator } from '../shared/validator';
+import { isDenseArray } from '../shared/utils/type.utils';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { Validator } from '../shared/validation/validator';
 import { Practice } from './practice';
 import { validateCatalogueDescription, validateCatalogueLabel } from './catalogue-text.validation';
 import { PracticeRoleValidator, practiceRoleValidator } from './practice-role.validator';
 
-const PRACTICE_KEYS = ['id', 'categoryId', 'label', 'description', 'roles', 'compatibleRolePairs'] as const;
+const PRACTICE_KEYS = ['id', 'categoryId', 'subcategoryId', 'label', 'description', 'roles', 'compatibleRolePairs'] as const;
 const COMPATIBILITY_PAIR_KEYS = ['leftRoleId', 'rightRoleId'] as const;
 const MAX_ROLES_PER_PRACTICE = 32;
 
@@ -16,11 +18,14 @@ export class PracticeValidator extends Validator<Practice> {
     const issues = this.validateAllowedKeys(value, PRACTICE_KEYS);
     if (!isStableId(value['id'])) issues.push({ path: 'id', message: 'Practice id must be a stable lowercase identifier.' });
     if (!isStableId(value['categoryId'])) issues.push({ path: 'categoryId', message: 'Category id must be a stable lowercase identifier.' });
+    if (value['subcategoryId'] !== undefined && !isStableId(value['subcategoryId'])) {
+      issues.push({ path: 'subcategoryId', message: 'Subcategory id must be a stable lowercase identifier.' });
+    }
     issues.push(...validateCatalogueLabel(value['label'], 'label'));
     issues.push(...validateCatalogueDescription(value['description'], 'description'));
 
     const roles = value['roles'];
-    if (!isUnknownArray(roles) || roles.length === 0 || roles.length > MAX_ROLES_PER_PRACTICE) {
+    if (!isDenseArray(roles) || roles.length === 0 || roles.length > MAX_ROLES_PER_PRACTICE) {
       issues.push({ path: 'roles', message: `Practice must contain between 1 and ${MAX_ROLES_PER_PRACTICE} roles.` });
       return issues;
     }
@@ -32,7 +37,7 @@ export class PracticeValidator extends Validator<Practice> {
     });
 
     const pairs = value['compatibleRolePairs'];
-    if (!isUnknownArray(pairs)) {
+    if (!isDenseArray(pairs)) {
       issues.push({ path: 'compatibleRolePairs', message: 'Compatible role pairs must be an array.' });
       return issues;
     }

@@ -151,3 +151,22 @@ describe('ProfileValidator', () => {
     expect(validator.validate(candidate).some((issue) => issue.path === 'updatedAt')).toBe(true);
   });
 });
+
+describe('Profile validation trust boundary', () => {
+  it('rejects non-record objects in the profile data', () => {
+    expect(validator.validate({ ...validProfile(), metadata: new Date(), answers: new Map(), physicalPreferences: new Date() })).toEqual([
+      { path: 'metadata', message: 'Metadata must be an object.' },
+      { path: 'answers', message: 'Answers must be an object.' },
+      { path: 'physicalPreferences', message: 'Physical preferences must be an object.' },
+    ]);
+  });
+
+  it('orders canonical ISO timestamps chronologically across extended years', () => {
+    const createdAt = '9999-12-31T23:59:59.999Z';
+    const updatedAt = '+010000-01-01T00:00:00.000Z';
+    expect(validator.validate({ ...validProfile(), createdAt, updatedAt })).toEqual([]);
+    expect(validator.validate({ ...validProfile(), createdAt: updatedAt, updatedAt: createdAt })).toEqual([
+      { path: 'updatedAt', message: 'updatedAt cannot be earlier than createdAt.' },
+    ]);
+  });
+});

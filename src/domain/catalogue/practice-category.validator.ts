@@ -1,6 +1,7 @@
 import { isIntegerInRange } from '../shared/utils/type.utils';
 import { isStableId } from '../shared/stable-id';
-import { ValidationIssue, Validator } from '../shared/validator';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { Validator } from '../shared/validation/validator';
 import { PracticeCategory } from './practice';
 import { validateCatalogueDescription, validateCatalogueLabel } from './catalogue-text.validation';
 
@@ -19,7 +20,6 @@ export class PracticeCategoryValidator extends Validator<PracticeCategory> {
     }
     return issues;
   }
-
 }
 
 export const practiceCategoryValidator = new PracticeCategoryValidator();

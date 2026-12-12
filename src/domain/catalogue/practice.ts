@@ -51,7 +51,7 @@ export interface RoleCompatibilityPair {
 export interface Practice {
   readonly id: PracticeId;
   readonly categoryId: string;
-  /** Optional while the 0.2 catalogue taxonomy is migrated category by category. */
+  /** Optional reference to a subcategory within this practice's category. */
   readonly subcategoryId?: SubcategoryId;
   readonly label: string;
   readonly description?: string;

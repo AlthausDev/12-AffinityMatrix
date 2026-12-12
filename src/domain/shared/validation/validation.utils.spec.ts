@@ -19,3 +19,6 @@ describe('Schema key validation', () => {
     expect(issues[0]?.path).toBe('');
   });
 });
+it('does not introduce a leading separator when the prefix is empty', () => {
+  expect(prefixValidationIssues('', [{ path: 'field', message: 'Invalid' }])).toEqual([{ path: 'field', message: 'Invalid' }]);
+});

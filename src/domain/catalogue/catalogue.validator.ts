@@ -1,14 +1,18 @@
 import { isStableId } from '../shared/stable-id';
-import { isUnknownArray, prefixValidationIssues, ValidationIssue, Validator } from '../shared/validator';
+import { isDenseArray } from '../shared/utils/type.utils';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { prefixValidationIssues } from '../shared/validation/validation.utils';
+import { Validator } from '../shared/validation/validator';
 import { PracticeCatalogue } from './catalogue';
 import { Practice, PracticeCategory } from './practice';
 import { PracticeCategoryValidator } from './practice-category.validator';
 import { PracticeValidator } from './practice.validator';
+import { CatalogueTaxonomyValidator, catalogueTaxonomyValidator } from './catalogue-taxonomy.validator';
 
 export { PracticeCategoryValidator, practiceCategoryValidator } from './practice-category.validator';
 export { PracticeValidator, practiceValidator } from './practice.validator';
 
-const CATALOGUE_KEYS = ['categories', 'practices'] as const;
+const CATALOGUE_KEYS = ['categories', 'subcategories', 'practices'] as const;
 const MAX_CATEGORIES = 200;
 const MAX_PRACTICES = 10_000;
 
@@ -16,6 +20,7 @@ export class PracticeCatalogueValidator extends Validator<PracticeCatalogue> {
   constructor(
     private readonly categoryValidator: Validator<PracticeCategory> = new PracticeCategoryValidator(),
     private readonly practiceValidator: Validator<Practice> = new PracticeValidator(),
+    private readonly taxonomyValidator: CatalogueTaxonomyValidator = catalogueTaxonomyValidator,
   ) { super(); }
 
   override validate(value: unknown): readonly ValidationIssue[] {
@@ -23,11 +28,11 @@ export class PracticeCatalogueValidator extends Validator<PracticeCatalogue> {
     const issues = this.validateAllowedKeys(value, CATALOGUE_KEYS);
     const categories = value['categories'];
     const practices = value['practices'];
-    if (!isUnknownArray(categories) || categories.length > MAX_CATEGORIES) {
+    if (!isDenseArray(categories) || categories.length > MAX_CATEGORIES) {
       issues.push({ path: 'categories', message: `Categories must be an array of at most ${MAX_CATEGORIES} items.` });
       return issues;
     }
-    if (!isUnknownArray(practices) || practices.length > MAX_PRACTICES) {
+    if (!isDenseArray(practices) || practices.length > MAX_PRACTICES) {
       issues.push({ path: 'practices', message: `Practices must be an array of at most ${MAX_PRACTICES} items.` });
       return issues;
     }
@@ -47,6 +52,9 @@ export class PracticeCatalogueValidator extends Validator<PracticeCatalogue> {
       }
     });
 
+    const taxonomy = this.taxonomyValidator.validate(value['subcategories'], categoryIds);
+    issues.push(...taxonomy.issues);
+
     const practiceIds = new Set<string>();
     practices.forEach((practice, index) => {
       issues.push(...prefixValidationIssues(`practices.${index}`, this.practiceValidator.validate(practice)));
@@ -60,6 +68,7 @@ export class PracticeCatalogueValidator extends Validator<PracticeCatalogue> {
       if (isStableId(categoryId) && !categoryIds.has(categoryId)) {
         issues.push({ path: `practices.${index}.categoryId`, message: 'Practice must reference an existing category.' });
       }
+      issues.push(...this.taxonomyValidator.validatePracticeReference(practice, taxonomy.categoriesBySubcategory, `practices.${index}`));
     });
     return issues;
   }

@@ -1,4 +1,4 @@
-import { isIntegerInRange, isNonBlankString, isOneOf, isRecord, isUnknownArray } from './type.utils';
+import { isDenseArray, isIntegerInRange, isNonBlankString, isOneOf, isRecord, isUnknownArray } from './type.utils';
 
 describe('Structural type guards', () => {
   it('distinguishes objects from arrays and scalar values', () => {
@@ -40,5 +40,22 @@ describe('Scalar type guards', () => {
     }
     expect(isIntegerInRange(1, 1)).toBe(true);
     expect(isIntegerInRange(2 ** 53, 1)).toBe(true);
+  });
+});
+
+describe('Data-shaped collections', () => {
+  it('accepts plain dictionaries and rejects instances masquerading as records', () => {
+    expect(isRecord(Object.create(null))).toBe(true);
+    expect(isRecord(new Date())).toBe(false);
+    expect(isRecord(new Map())).toBe(false);
+    expect(isRecord(Object.create({ inherited: true }))).toBe(false);
+  });
+
+  it('distinguishes a missing array element from an explicitly present value', () => {
+    expect(isDenseArray([])).toBe(true);
+    expect(isDenseArray([undefined])).toBe(true);
+    expect(isDenseArray(new Array(1))).toBe(false);
+    expect(isDenseArray([, 'value'])).toBe(false);
+    expect(isDenseArray({ 0: 'value', length: 1 })).toBe(false);
   });
 });

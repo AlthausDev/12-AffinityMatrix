@@ -1,4 +1,5 @@
-import { ValidationIssue, Validator } from '../shared/validator';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { Validator } from '../shared/validation/validator';
 import { ProfileMetadata } from './profile-metadata';
 import { profileMetadataValidator } from './profile-metadata.validator';
 import { ProfileAnswers } from './profile-answer';
@@ -6,7 +7,6 @@ import { profileAnswersValidator } from './profile-answers.validator';
 import { ProfileDataShape } from './profile';
 import { PhysicalPreferences } from './physical-preferences';
 import { physicalPreferencesValidator } from './physical-preferences.validator';
-
 
 /**
  * Template for local and portable profile representations.

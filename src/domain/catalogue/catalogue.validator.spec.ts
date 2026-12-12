@@ -163,3 +163,43 @@ describe('PracticeCatalogueValidator', () => {
     expect(validator.validate(catalogue).some((issue) => issue.path.endsWith('order'))).toBe(true);
   });
 });
+
+describe('Optional catalogue taxonomy contract', () => {
+  const validator = new PracticeCatalogueValidator();
+  const categories = [{ id: 'restraint', label: 'Restraint', order: 0 }, { id: 'other', label: 'Other', order: 1 }];
+  const subcategory = { id: 'sub', categoryId: 'restraint', label: 'Subcategory', order: 0 };
+
+  it('accepts model-declared subcategories and references without requiring taxonomy in legacy snapshots', () => {
+    expect(validator.validate({ categories, practices: [validPractice()] })).toEqual([]);
+    expect(validator.validate({ categories, subcategories: [subcategory], practices: [{ ...validPractice(), subcategoryId: 'sub' }] })).toEqual([]);
+  });
+
+  it('rejects missing and cross-category references', () => {
+    expect(validator.validate({ categories, subcategories: [subcategory], practices: [
+      { ...validPractice(), subcategoryId: 'missing' },
+      { ...validPractice(), id: 'second', categoryId: 'other', subcategoryId: 'sub' },
+    ] })).toEqual([
+      { path: 'practices.0.subcategoryId', message: 'Practice must reference an existing subcategory.' },
+      { path: 'practices.1.subcategoryId', message: 'Practice subcategory must belong to its category.' },
+    ]);
+  });
+
+  it('rejects invalid taxonomy and duplicate ids or orders within a category', () => {
+    expect(validator.validate({ categories, subcategories: [subcategory, { ...subcategory }, { ...subcategory, id: 'unknown', categoryId: 'missing' }], practices: [] })).toEqual([
+      { path: 'subcategories.1.id', message: 'Subcategory ids must be unique.' },
+      { path: 'subcategories.1.order', message: 'Subcategory order values must be unique within a category.' },
+      { path: 'subcategories.2.categoryId', message: 'Subcategory must reference an existing category.' },
+    ]);
+    expect(validator.validate({ categories, subcategories: [subcategory, { ...subcategory, id: 'other-sub', categoryId: 'other' }], practices: [] })).toEqual([]);
+    expect(validator.isValid({ categories, subcategories: {}, practices: [] })).toBe(false);
+  });
+
+  it('rejects sparse arrays rather than skipping missing roles or rules', () => {
+    const practiceValidator = new PracticeValidator();
+    expect(practiceValidator.isValid({ ...validPractice(), roles: new Array(1) })).toBe(false);
+    expect(practiceValidator.isValid({ ...validPractice(), compatibleRolePairs: new Array(1) })).toBe(false);
+    expect(practiceValidator.isValid({ ...validPractice(), roles: [{ id: 'role', label: 'Role', perspective: 'active', applicability: { groupComposition: new Array(1) } }], compatibleRolePairs: [] })).toBe(false);
+    expect(practiceValidator.isValid({ ...validPractice(), roles: [{ id: 'role', label: 'Role', perspective: 'active', contextAxes: new Array(1) }], compatibleRolePairs: [] })).toBe(false);
+    expect(validator.isValid({ categories: new Array(1), practices: [] })).toBe(false);
+  });
+});

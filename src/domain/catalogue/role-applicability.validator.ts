@@ -1,7 +1,8 @@
 import { TARGET_SITE_VALUES } from '../profile/profile-answer';
 import { ORIENTATION_VALUES, SEX_VALUES } from '../profile/profile-metadata';
-import { isOneOf } from '../shared/utils/type.utils';
-import { isUnknownArray, ValidationIssue, Validator } from '../shared/validator';
+import { isDenseArray, isOneOf } from '../shared/utils/type.utils';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { Validator } from '../shared/validation/validator';
 import { RoleApplicability } from './practice';
 
 const APPLICABILITY_KEYS = [
@@ -20,7 +21,7 @@ export class RoleApplicabilityValidator extends Validator<RoleApplicability> {
     for (const key of SEX_SET_APPLICABILITY_KEYS) {
       const sexes = value[key];
       if (sexes === undefined) continue;
-      if (!isUnknownArray(sexes) || sexes.length === 0) {
+      if (!isDenseArray(sexes) || sexes.length === 0) {
         issues.push({ path: `${path}.${key}`, message: 'Sex applicability must be a non-empty array.' });
         continue;
       }
@@ -32,7 +33,7 @@ export class RoleApplicabilityValidator extends Validator<RoleApplicability> {
 
     const composition = value['groupComposition'];
     if (composition !== undefined) {
-      if (!isUnknownArray(composition) || composition.length === 0 || composition.length > MAX_GROUP_PARTICIPANTS) {
+      if (!isDenseArray(composition) || composition.length === 0 || composition.length > MAX_GROUP_PARTICIPANTS) {
         issues.push({
           path: `${path}.groupComposition`,
           message: `Group composition must contain between 1 and ${MAX_GROUP_PARTICIPANTS} participants.`,
@@ -44,7 +45,7 @@ export class RoleApplicabilityValidator extends Validator<RoleApplicability> {
 
     const exclusions = value['selfProfileExclusions'];
     if (exclusions !== undefined) {
-      if (!isUnknownArray(exclusions) || exclusions.length === 0 || exclusions.length > MAX_PROFILE_EXCLUSIONS) {
+      if (!isDenseArray(exclusions) || exclusions.length === 0 || exclusions.length > MAX_PROFILE_EXCLUSIONS) {
         issues.push({
           path: `${path}.selfProfileExclusions`,
           message: `Self-profile exclusions must contain between 1 and ${MAX_PROFILE_EXCLUSIONS} entries.`,
@@ -76,7 +77,7 @@ export class RoleApplicabilityValidator extends Validator<RoleApplicability> {
       issues.push({ path: `${path}.orientation`, message: 'Self-profile exclusion contains an unsupported orientation.' });
     }
     if (targetSites !== undefined) {
-      if (!isUnknownArray(targetSites) || targetSites.length === 0) {
+      if (!isDenseArray(targetSites) || targetSites.length === 0) {
         issues.push({ path: `${path}.targetSites`, message: 'Excluded target sites must be a non-empty array.' });
       } else {
         if (new Set(targetSites).size !== targetSites.length) {

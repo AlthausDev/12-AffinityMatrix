@@ -1,6 +1,6 @@
 import { isCatalogueVersion } from '../catalogue/catalogue-version';
 import { isIntegerInRange, isNonBlankString } from '../shared/utils/type.utils';
-import { ValidationIssue } from '../shared/validator';
+import { ValidationIssue } from '../shared/validation/validation-contract';
 import { Profile, PROFILE_SCHEMA_VERSION } from './profile';
 import { ProfileDataValidator } from './profile-data.validator';
 
@@ -78,7 +78,7 @@ export class ProfileValidator extends ProfileDataValidator<Profile> {
     if (updatedTimestamp === undefined) {
       issues.push({ path: 'updatedAt', message: 'updatedAt must be an ISO timestamp.' });
     }
-    if (createdTimestamp !== undefined && updatedTimestamp !== undefined && updatedTimestamp < createdTimestamp) {
+    if (createdTimestamp !== undefined && updatedTimestamp !== undefined && Date.parse(updatedTimestamp) < Date.parse(createdTimestamp)) {
       issues.push({ path: 'updatedAt', message: 'updatedAt cannot be earlier than createdAt.' });
     }
     return issues;
