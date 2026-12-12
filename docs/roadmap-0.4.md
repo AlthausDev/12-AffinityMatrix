@@ -1,0 +1,58 @@
+# DesireSync 0.4 — Engineering and semantic refinement
+
+Status: agreed direction; subdivision is a working plan, subject to the audit.
+Baseline: stable 0.3.1.0 (6ac1aa83e9bc469ae4d94a7e433bd94972d7a8de), 2026-12-12.
+
+## Product roadmap
+
+| Series | Purpose |
+| --- | --- |
+| 0.1 | Foundations (complete) |
+| 0.2 | Catalogue and domain (complete) |
+| 0.3 | Profile, dashboard and UX (complete) |
+| 0.4 | Engineering and semantic refinement |
+| 0.5 | Comparator 2.0 |
+| 0.6 | Human-readable reports and document export |
+| 0.7 | Further internationalization |
+| 0.8 | API and integrations (provisional; not authorized for implementation) |
+| 1.0 | Consolidated public release |
+
+## 0.4 working sequence
+
+| Version | Focus and exit evidence |
+| --- | --- |
+| 0.4.0.0 | Inventory, reproducible baseline, architectural audit, semantic audit and prioritized decisions |
+| 0.4.1.0 | Domain invariants, policies, contracts and characterization tests |
+| 0.4.2.0 | Application use cases, dependency boundaries, reusable analysis services |
+| 0.4.3.0 | Infrastructure, catalogue composition, persistence and portability |
+| 0.4.4.0 | Angular presentation, state, reusable components and directives |
+| 0.4.5.0 | Design tokens, CSS ownership and visual regression |
+| 0.4.6.0 | Semantic vocabulary, tagging consistency and editorial evidence |
+| 0.4.7.0 | Scoring, aggregation, normalization and evidence |
+| 0.4.8.0 | Deterministic interpretations, charts and explanatory language |
+| 0.4.9.0 | Final performance, security, regression and documentation audit |
+
+Tests, performance measurement and documentation are cross-cutting, not deferred to the last version. Sequence may change after audit; not every item needs a new abstraction.
+
+## Engineering constraints
+
+- Work directly on the current versioned develop branch. Keep main stable and preserve historical develop branches. Integrate only verified versions; no per-fix branches.
+- Maintain local-first, no account, no tracking, no remote processing of intimate profiles. No dependency or service adoption without a concrete reason and privacy assessment.
+- Preserve stable catalogue/role/scope identity, saved answers, storage and portable compatibility. Any necessary semantic change needs explicit versioning and migration analysis, never silent reinterpretation.
+- Keep refactoring and deliberate changes of calculation semantics in separate commits, with characterization tests before changes.
+- Prefer small cohesive modules and explicit contracts. Use patterns when they remove actual coupling or duplication; no speculative framework or class hierarchy.
+- Review actual call sites and profile/export invariants before changing interfaces. Run architecture checks, tests and build for every integrated slice.
+- Preserve visual identity, localization and accessibility. No unrelated feature development.
+- Use synthetic profiles for all benchmarks and regression fixtures; do not export user data to CI or third-party services.
+
+## Semantic principles
+
+Separate semantic signal strength, individual preference, role/scope, evidence coverage, confidence/limitations and interpersonal compatibility. A percentage of affinity is not a probability, a diagnosis or a measure of consent. A boundary is not equivalent to a missing answer or a positive preference for the opposite pole.
+
+Tag and dimension definitions must be explainable, reusable, stable, and independently reviewable in Spanish and English. Avoid inflating a dimension just because a practice has several correlated tags, a category contains more questions, or a role expands into more answer scopes. Model real complementary, independent or opposed concepts explicitly, rather than assuming every trait has a true opposite.
+
+An interpretation engine should be deterministic and composable. The desired richness comes from combinations of signals and sufficient evidence, not from invented conclusions. Explicitly distinguish insufficient evidence, negative evidence and real balance. Presentation must not silently transform a score into a different semantic claim.
+
+The dashboard, future comparator and reports may share evidence and semantic analysis contracts; individual affinity and interpersonal compatibility remain distinct calculations.
+
+See [initial audit](refactor-baseline-0.4.md) for verified starting points and open questions.
