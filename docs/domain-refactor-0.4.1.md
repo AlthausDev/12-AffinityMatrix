@@ -17,6 +17,14 @@ Pending browser checks and security remediation remain tracked separately in #20
 
 After implementation is complete, perform a second full review iteration. Do not merge this branch into develop_0.4.0.0 until Sam explicitly authorizes integration after that review.
 
+## Closure and integration authorization — 2026-12-12
+
+**Accepted by Sam after local functional verification; integration explicitly authorized.** The domain second review and subsequent CSS/source organization passes are complete. The last verified implementation commit is `2c54723ad5129a5abf3f23e0a65b14aecf0cf5b4`: 391 application tests, 9 tooling tests, all four CI jobs successful, strict domain compilation, no module cycles, identical catalogue audit and generated CSS compared with the previous organization pass. The local acceptance is user-reported, not an independently executed browser test matrix.
+
+Integration is a fast-forward of develop_0.4.0.0 from its unchanged starting commit, preserving all child history and the develop_0.4.1.0 branch. No scoring, taxonomy content, stored identity or portable-format changes are included in the organization passes. Follow-up scope: application use cases and boundaries in 0.4.2.0; 85 legacy dependency edges, adapter and composition-root migration, security remediation (#204), detailed browser regression and audit scope reconciliation remain subsequent work. The semantic vocabulary, weights, scoring and interpretation are frozen until their dedicated 0.4.6–0.4.8 increments.
+
+Organization evidence: [global styles](stylesheet-organization.md), [Angular layout](angular-source-organization.md), [source migration map](source-organization-0.4.1.md). The earlier review below records the state at that historical checkpoint; its pending approval status is superseded by this closure.
+
 ## Final second-pass review (2026-12-12)
 
 Status: **domain implementation and second source review complete; waiting for local browser verification and explicit integration authorization.** Verified code head: d4ee12eeb01efb8cfd8a4308882cf9b1f591b9dd. Parent develop_0.4.0.0 remains 867d6a8bdd3871d4785cf191b2e7c7be71be7a76; no merge performed.
