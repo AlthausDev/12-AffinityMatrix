@@ -1,6 +1,6 @@
 import { TARGET_SITE_VALUES } from '../profile/profile-answer';
 import { ORIENTATION_VALUES, SEX_VALUES } from '../profile/profile-metadata';
-import { isOneOf } from '../shared/literal-value';
+import { isOneOf } from '../shared/utils/type.utils';
 import { isUnknownArray, ValidationIssue, Validator } from '../shared/validator';
 import { RoleApplicability } from './practice';
 

@@ -1,4 +1,4 @@
-import { isOneOf } from '../shared/literal-value';
+import { isOneOf } from '../shared/utils/type.utils';
 import { isStableId } from '../shared/stable-id';
 import { isUnknownArray, ValidationIssue, Validator } from '../shared/validator';
 import { Practice } from './practice';

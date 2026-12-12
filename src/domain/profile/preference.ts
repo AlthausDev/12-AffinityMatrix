@@ -1,4 +1,4 @@
-import { isOneOf } from '../shared/literal-value';
+import { isOneOf } from '../shared/utils/type.utils';
 
 export const PREFERENCE_VALUES = [
   'favorite',

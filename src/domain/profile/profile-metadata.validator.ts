@@ -1,5 +1,5 @@
 import { ValidationIssue, Validator } from '../shared/validator';
-import { isOneOf } from '../shared/literal-value';
+import { isOneOf } from '../shared/utils/type.utils';
 import { ORIENTATION_VALUES, PROFILE_ALIAS_MAX_LENGTH, ProfileMetadata, SEX_VALUES } from './profile-metadata';
 
 const METADATA_KEYS = ['alias', 'sex', 'orientation'] as const;

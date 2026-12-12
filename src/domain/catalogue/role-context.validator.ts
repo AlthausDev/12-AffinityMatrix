@@ -1,5 +1,5 @@
 import { TARGET_SITE_VALUES } from '../profile/profile-answer';
-import { isOneOf } from '../shared/literal-value';
+import { isOneOf } from '../shared/utils/type.utils';
 import { isRecord, isUnknownArray, validateAllowedKeys, ValidationIssue } from '../shared/validator';
 
 const CONTEXT_VALUE_KEYS = ['targetSite'] as const;
