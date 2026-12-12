@@ -1,7 +1,6 @@
-// Compatibility entry point for existing consumers. Implementations live in focused modules.
+// Stable entry point for existing consumers of the validation API.
 export { Validator } from './validation/validator';
-export { DomainValidationError } from './validation/domain-validation.error';
-export type { ValidationIssue, ValidationResult } from './validation/validation-result';
-export { isRecord, isUnknownArray } from './utils/structural-type';
-export { validateAllowedKeys } from './validation/schema-key.validation';
-export { prefixValidationIssues } from './validation/issue-path';
+export { DomainValidationError } from './validation/validation-contract';
+export type { ValidationIssue, ValidationResult } from './validation/validation-contract';
+export { isRecord, isUnknownArray } from './utils/type.utils';
+export { validateAllowedKeys, prefixValidationIssues } from './validation/validation.utils';

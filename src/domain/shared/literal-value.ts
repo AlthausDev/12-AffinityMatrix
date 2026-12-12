@@ -1,1 +1,1 @@
-export { isOneOf } from './utils/literal-value';
+export { isOneOf } from './utils/type.utils';

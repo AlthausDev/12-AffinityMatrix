@@ -1,4 +1,15 @@
-import { isOneOf } from './literal-value';
+import { isOneOf, isRecord, isUnknownArray } from './type.utils';
+
+describe('Structural type guards', () => {
+  it('distinguishes objects from arrays and scalar values', () => {
+    expect(isRecord({})).toBe(true);
+    expect(isRecord([])).toBe(false);
+    expect(isRecord(null)).toBe(false);
+    expect(isRecord('value')).toBe(false);
+    expect(isUnknownArray([null, 'value'])).toBe(true);
+    expect(isUnknownArray({})).toBe(false);
+  });
+});
 
 describe('isOneOf', () => {
   it('accepts only exact members of the declared literal vocabulary', () => {

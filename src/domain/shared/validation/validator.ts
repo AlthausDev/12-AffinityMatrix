@@ -1,7 +1,6 @@
-import { isRecord } from '../utils/structural-type';
-import { validateAllowedKeys } from './schema-key.validation';
-import { DomainValidationError } from './domain-validation.error';
-import { ValidationIssue, ValidationResult } from './validation-result';
+import { isRecord } from '../utils/type.utils';
+import { validateAllowedKeys } from './validation.utils';
+import { DomainValidationError, ValidationIssue, ValidationResult } from './validation-contract';
 
 export abstract class Validator<T> {
   abstract validate(value: unknown): readonly ValidationIssue[];

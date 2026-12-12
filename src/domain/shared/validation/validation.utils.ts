@@ -1,4 +1,4 @@
-import { ValidationIssue } from './validation-result';
+import { ValidationIssue } from './validation-contract';
 
 export function validateAllowedKeys(
   value: Record<string, unknown>,
@@ -12,4 +12,15 @@ export function validateAllowedKeys(
       path: path ? `${path}.${key}` : key,
       message: 'Property is not part of this schema version.',
     }));
+}
+
+/** Attach a nested validator's issues to the containing representation. */
+export function prefixValidationIssues(
+  prefix: string,
+  issues: readonly ValidationIssue[],
+): ValidationIssue[] {
+  return issues.map((issue: ValidationIssue): ValidationIssue => ({
+    ...issue,
+    path: issue.path ? `${prefix}.${issue.path}` : prefix,
+  }));
 }

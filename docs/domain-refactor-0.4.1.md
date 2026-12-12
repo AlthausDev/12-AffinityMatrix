@@ -38,3 +38,7 @@ After implementation is complete, perform a second full review iteration. Do not
 - shared/validation: validator contract, typed result, domain error, schema-key checks and issue-path composition in separate focused modules.
 - Domain-specific rules stay within their owning feature. Avoid CommonUtils, miscellaneous helpers, gratuitous static classes and speculative abstractions. Prefer pure exported functions in TypeScript.
 - Existing shared entry points temporarily re-export the canonical modules to preserve consumers during the refactor; no duplicate implementation. New code should import the focused modules directly; migrate old imports in the second review.
+
+## Granularity correction — agreed SRP criterion
+
+SRP means one coherent responsibility and reason to change, not one method or type per file. Group related utilities and constants; extract only where independent contracts, reuse, or distinct change patterns justify it. Avoid both god classes and microfiles. Consolidate type guards in type.utils, validation issue helpers in validation.utils, and validation result/error definitions in validation-contract. Preserve Validator<T> as its own architectural contract. Keep stable identifier rules at their existing shared entry point rather than creating a one-file identity directory. Retain the validation entry point for existing consumers; remove the new literal-value forwarding module when migrating the new callers. No rule or schema changes.
