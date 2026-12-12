@@ -10,6 +10,7 @@ import { CatalogueTextService } from '../../i18n/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import { QuestionnaireRoleComponent } from '../../questionnaire/questionnaire-role.component';
 import { CatalogueGlossaryTextComponent } from '../../shared/catalogue-glossary-text.component';
+import { BrandMarkComponent } from '../../shared/brand-mark.component';
 import { CompletionProgressComponent } from '../../shared/completion-progress.component';
 import { findRouteParam } from '../../shared/route-param';
 import {
@@ -20,15 +21,18 @@ import {
 
 @Component({
   selector: 'app-questionnaire-category-page',
-  imports: [RouterLink, QuestionnaireRoleComponent, CatalogueGlossaryTextComponent, CompletionProgressComponent],
+  imports: [RouterLink, QuestionnaireRoleComponent, CatalogueGlossaryTextComponent, BrandMarkComponent, CompletionProgressComponent],
   template: `
     <main class="questionnaire-modal-page questionnaire-page">
       @if (profile()) {
         @if (category(); as currentCategory) {
           <header class="page-header category-header">
-            <div>
+            <div class="category-intro">
               <p class="eyebrow">{{ i18n.t('questionnaire.category.eyebrow', { answered: currentCategory.answered, total: currentCategory.total }) }}</p>
-              <h1><app-catalogue-glossary-text [text]="catalogueText.categoryLabel(currentCategory.category)" /></h1>
+              <h1 class="category-title">
+                <app-brand-mark />
+                <span><app-catalogue-glossary-text [text]="catalogueText.categoryLabel(currentCategory.category)" /></span>
+              </h1>
               <p class="muted lead"><app-catalogue-glossary-text [text]="catalogueText.categoryDescription(currentCategory.category)" /></p>
             </div>
             <div class="category-progress-summary">
@@ -170,6 +174,22 @@ import {
       gap: clamp(1.4rem, 3vw, 2.4rem);
       align-items: center;
     }
+    .category-intro { min-width: 0; text-align: left; }
+    .category-header .eyebrow { margin-bottom: 0.35rem; font-size: 0.78em; }
+    .category-header .category-title {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.72rem;
+      margin: 0;
+      font-size: 2.6em;
+      line-height: 1.1;
+      letter-spacing: -0.045em;
+      text-align: left;
+    }
+    .category-title app-brand-mark { --brand-mark-size: 2.9rem; }
+    .category-title > span { min-width: 0; overflow-wrap: anywhere; }
+    .category-header .lead { margin: 0.52rem 0 0; font-size: 0.95em; line-height: 1.5; }
     .category-progress-summary {
       display: grid;
       align-self: center;
@@ -286,7 +306,8 @@ import {
     @media (max-width: 720px) {
       .questionnaire-page { width: min(100% - 1rem, 66rem); }
       .category-header { grid-template-columns: 1fr; gap: 0.72rem; align-items: stretch; }
-      .category-header .lead { font-size: 0.88rem; line-height: 1.5; }
+      .category-header .category-title { font-size: 1.9em; }
+      .category-title app-brand-mark { --brand-mark-size: 2.55rem; }
       .category-progress-summary {
         gap: 0.42rem;
         padding: 0.68rem 0.72rem 0.64rem;
