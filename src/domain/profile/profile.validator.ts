@@ -70,27 +70,25 @@ export class ProfileValidator extends ProfileDataValidator<Profile> {
 
   private validateTimestamps(createdAt: unknown, updatedAt: unknown): readonly ValidationIssue[] {
     const issues: ValidationIssue[] = [];
-    const createdTimestamp: string | undefined = this.isIsoTimestamp(createdAt) ? createdAt : undefined;
-    const updatedTimestamp: string | undefined = this.isIsoTimestamp(updatedAt) ? updatedAt : undefined;
+    const createdTimestamp: number | undefined = this.parseIsoTimestamp(createdAt);
+    const updatedTimestamp: number | undefined = this.parseIsoTimestamp(updatedAt);
     if (createdTimestamp === undefined) {
       issues.push({ path: 'createdAt', message: 'createdAt must be an ISO timestamp.' });
     }
     if (updatedTimestamp === undefined) {
       issues.push({ path: 'updatedAt', message: 'updatedAt must be an ISO timestamp.' });
     }
-    if (createdTimestamp !== undefined && updatedTimestamp !== undefined && Date.parse(updatedTimestamp) < Date.parse(createdTimestamp)) {
+    if (createdTimestamp !== undefined && updatedTimestamp !== undefined && updatedTimestamp < createdTimestamp) {
       issues.push({ path: 'updatedAt', message: 'updatedAt cannot be earlier than createdAt.' });
     }
     return issues;
   }
 
-  private isIsoTimestamp(value: unknown): value is string {
-    if (typeof value !== 'string') {
-      return false;
-    }
-
+  private parseIsoTimestamp(value: unknown): number | undefined {
+    if (typeof value !== 'string') return undefined;
     const parsed = new Date(value);
-    return !Number.isNaN(parsed.getTime()) && parsed.toISOString() === value;
+    const timestamp: number = parsed.getTime();
+    return !Number.isNaN(timestamp) && parsed.toISOString() === value ? timestamp : undefined;
   }
 }
 

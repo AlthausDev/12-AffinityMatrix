@@ -1,5 +1,5 @@
 import { isNonBlankString } from '../shared/utils/type.utils';
-import { ValidationIssue } from '../shared/validator';
+import { ValidationIssue } from '../shared/validation/validation-contract';
 
 const LABEL_MAX_LENGTH = 160;
 const DESCRIPTION_MAX_LENGTH = 1_000;

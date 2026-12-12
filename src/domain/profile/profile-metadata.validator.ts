@@ -1,4 +1,5 @@
-import { ValidationIssue, Validator } from '../shared/validator';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { Validator } from '../shared/validation/validator';
 import { isNonBlankString, isOneOf } from '../shared/utils/type.utils';
 import { ORIENTATION_VALUES, PROFILE_ALIAS_MAX_LENGTH, ProfileMetadata, SEX_VALUES } from './profile-metadata';
 

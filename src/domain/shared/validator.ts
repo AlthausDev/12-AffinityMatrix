@@ -1,4 +1,4 @@
-// Stable entry point for existing consumers of the validation API.
+// Transitional entry point for existing adapter consumers. Use focused modules in the core.
 export { Validator } from './validation/validator';
 export { DomainValidationError } from './validation/validation-contract';
 export type { ValidationIssue, ValidationResult } from './validation/validation-contract';

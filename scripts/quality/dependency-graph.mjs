@@ -1,8 +1,9 @@
 import ts from 'typescript';
 
 /** Literal module references from syntax; includes type-only imports and lazy routes. */
-export function moduleReferences(source) {
+export function inspectModuleReferences(source) {
   const references = new Set();
+  const computedImports = [];
   function add(node) {
     if (node && ts.isStringLiteralLike(node)) references.add(node.text);
   }
@@ -12,11 +13,19 @@ export function moduleReferences(source) {
       add(node.moduleReference.expression);
     }
     if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument)) add(node.argument.literal);
-    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) add(node.arguments[0]);
+    if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword) {
+      const specifier = node.arguments[0];
+      if (specifier && ts.isStringLiteralLike(specifier)) add(specifier);
+      else computedImports.push(source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1);
+    }
     ts.forEachChild(node, visit);
   }
   visit(source);
-  return [...references].sort();
+  return { specifiers: [...references].sort(), computedImports };
+}
+
+export function moduleReferences(source) {
+  return inspectModuleReferences(source).specifiers;
 }
 
 /** Tarjan strongly connected components; returns cycle groups, not individual cycle paths. */

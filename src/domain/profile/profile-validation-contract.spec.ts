@@ -1,6 +1,6 @@
 import { createProfile } from './profile';
 import { ProfileValidator } from './profile.validator';
-import { ValidationIssue } from '../shared/validator';
+import { ValidationIssue } from '../shared/validation/validation-contract';
 
 const validator = new ProfileValidator();
 const base = createProfile({ id: 'synthetic', now: '2026-12-12T00:00:00.000Z' });

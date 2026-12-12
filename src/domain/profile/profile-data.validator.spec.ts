@@ -1,6 +1,7 @@
 import { ProfileDataValidator } from './profile-data.validator';
 import { ProfileDataShape } from './profile';
-import { ValidationIssue, Validator } from '../shared/validator';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { Validator } from '../shared/validation/validator';
 import { ProfileMetadata } from './profile-metadata';
 import { ProfileAnswers } from './profile-answer';
 

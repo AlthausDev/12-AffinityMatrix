@@ -1,5 +1,5 @@
 import { PracticeCatalogueValidator, PracticeValidator } from './catalogue.validator';
-import { ValidationIssue } from '../shared/validator';
+import { ValidationIssue } from '../shared/validation/validation-contract';
 
 const practice = {
   id: 'synthetic', categoryId: 'category', label: 'Synthetic',

@@ -14,7 +14,10 @@ export function layerOf(root, file) {
 
 /** Pure policy; resolution and traversal belong to the runner. */
 export function dependencyViolation({ sourceLayer, targetLayer, specifier, isInternal, isTest }) {
-  if (!sourceLayer) return undefined;
+  if (!sourceLayer) return 'source must belong to a declared architectural layer';
+  if (sourceLayer === 'bootstrap') {
+    return isInternal && targetLayer !== 'app' ? 'bootstrap may only import presentation composition' : undefined;
+  }
   if (isInternal) {
     return targetLayer && allowed.get(sourceLayer).has(targetLayer)
       ? undefined
@@ -28,7 +31,7 @@ export function dependencyViolation({ sourceLayer, targetLayer, specifier, isInt
 }
 
 /** Target policy, measured separately until legacy edges are migrated. */
-export function targetDependencyViolation({ sourceLayer, targetLayer, isInternal, sourcePath, isTest }) {
+export function targetDependencyViolation({ sourceLayer, targetLayer, isInternal, isTest }) {
   if (!isInternal || isTest) return undefined;
   if (sourceLayer === 'app' && (targetLayer === 'domain' || targetLayer === 'infrastructure')) {
     // Existing DI token factories are not a permanent blanket exception: inventory first.

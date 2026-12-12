@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import ts from 'typescript';
 import { inspectSource } from './source-metrics.mjs';
-import { moduleReferences, cycleGroups } from './dependency-graph.mjs';
+import { moduleReferences, inspectModuleReferences, cycleGroups } from './dependency-graph.mjs';
 import { dependencyViolation, targetDependencyViolation, compareTargetDebt } from './architecture-rules.mjs';
 import { inspectSecurityCandidates } from './security-candidates.mjs';
 
@@ -98,4 +98,20 @@ test('architecture debt ratchet rejects new edges even if their total count does
     added: ['c -> d'], removed: ['e -> f'],
   });
   assert.deepEqual(compareTargetDebt(['a -> b'], ['a -> b']), { added: [], removed: [] });
+});
+
+test('architecture inspection identifies computed imports instead of silently omitting them', () => {
+  const result = inspectModuleReferences(source("const name = './hidden';\nimport(name);\nimport('./visible');\nimport(`./template`);"));
+  assert.deepEqual(result.specifiers, ['./template', './visible']);
+  assert.deepEqual(result.computedImports, [2]);
+});
+
+test('bootstrap is narrowly scoped and unlayered files are not implicitly trusted', () => {
+  const check = (sourceLayer, targetLayer) => dependencyViolation({
+    sourceLayer, targetLayer, specifier: './fixture', isInternal: true, isTest: false,
+  });
+  assert.equal(check('bootstrap', 'app'), undefined);
+  assert.match(check('bootstrap', 'domain'), /bootstrap/);
+  assert.match(check('bootstrap', 'infrastructure'), /bootstrap/);
+  assert.match(check(undefined, 'app'), /declared architectural layer/);
 });

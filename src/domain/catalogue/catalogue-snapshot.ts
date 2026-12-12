@@ -1,4 +1,6 @@
-import { prefixValidationIssues, ValidationIssue, Validator } from '../shared/validator';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { prefixValidationIssues } from '../shared/validation/validation.utils';
+import { Validator } from '../shared/validation/validator';
 import { isCatalogueVersion, CatalogueVersion } from './catalogue-version';
 import { PracticeCatalogue } from './catalogue';
 import { practiceCatalogueValidator } from './catalogue.validator';

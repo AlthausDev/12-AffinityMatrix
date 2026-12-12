@@ -1,6 +1,6 @@
 import { isCatalogueVersion } from '../../domain/catalogue/catalogue-version';
 import { ProfileDataValidator } from '../../domain/profile/profile-data.validator';
-import { ValidationIssue } from '../../domain/shared/validator';
+import { ValidationIssue } from '../../domain/shared/validation/validation-contract';
 import {
   PORTABLE_PROFILE_V6_FORMAT_VERSION,
   PORTABLE_PROFILE_V6_PROFILE_SCHEMA_VERSION,
