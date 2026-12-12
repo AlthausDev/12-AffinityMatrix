@@ -1,5 +1,6 @@
 import { CURRENT_CATALOGUE_VERSION, CatalogueVersion } from '../../domain/catalogue/models/catalogue-version';
-import { PhysicalPreferences } from '../../domain/profile/models/physical-preferences';
+import { cloneAnswers } from '../../domain/profile/models/profile-answer';
+import { clonePhysicalPreferences, PhysicalPreferences } from '../../domain/profile/models/physical-preferences';
 import { createProfile, Profile } from '../../domain/profile/models/profile';
 import { ProfileMetadata } from '../../domain/profile/models/profile-metadata';
 import { ProfileSettings } from '../../domain/profile/models/profile-settings';
@@ -26,6 +27,17 @@ export class ProfileFactory {
       settings,
       physicalPreferences,
     });
+  }
+
+  duplicate(current: Profile, metadata: ProfileMetadata, now: string): Profile {
+    const duplicate = this.create(
+      metadata, current.settings, now, clonePhysicalPreferences(current.physicalPreferences),
+    );
+    return {
+      ...duplicate,
+      catalogueVersion: current.catalogueVersion,
+      answers: cloneAnswers(current.answers),
+    };
   }
 
   restore(portable: PortableProfile, now: string): Profile {

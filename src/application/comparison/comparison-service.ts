@@ -3,7 +3,7 @@ import { ComparisonSubject, ProfileComparisonResult } from '../../domain/compari
 import { ProfileComparator } from '../../domain/comparison/profile-comparator';
 
 export class ComparisonService {
-  constructor(private readonly comparator = new ProfileComparator()) {}
+  constructor(private readonly comparator: ProfileComparator = new ProfileComparator()) {}
 
   compare(
     snapshot: CatalogueSnapshot,

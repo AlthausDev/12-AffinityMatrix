@@ -1,6 +1,7 @@
 import { CatalogueSnapshot } from '../../domain/catalogue/models/catalogue-snapshot';
 import { createProfile } from '../../domain/profile/models/profile';
 import { createAnswerKey } from '../../domain/profile/models/profile-answer';
+import { DeclaredQuestionScopePolicy } from '../../domain/catalogue/policies/question-scope-policy';
 import { QuestionnaireService } from './questionnaire-service';
 
 const snapshot: CatalogueSnapshot = {
@@ -257,4 +258,14 @@ describe('Questionnaire projection contract', () => {
     expect(service.getCategory(snapshot, current, 'unknown')).toBeUndefined();
     expect(service.getNeighbours(snapshot, 'unknown')).toEqual({});
   });
+});
+
+
+it('projects category detail with one scope expansion per role', () => {
+  const scopePolicy = new DeclaredQuestionScopePolicy();
+  const expand = vi.spyOn(scopePolicy, 'getScopes');
+  const questionnaire = new QuestionnaireService(undefined, scopePolicy);
+  const view = questionnaire.getCategory(snapshot, profile('female', 'bisexual'), 'toys');
+  expect(view?.practices).toHaveLength(1);
+  expect(expand).toHaveBeenCalledTimes(3);
 });

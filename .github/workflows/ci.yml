@@ -43,6 +43,9 @@ jobs:
       - name: Strict domain typing
         run: npm run domain:check
 
+      - name: Strict application typing
+        run: npm run application:check
+
       - name: Quality tooling tests
         run: npm run quality:test
 
