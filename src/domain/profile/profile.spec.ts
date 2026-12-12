@@ -51,3 +51,11 @@ describe('profile domain', () => {
     expect(profile.answers[key]?.details).not.toBe(answer.details);
   });
 });
+
+describe('Answer identity contract', () => {
+  it('uses the same canonical order regardless of scope property insertion order', () => {
+    expect(createAnswerKey('practice', 'role', { targetSite: 'body', counterpartSex: 'male' }))
+      .toBe('practice::role::counterpart-sex=male::target-site=body');
+    expect(createAnswerKey('practice', 'role', {})).toBe(createAnswerKey('practice', 'role'));
+  });
+});

@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": [],
+    "lib": [
+      "ES2022"
+    ],
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true
+  },
+  "include": [
+    "src/domain/**/*.ts"
+  ],
+  "exclude": [
+    "src/domain/**/*.spec.ts"
+  ]
+}

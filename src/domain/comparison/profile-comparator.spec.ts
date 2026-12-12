@@ -219,3 +219,36 @@ describe('ProfileComparator', () => {
     expect(future?.affinityPercentage).toBe(90);
   });
 });
+
+describe('Comparison orchestration contract', () => {
+  it('preserves both complementary orientations, category order and exclusion of boundaries from affinity', () => {
+    let left = profile('left', 'female');
+    left = answer(left, 'bondage', 'restrain', 'favorite', { counterpartSex: 'male' });
+    left = answer(left, 'bondage', 'be-restrained', 'boundary', { counterpartSex: 'male' });
+    left = answer(left, 'cuddling', 'mutual', 'curious');
+    let right = profile('right', 'male');
+    right = answer(right, 'bondage', 'be-restrained', 'like', { counterpartSex: 'female' });
+    right = answer(right, 'bondage', 'restrain', 'favorite', { counterpartSex: 'female' });
+    right = answer(right, 'cuddling', 'mutual', 'like');
+    const result = comparator.compare(snapshot, left, right);
+    expect(result.interactions.map(interaction => [
+      interaction.left.roleId, interaction.right.roleId, interaction.compatibility.classification,
+    ])).toEqual([
+      ['restrain', 'be-restrained', 'strong-match'],
+      ['be-restrained', 'restrain', 'boundary'],
+      ['mutual', 'mutual', 'explorable'],
+    ]);
+    expect(result.categories.map(category => [
+      category.categoryId, category.answeredInteractionCount, category.affinityBasisCount,
+      category.commonGroundCount, category.boundaryCount, category.affinityPercentage,
+    ])).toEqual([
+      ['restraint', 2, 1, 1, 1, 90],
+      ['general', 1, 1, 1, 0, 65],
+    ]);
+    expect(result.classifications).toEqual({
+      'strong-match': 1, explorable: 1, conditioned: 0,
+      'intensity-mismatch': 0, 'not-shared': 0, boundary: 1,
+    });
+    expect(result.contextIssues).toEqual({ leftSexMissing: false, rightSexMissing: false });
+  });
+});
