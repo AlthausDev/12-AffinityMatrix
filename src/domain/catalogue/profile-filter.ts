@@ -26,10 +26,20 @@ export abstract class QuestionVisibilityPolicy {
     scope?: AnswerScope,
   ): boolean;
 
-  /** Soft visibility: applicable variants can still be hidden by the user's metadata filters. */
-  abstract isRoleVisible(
+  /** Applicability is always enforced; metadata relevance is an optional filter. */
+  isRoleVisible(
     role: PracticeRole,
     context: ProfileQuestionContext,
+    scope?: AnswerScope,
+  ): boolean {
+    if (!this.isRoleApplicable(role, context, scope)) return false;
+    if (!context.settings.filterQuestionnaireByMetadata) return true;
+    return this.isRoleRelevant(role, context.metadata, scope);
+  }
+
+  protected abstract isRoleRelevant(
+    role: PracticeRole,
+    metadata: ProfileMetadata,
     scope?: AnswerScope,
   ): boolean;
 
@@ -71,53 +81,51 @@ export class MetadataQuestionVisibilityPolicy extends QuestionVisibilityPolicy {
     return this.isTargetSiteApplicable(role, context.metadata, scope);
   }
 
-  override isRoleVisible(
+  protected override isRoleRelevant(
     role: PracticeRole,
-    context: ProfileQuestionContext,
+    metadata: ProfileMetadata,
     scope?: AnswerScope,
   ): boolean {
-    if (!this.isRoleApplicable(role, context, scope)) return false;
-    if (!context.settings.filterQuestionnaireByMetadata) return true;
+    const relevantPartnerSexes: readonly Sex[] | undefined = getRelevantPartnerSexes(metadata);
+    const applicability = role.applicability;
 
-    const relevantPartnerSexes = getRelevantPartnerSexes(context.metadata);
-    const counterpartSex = scope?.counterpartSex;
-    if (counterpartSex && relevantPartnerSexes && !relevantPartnerSexes.includes(counterpartSex)) {
-      return false;
-    }
+    return this.matchesPartnerPreferences(applicability?.partnerSex, relevantPartnerSexes, scope)
+      && this.matchesGroupPreferences(applicability?.groupComposition, metadata.sex, relevantPartnerSexes)
+      && this.matchesParticipantRequirements(applicability?.requiresAnyParticipantSex, metadata.sex, relevantPartnerSexes)
+      && !applicability?.selfProfileExclusions?.some(
+        (exclusion: SelfProfileApplicabilityExclusion): boolean =>
+          this.matchesSelfProfileExclusion(exclusion, metadata, scope),
+      );
+  }
 
-    if (!counterpartSex && relevantPartnerSexes && role.applicability?.partnerSex) {
-      if (!role.applicability.partnerSex.some((sex) => relevantPartnerSexes.includes(sex))) return false;
-    }
+  private matchesPartnerPreferences(
+    allowedPartnerSexes: readonly Sex[] | undefined,
+    relevantPartnerSexes: readonly Sex[] | undefined,
+    scope?: AnswerScope,
+  ): boolean {
+    if (!relevantPartnerSexes) return true;
+    const counterpartSex: Sex | undefined = scope?.counterpartSex;
+    if (counterpartSex) return relevantPartnerSexes.includes(counterpartSex);
+    return !allowedPartnerSexes
+      || allowedPartnerSexes.some((sex: Sex): boolean => relevantPartnerSexes.includes(sex));
+  }
 
-    if (
-      relevantPartnerSexes &&
-      context.metadata.sex &&
-      role.applicability?.groupComposition &&
-      !this.isGroupCompositionRelevant(
-        role.applicability.groupComposition,
-        context.metadata.sex,
-        relevantPartnerSexes,
-      )
-    ) return false;
+  private matchesGroupPreferences(
+    composition: readonly Sex[] | undefined,
+    selfSex: Sex | undefined,
+    relevantPartnerSexes: readonly Sex[] | undefined,
+  ): boolean {
+    if (!composition || !selfSex || !relevantPartnerSexes) return true;
+    return this.isGroupCompositionRelevant(composition, selfSex, relevantPartnerSexes);
+  }
 
-    if (
-      relevantPartnerSexes &&
-      context.metadata.sex &&
-      role.applicability?.requiresAnyParticipantSex &&
-      !this.hasRelevantRequiredParticipant(
-        role.applicability.requiresAnyParticipantSex,
-        context.metadata.sex,
-        relevantPartnerSexes,
-      )
-    ) return false;
-
-    if (
-      role.applicability?.selfProfileExclusions?.some((exclusion) =>
-        this.matchesSelfProfileExclusion(exclusion, context.metadata, scope)
-      )
-    ) return false;
-
-    return true;
+  private matchesParticipantRequirements(
+    requiredSexes: readonly Sex[] | undefined,
+    selfSex: Sex | undefined,
+    relevantPartnerSexes: readonly Sex[] | undefined,
+  ): boolean {
+    if (!requiredSexes || !selfSex || !relevantPartnerSexes) return true;
+    return this.hasRelevantRequiredParticipant(requiredSexes, selfSex, relevantPartnerSexes);
   }
 
   private isGroupCompositionRelevant(
