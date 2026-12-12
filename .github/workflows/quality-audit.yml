@@ -3,7 +3,7 @@ name: Quality audit (0.4 baseline)
 on:
   push:
     branches:
-      - develop_0.4.0.0
+      - 'develop_0.4.*'
     paths:
       - 'src/**'
       - 'angular.json'

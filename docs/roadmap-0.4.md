@@ -36,7 +36,7 @@ Tests, performance measurement and documentation are cross-cutting, not deferred
 
 ## Engineering constraints
 
-- Work directly on the current versioned develop branch. Keep main stable and preserve historical develop branches. Integrate only verified versions; no per-fix branches.
+- Versioned development hierarchy: develop_0.4.0.0 is the series integration branch. Create each increment (develop_0.4.1.0, develop_0.4.2.0, etc.) from the updated series branch. Work directly on the increment, integrate it into develop_0.4.0.0 after verification, then branch the next increment from the integrated result. Preserve the increment branches; main is reserved for consolidation. No per-fix branches. Integration uses the verified child history, including its version metadata.
 - Maintain local-first, no account, no tracking, no remote processing of intimate profiles. No dependency or service adoption without a concrete reason and privacy assessment.
 - Preserve stable catalogue/role/scope identity, saved answers, storage and portable compatibility. Any necessary semantic change needs explicit versioning and migration analysis, never silent reinterpretation.
 - Keep refactoring and deliberate changes of calculation semantics in separate commits, with characterization tests before changes.
