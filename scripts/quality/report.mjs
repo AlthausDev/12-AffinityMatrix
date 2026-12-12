@@ -8,7 +8,7 @@ const root = process.cwd();
 const config = ts.readConfigFile(resolve(root, 'tsconfig.json'), ts.sys.readFile);
 if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'));
 const parsed = ts.parseJsonConfigFileContent(
-  { ...config.config, files: [], include: ['src/**/*.ts'], exclude: ['src/**/*.spec.ts', 'src/**/*.d.ts'] },
+  { ...config.config, include: ['src/**/*.ts'], exclude: ['src/**/*.spec.ts', 'src/**/*.d.ts'] },
   ts.sys, root,
 );
 if (parsed.errors.length) {
