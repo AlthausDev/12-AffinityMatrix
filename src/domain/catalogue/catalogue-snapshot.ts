@@ -1,7 +1,7 @@
-import { ValidationIssue, Validator } from '../shared/validator';
+import { prefixValidationIssues, ValidationIssue, Validator } from '../shared/validator';
 import { isCatalogueVersion, CatalogueVersion } from './catalogue-version';
 import { PracticeCatalogue } from './catalogue';
-import { PracticeCatalogueValidator, practiceCatalogueValidator } from './catalogue.validator';
+import { practiceCatalogueValidator } from './catalogue.validator';
 
 const SNAPSHOT_KEYS = ['version', 'catalogue'] as const;
 
@@ -11,7 +11,7 @@ export interface CatalogueSnapshot {
 }
 
 export class CatalogueSnapshotValidator extends Validator<CatalogueSnapshot> {
-  constructor(private readonly catalogueValidator: PracticeCatalogueValidator = practiceCatalogueValidator) {
+  constructor(private readonly catalogueValidator: Validator<PracticeCatalogue> = practiceCatalogueValidator) {
     super();
   }
 
@@ -25,12 +25,7 @@ export class CatalogueSnapshotValidator extends Validator<CatalogueSnapshot> {
       issues.push({ path: 'version', message: 'Catalogue version must be a positive integer.' });
     }
 
-    for (const issue of this.catalogueValidator.validate(value['catalogue'])) {
-      issues.push({
-        ...issue,
-        path: issue.path ? `catalogue.${issue.path}` : 'catalogue',
-      });
-    }
+    issues.push(...prefixValidationIssues('catalogue', this.catalogueValidator.validate(value['catalogue'])));
 
     return issues;
   }

@@ -1,5 +1,4 @@
 import { isCatalogueVersion } from '../../domain/catalogue/catalogue-version';
-import { validatePhysicalPreferences } from '../../domain/profile/physical-preferences';
 import { ProfileDataValidator } from '../../domain/profile/profile-data.validator';
 import { ValidationIssue } from '../../domain/shared/validator';
 import {
@@ -18,16 +17,11 @@ const PORTABLE_PROFILE_KEYS = [
 ] as const;
 
 export class PortableProfileValidator extends ProfileDataValidator<PortableProfile> {
-  override validate(value: unknown): readonly ValidationIssue[] {
-    if (!this.isRecord(value)) {
-      return [{ path: '', message: 'Portable profile must be an object.' }];
-    }
+  protected override readonly allowedKeys: readonly string[] = PORTABLE_PROFILE_KEYS;
+  protected override readonly invalidObjectMessage: string = 'Portable profile must be an object.';
 
-    const issues = [
-      ...this.validateAllowedKeys(value, PORTABLE_PROFILE_KEYS),
-      ...this.validateProfileData(value),
-      ...validatePhysicalPreferences(value['physicalPreferences']),
-    ];
+  protected override validateRepresentation(value: Record<string, unknown>): readonly ValidationIssue[] {
+    const issues: ValidationIssue[] = [];
 
     if (value['formatVersion'] !== PORTABLE_PROFILE_V6_FORMAT_VERSION) {
       issues.push({ path: 'formatVersion', message: 'Portable profile format version is unsupported.' });

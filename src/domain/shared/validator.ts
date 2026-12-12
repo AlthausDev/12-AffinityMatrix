@@ -13,6 +13,11 @@ export class DomainValidationError extends Error {
   }
 }
 
+/** Successful inspection carries a validated value; failure carries ordered issues. */
+export type ValidationResult<T> =
+  | { readonly valid: true; readonly value: T }
+  | { readonly valid: false; readonly issues: readonly ValidationIssue[] };
+
 export abstract class Validator<T> {
   abstract validate(value: unknown): readonly ValidationIssue[];
 
@@ -20,13 +25,18 @@ export abstract class Validator<T> {
     return this.validate(value).length === 0;
   }
 
-  assert(value: unknown, message = 'Domain validation failed.'): T {
-    const issues = this.validate(value);
-    if (issues.length > 0) {
-      throw new DomainValidationError(message, issues);
-    }
+  inspect(value: unknown): ValidationResult<T> {
+    const issues: readonly ValidationIssue[] = this.validate(value);
+    if (issues.length > 0) return { valid: false, issues };
 
-    return value as T;
+    // The concrete validator establishes this type at the trust boundary.
+    return { valid: true, value: value as T };
+  }
+
+  assert(value: unknown, message: string = 'Domain validation failed.'): T {
+    const result: ValidationResult<T> = this.inspect(value);
+    if (!result.valid) throw new DomainValidationError(message, result.issues);
+    return result.value;
   }
 
   protected isRecord(value: unknown): value is Record<string, unknown> {
@@ -64,4 +74,15 @@ export function validateAllowedKeys(
 /** Array.isArray narrows to any[]; this boundary preserves unknown element types. */
 export function isUnknownArray(value: unknown): value is readonly unknown[] {
   return Array.isArray(value);
+}
+
+/** Attach a nested validator's issues to the containing representation. */
+export function prefixValidationIssues(
+  prefix: string,
+  issues: readonly ValidationIssue[],
+): ValidationIssue[] {
+  return issues.map((issue: ValidationIssue): ValidationIssue => ({
+    ...issue,
+    path: issue.path ? `${prefix}.${issue.path}` : prefix,
+  }));
 }

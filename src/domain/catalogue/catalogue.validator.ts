@@ -1,6 +1,7 @@
 import { isStableId } from '../shared/stable-id';
-import { isUnknownArray, ValidationIssue, Validator } from '../shared/validator';
+import { isUnknownArray, prefixValidationIssues, ValidationIssue, Validator } from '../shared/validator';
 import { PracticeCatalogue } from './catalogue';
+import { Practice, PracticeCategory } from './practice';
 import { PracticeCategoryValidator } from './practice-category.validator';
 import { PracticeValidator } from './practice.validator';
 
@@ -13,8 +14,8 @@ const MAX_PRACTICES = 10_000;
 
 export class PracticeCatalogueValidator extends Validator<PracticeCatalogue> {
   constructor(
-    private readonly categoryValidator = new PracticeCategoryValidator(),
-    private readonly practiceValidator = new PracticeValidator(),
+    private readonly categoryValidator: Validator<PracticeCategory> = new PracticeCategoryValidator(),
+    private readonly practiceValidator: Validator<Practice> = new PracticeValidator(),
   ) { super(); }
 
   override validate(value: unknown): readonly ValidationIssue[] {
@@ -34,7 +35,7 @@ export class PracticeCatalogueValidator extends Validator<PracticeCatalogue> {
     const categoryIds = new Set<string>();
     const categoryOrders = new Set<number>();
     categories.forEach((category, index) => {
-      for (const issue of this.categoryValidator.validate(category)) issues.push({ ...issue, path: issue.path ? `categories.${index}.${issue.path}` : `categories.${index}` });
+      issues.push(...prefixValidationIssues(`categories.${index}`, this.categoryValidator.validate(category)));
       if (this.isRecord(category) && isStableId(category['id'])) {
         if (categoryIds.has(category['id'])) issues.push({ path: `categories.${index}.id`, message: 'Category ids must be unique.' });
         categoryIds.add(category['id']);
@@ -48,7 +49,7 @@ export class PracticeCatalogueValidator extends Validator<PracticeCatalogue> {
 
     const practiceIds = new Set<string>();
     practices.forEach((practice, index) => {
-      for (const issue of this.practiceValidator.validate(practice)) issues.push({ ...issue, path: issue.path ? `practices.${index}.${issue.path}` : `practices.${index}` });
+      issues.push(...prefixValidationIssues(`practices.${index}`, this.practiceValidator.validate(practice)));
       if (!this.isRecord(practice)) return;
       const id = practice['id'];
       if (isStableId(id)) {

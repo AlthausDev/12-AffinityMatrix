@@ -1,5 +1,5 @@
 import { isStableId } from '../shared/stable-id';
-import { ValidationIssue } from '../shared/validator';
+import { isRecord, ValidationIssue } from '../shared/validator';
 
 export const PHYSICAL_ATTRACTION_MIN_SCORE = 0;
 export const PHYSICAL_ATTRACTION_MAX_SCORE = 10;
@@ -73,9 +73,10 @@ export function validatePhysicalPreferences(
         issues.push({ path: scorePath, message: 'Physical preference option id must be a stable lowercase identifier.' });
       }
       if (
-        !Number.isInteger(score)
-        || (score as number) < PHYSICAL_ATTRACTION_MIN_SCORE
-        || (score as number) > PHYSICAL_ATTRACTION_MAX_SCORE
+        typeof score !== 'number'
+        || !Number.isInteger(score)
+        || score < PHYSICAL_ATTRACTION_MIN_SCORE
+        || score > PHYSICAL_ATTRACTION_MAX_SCORE
       ) {
         issues.push({ path: scorePath, message: `Physical attraction score must be an integer from ${PHYSICAL_ATTRACTION_MIN_SCORE} to ${PHYSICAL_ATTRACTION_MAX_SCORE}.` });
       }
@@ -84,6 +85,3 @@ export function validatePhysicalPreferences(
   return issues;
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}

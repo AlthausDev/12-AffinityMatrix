@@ -1,6 +1,6 @@
 import { isOneOf } from '../shared/literal-value';
 import { isStableId } from '../shared/stable-id';
-import { isRecord, validateAllowedKeys, ValidationIssue } from '../shared/validator';
+import { isRecord, isUnknownArray, validateAllowedKeys, ValidationIssue } from '../shared/validator';
 import {
   DEPENDS_ON_MAX_LENGTH,
   DESIRED_FREQUENCY_VALUES,
@@ -39,7 +39,7 @@ export class AnswerDetailsValidator {
 
   private validateRefinements(detailsPath: string, value: unknown): ValidationIssue[] {
     const path = `${detailsPath}.refinements`;
-    if (!Array.isArray(value)) return [{ path, message: 'Answer refinements must be an array.' }];
+    if (!isUnknownArray(value)) return [{ path, message: 'Answer refinements must be an array.' }];
     if (value.length === 0) return [{ path, message: 'Answer refinements must be omitted instead of stored as an empty array.' }];
     if (value.length > MAX_ANSWER_REFINEMENTS) {
       return [{ path, message: `An answer cannot contain more than ${MAX_ANSWER_REFINEMENTS} refinements.` }];

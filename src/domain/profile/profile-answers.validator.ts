@@ -1,4 +1,4 @@
-import { ValidationIssue, Validator } from '../shared/validator';
+import { prefixValidationIssues, ValidationIssue, ValidationResult, Validator } from '../shared/validator';
 import { isStableId } from '../shared/stable-id';
 import { AnswerScope, createAnswerKey, PracticeAnswer } from './profile-answer';
 import { isPreference } from './preference';
@@ -35,9 +35,9 @@ export class ProfileAnswersValidator extends Validator<ProfileAnswers> {
 
     let validatedScope: AnswerScope | undefined;
     if (scope !== undefined) {
-      const scopeIssues = answerScopeValidator.validate(scope, `${path}.scope`);
-      issues.push(...scopeIssues);
-      if (scopeIssues.length === 0) validatedScope = scope as AnswerScope;
+      const result: ValidationResult<AnswerScope> = answerScopeValidator.inspect(scope);
+      if (result.valid) validatedScope = result.value;
+      else issues.push(...prefixValidationIssues(path, result.issues));
     }
     if (typeof practiceId === 'string' && typeof roleId === 'string' && key !== createAnswerKey(practiceId, roleId, validatedScope)) {
       issues.push({ path, message: 'Answer key must match practiceId, roleId, and answer scope.' });
