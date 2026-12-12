@@ -39,3 +39,13 @@ export function targetDependencyViolation({ sourceLayer, targetLayer, isInternal
   }
   return undefined;
 }
+
+/** Exact resolved edges, not a count that permits swapping one violation for another. */
+export function compareTargetDebt(actual, baseline) {
+  const actualSet = new Set(actual);
+  const baselineSet = new Set(baseline);
+  return {
+    added: [...actualSet].filter((edge) => !baselineSet.has(edge)).sort(),
+    removed: [...baselineSet].filter((edge) => !actualSet.has(edge)).sort(),
+  };
+}

@@ -6,7 +6,7 @@ Agreed design direction: a Spring-inspired, framework-independent business core,
 
 Presentation consumes application contracts only. Application consumes domain contracts only. Domain has no dependency on either, infrastructure, browser or framework. Infrastructure is an outbound adapter layer implementing application ports; its current domain imports are migration debt to be reviewed, not a permission for presentation to bypass application. A narrowly defined composition root wires concrete adapters and application services to Angular DI. No service locator or barrel re-export of lower-layer implementation to disguise a layer skip. Type-only imports count as dependencies. Cross-layer contracts and DTOs must be deliberately owned; do not duplicate data shapes without a reason.
 
-Current legacy presentation/domain and infrastructure/domain imports require a staged migration in 0.4.2–0.4.4. First inventory exact resolved edges, then enforce a no-new-violations baseline, reduce it, and enforce the target when the baseline reaches zero. Existing strong rules for domain/application remain mandatory. Composition exceptions must be explicit, minimal and tested.
+Current legacy presentation/domain and infrastructure/domain imports require a staged migration in 0.4.2–0.4.4. The initial CI inventory identified 85 exact resolved edges. The checked-in architecture-debt.json ratchet rejects new production violations and requires removal of resolved entries; the target becomes a full gate when debt reaches zero. Existing strong rules for domain/application remain mandatory. Composition exceptions must be explicit, minimal and tested.
 
 ## Responsibility and granularity
 

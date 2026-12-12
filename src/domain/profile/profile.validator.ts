@@ -69,15 +69,15 @@ export class ProfileValidator extends ProfileDataValidator<Profile> {
 
   private validateTimestamps(createdAt: unknown, updatedAt: unknown): readonly ValidationIssue[] {
     const issues: ValidationIssue[] = [];
-    const validCreatedAt: boolean = this.isIsoTimestamp(createdAt);
-    const validUpdatedAt: boolean = this.isIsoTimestamp(updatedAt);
-    if (!validCreatedAt) {
+    const createdTimestamp: string | undefined = this.isIsoTimestamp(createdAt) ? createdAt : undefined;
+    const updatedTimestamp: string | undefined = this.isIsoTimestamp(updatedAt) ? updatedAt : undefined;
+    if (createdTimestamp === undefined) {
       issues.push({ path: 'createdAt', message: 'createdAt must be an ISO timestamp.' });
     }
-    if (!validUpdatedAt) {
+    if (updatedTimestamp === undefined) {
       issues.push({ path: 'updatedAt', message: 'updatedAt must be an ISO timestamp.' });
     }
-    if (validCreatedAt && validUpdatedAt && updatedAt < createdAt) {
+    if (createdTimestamp !== undefined && updatedTimestamp !== undefined && updatedTimestamp < createdTimestamp) {
       issues.push({ path: 'updatedAt', message: 'updatedAt cannot be earlier than createdAt.' });
     }
     return issues;

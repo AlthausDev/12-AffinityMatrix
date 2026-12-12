@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, relative, sep, isAbsolute } from 'node:path';
 import process from 'node:process';
 import { moduleReferences } from './quality/dependency-graph.mjs';
-import { layerOf, dependencyViolation, targetDependencyViolation } from './quality/architecture-rules.mjs';
+import { layerOf, dependencyViolation, targetDependencyViolation, compareTargetDebt } from './quality/architecture-rules.mjs';
 
 const root = process.cwd();
 const srcRoot = resolve(root, 'src');
@@ -23,6 +23,7 @@ const browserGlobalPattern = /\b(?:window|document|navigator|localStorage|sessio
 const display = (file) => relative(root, file).split(sep).join('/');
 const violations = [];
 const targetViolations = [];
+const targetEdges = new Set();
 
 for (const file of files) {
   const sourceLayer = layerOf(srcRoot, file);
@@ -50,13 +51,22 @@ for (const file of files) {
       sourceLayer, targetLayer: layerOf(srcRoot, target), isInternal,
       sourcePath: display(file), isTest: file.endsWith('.spec.ts'),
     });
-    if (targetViolation) targetViolations.push(`${display(file)} -> ${display(target)}: ${targetViolation}`);
+    if (targetViolation) {
+      const edge = `${display(file)} -> ${display(target)}`;
+      targetEdges.add(edge);
+      targetViolations.push(`${edge}: ${targetViolation}`);
+    }
     if (violation) violations.push(`${display(file)} imports ${specifier}: ${violation}.`);
   }
 }
 
 console.log(`Target architecture migration inventory: ${targetViolations.length} resolved imports.`);
 for (const edge of targetViolations.sort()) console.log(`TARGET-DEBT ${edge}`);
+
+const baseline = JSON.parse(await readFile(resolve(root, 'scripts/quality/architecture-debt.json'), 'utf8'));
+const debt = compareTargetDebt([...targetEdges], baseline);
+for (const edge of debt.added) violations.push(`New forbidden target dependency: ${edge}`);
+for (const edge of debt.removed) violations.push(`Remove resolved dependency from architecture-debt.json: ${edge}`);
 
 if (violations.length) {
   console.error('Architecture boundary violations detected:\n' + violations.map((v) => '- ' + v).join('\n'));

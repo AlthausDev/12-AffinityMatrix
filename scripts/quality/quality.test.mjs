@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import ts from 'typescript';
 import { inspectSource } from './source-metrics.mjs';
 import { moduleReferences, cycleGroups } from './dependency-graph.mjs';
-import { dependencyViolation, targetDependencyViolation } from './architecture-rules.mjs';
+import { dependencyViolation, targetDependencyViolation, compareTargetDebt } from './architecture-rules.mjs';
 import { inspectSecurityCandidates } from './security-candidates.mjs';
 
 const source = (text) => ts.createSourceFile('fixture.ts', text, ts.ScriptTarget.Latest, true);
@@ -90,4 +90,12 @@ test('target architecture records skipped layers without weakening the existing 
   assert.equal(check('application', 'domain'), undefined);
   assert.equal(check('infrastructure', 'application'), undefined);
   assert.equal(check('app', 'domain', true), undefined);
+});
+
+
+test('architecture debt ratchet rejects new edges even if their total count does not increase', () => {
+  assert.deepEqual(compareTargetDebt(['a -> b', 'c -> d'], ['a -> b', 'e -> f']), {
+    added: ['c -> d'], removed: ['e -> f'],
+  });
+  assert.deepEqual(compareTargetDebt(['a -> b'], ['a -> b']), { added: [], removed: [] });
 });

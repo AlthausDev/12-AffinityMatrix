@@ -52,3 +52,7 @@ Utility modules group related operations into proportionate, cohesive families; 
 ## Agreed global architecture
 
 See [engineering architecture](engineering-architecture-0.4.md). The latest distinction between specialized auxiliaries and utility families supersedes the earlier file-count-driven consolidation. Scope and answer-details validators are independently reusable domain specialists again; ProfileAnswersValidator composes them explicitly. Physical preference validation now has a typed optional-field contract, and profile representation validation delegates identity, settings and timestamps. Existing function entry point for physical preferences is retained to avoid consumer churn. No integration.
+
+## Strict-boundary baseline
+
+The target dependency inventory in CI identified 85 existing production edges (51 presentation, 34 infrastructure). These are now recorded as exact resolved source/target paths in scripts/quality/architecture-debt.json. CI rejects new forbidden edges and requires deletion of resolved entries. The baseline is migration debt, not a permanent allowance. Tests are excluded from this target ratchet but still subject to the existing layer gate. DI wiring is inventoried until an explicit composition root is established. The first combined run exposed a TypeScript narrowing issue in timestamp validation; fixed by storing validated string values instead of annotated boolean aliases. No casts added.
