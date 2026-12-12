@@ -12,3 +12,15 @@ Sequence:
 5. Verify architecture, full tests, build and comparable diagnostics before merging into the series integration branch.
 
 Pending browser checks and security remediation remain tracked separately in #203 and #204. Do not equate an informational security audit with a clean dependency tree.
+
+## Integration approval
+
+After implementation is complete, perform a second full review iteration. Do not merge this branch into develop_0.4.0.0 until Sam explicitly authorizes integration after that review.
+
+## Progress — 2026-12-12
+
+- c906511: shared profile validator delegates metadata and answer collection; original local/portable contracts preserved.
+- 472749a: isolated scope and contextual answer details validation; shared literal and structural type guards; catalogue contract characterization recorded before catalogue extraction.
+- 780b181: split catalogue aggregate, category, practice, role applicability, role context and shared text rules into cohesive modules. Original catalogue validator exports retained. Unknown arrays preserve unknown element types. Ordered validation errors covered by characterization tests.
+- All four checks for 780b181 succeeded: [CI](https://github.com/AlthausDev/12-AffinityMatrix/actions/runs/48995762728) and [audit](https://github.com/AlthausDev/12-AffinityMatrix/actions/runs/48995762729). Security audit is informational, not remediation.
+- Remaining: review policy contracts, profile identity and physical preferences, stricter type options, explicit contracts/readability pass, full second review and user authorization. No integration performed.
