@@ -2,7 +2,7 @@ import { ValidationIssue, Validator } from '../shared/validator';
 import { ProfileMetadata } from './profile-metadata';
 import { profileMetadataValidator } from './profile-metadata.validator';
 import { ProfileAnswers, profileAnswersValidator } from './profile-answers.validator';
-import { PhysicalPreferences, validatePhysicalPreferences } from './physical-preferences';
+import { PhysicalPreferences, physicalPreferencesValidator } from './physical-preferences';
 
 export interface ProfileDataShape {
   readonly metadata: ProfileMetadata;
@@ -22,6 +22,7 @@ export abstract class ProfileDataValidator<T extends ProfileDataShape> extends V
   constructor(
     private readonly metadataValidator: Validator<ProfileMetadata> = profileMetadataValidator,
     private readonly answersValidator: Validator<ProfileAnswers> = profileAnswersValidator,
+    private readonly physicalValidator: Validator<PhysicalPreferences | undefined> = physicalPreferencesValidator,
   ) {
     super();
   }
@@ -44,7 +45,7 @@ export abstract class ProfileDataValidator<T extends ProfileDataShape> extends V
     return [
       ...this.metadataValidator.validate(value['metadata']),
       ...this.answersValidator.validate(value['answers']),
-      ...validatePhysicalPreferences(value['physicalPreferences']),
+      ...this.physicalValidator.validate(value['physicalPreferences']),
     ];
   }
 }

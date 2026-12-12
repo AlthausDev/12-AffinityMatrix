@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import ts from 'typescript';
 import { inspectSource } from './source-metrics.mjs';
 import { moduleReferences, cycleGroups } from './dependency-graph.mjs';
-import { dependencyViolation } from './architecture-rules.mjs';
+import { dependencyViolation, targetDependencyViolation } from './architecture-rules.mjs';
 import { inspectSecurityCandidates } from './security-candidates.mjs';
 
 const source = (text) => ts.createSourceFile('fixture.ts', text, ts.ScriptTarget.Latest, true);
@@ -76,4 +76,18 @@ test('security inventory recognizes literal HTML sinks and bypasses without call
     const ordinary = 'element.innerHTML';
   `));
   assert.deepEqual(result.map(({ kind }) => kind), ['html-sink', 'html-sink', 'sanitizer-bypass', 'dynamic-code', 'template-html']);
+});
+
+
+test('target architecture records skipped layers without weakening the existing gate', () => {
+  const check = (sourceLayer, targetLayer, isTest = false) => targetDependencyViolation({
+    sourceLayer, targetLayer, isInternal: true, sourcePath: 'src/fixture.ts', isTest,
+  });
+  assert.match(check('app', 'domain'), /presentation/);
+  assert.match(check('app', 'infrastructure'), /composition root/);
+  assert.match(check('infrastructure', 'domain'), /application-owned/);
+  assert.equal(check('app', 'application'), undefined);
+  assert.equal(check('application', 'domain'), undefined);
+  assert.equal(check('infrastructure', 'application'), undefined);
+  assert.equal(check('app', 'domain', true), undefined);
 });

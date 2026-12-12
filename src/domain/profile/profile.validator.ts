@@ -15,6 +15,7 @@ const PROFILE_KEYS = [
   'createdAt',
   'updatedAt',
 ] as const;
+const PROFILE_ID_MAX_LENGTH = 200;
 const SETTINGS_KEYS = ['filterQuestionnaireByMetadata'] as const;
 
 export class ProfileValidator extends ProfileDataValidator<Profile> {
@@ -22,13 +23,20 @@ export class ProfileValidator extends ProfileDataValidator<Profile> {
   protected override readonly invalidObjectMessage: string = 'Profile must be an object.';
 
   protected override validateRepresentation(value: Record<string, unknown>): readonly ValidationIssue[] {
-    const issues: ValidationIssue[] = [];
+    return [
+      ...this.validateIdentity(value),
+      ...this.validateSettings(value['settings']),
+      ...this.validateTimestamps(value['createdAt'], value['updatedAt']),
+    ];
+  }
 
+  private validateIdentity(value: Record<string, unknown>): readonly ValidationIssue[] {
+    const issues: ValidationIssue[] = [];
     if (value['schemaVersion'] !== PROFILE_SCHEMA_VERSION) {
       issues.push({ path: 'schemaVersion', message: 'Profile schema version is unsupported.' });
     }
 
-    if (typeof value['id'] !== 'string' || value['id'].trim().length === 0 || value['id'].length > 200) {
+    if (typeof value['id'] !== 'string' || value['id'].trim().length === 0 || value['id'].length > PROFILE_ID_MAX_LENGTH) {
       issues.push({ path: 'id', message: 'Profile id must be a non-empty string.' });
     }
 
@@ -40,8 +48,11 @@ export class ProfileValidator extends ProfileDataValidator<Profile> {
     if (!isCatalogueVersion(value['catalogueVersion'])) {
       issues.push({ path: 'catalogueVersion', message: 'Catalogue version must be a positive integer.' });
     }
+    return issues;
+  }
 
-    const settings = value['settings'];
+  private validateSettings(settings: unknown): readonly ValidationIssue[] {
+    const issues: ValidationIssue[] = [];
     if (!this.isRecord(settings)) {
       issues.push({ path: 'settings', message: 'Profile settings must be an object.' });
     } else {
@@ -53,23 +64,22 @@ export class ProfileValidator extends ProfileDataValidator<Profile> {
         });
       }
     }
+    return issues;
+  }
 
-    if (!this.isIsoTimestamp(value['createdAt'])) {
+  private validateTimestamps(createdAt: unknown, updatedAt: unknown): readonly ValidationIssue[] {
+    const issues: ValidationIssue[] = [];
+    const validCreatedAt: boolean = this.isIsoTimestamp(createdAt);
+    const validUpdatedAt: boolean = this.isIsoTimestamp(updatedAt);
+    if (!validCreatedAt) {
       issues.push({ path: 'createdAt', message: 'createdAt must be an ISO timestamp.' });
     }
-
-    if (!this.isIsoTimestamp(value['updatedAt'])) {
+    if (!validUpdatedAt) {
       issues.push({ path: 'updatedAt', message: 'updatedAt must be an ISO timestamp.' });
     }
-
-    if (
-      this.isIsoTimestamp(value['createdAt']) &&
-      this.isIsoTimestamp(value['updatedAt']) &&
-      value['updatedAt'] < value['createdAt']
-    ) {
+    if (validCreatedAt && validUpdatedAt && updatedAt < createdAt) {
       issues.push({ path: 'updatedAt', message: 'updatedAt cannot be earlier than createdAt.' });
     }
-
     return issues;
   }
 

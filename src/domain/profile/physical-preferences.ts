@@ -1,5 +1,7 @@
 import { isStableId } from '../shared/stable-id';
-import { isRecord, ValidationIssue } from '../shared/validator';
+import { isRecord } from '../shared/utils/type.utils';
+import { ValidationIssue } from '../shared/validation/validation-contract';
+import { Validator } from '../shared/validation/validator';
 
 export const PHYSICAL_ATTRACTION_MIN_SCORE = 0;
 export const PHYSICAL_ATTRACTION_MAX_SCORE = 10;
@@ -33,55 +35,62 @@ export function normalizePhysicalPreferences(
   );
 }
 
-export function validatePhysicalPreferences(
-  value: unknown,
-  path = 'physicalPreferences',
-): readonly ValidationIssue[] {
-  if (value === undefined) return [];
-  if (!isRecord(value)) return [{ path, message: 'Physical preferences must be an object.' }];
+/** Validates the optional physical-preference field, including absence. */
+export class PhysicalPreferencesValidator extends Validator<PhysicalPreferences | undefined> {
+  override validate(value: unknown, path: string = 'physicalPreferences'): readonly ValidationIssue[] {
+    if (value === undefined) return [];
+    if (!isRecord(value)) return [{ path, message: 'Physical preferences must be an object.' }];
 
-  const groups = Object.entries(value);
-  if (groups.length > MAX_PHYSICAL_PREFERENCE_GROUPS) {
-    return [{ path, message: `Physical preferences cannot contain more than ${MAX_PHYSICAL_PREFERENCE_GROUPS} groups.` }];
+    const groups: [string, unknown][] = Object.entries(value);
+    if (groups.length > MAX_PHYSICAL_PREFERENCE_GROUPS) {
+      return [{ path, message: `Physical preferences cannot contain more than ${MAX_PHYSICAL_PREFERENCE_GROUPS} groups.` }];
+    }
+
+    return groups.flatMap(([groupId, scores]): readonly ValidationIssue[] =>
+      this.validateGroup(groupId, scores, `${path}.${groupId}`),
+    );
   }
 
-  const issues: ValidationIssue[] = [];
-  for (const [groupId, rawScores] of groups) {
-    const groupPath = `${path}.${groupId}`;
+  private validateGroup(groupId: string, value: unknown, path: string): readonly ValidationIssue[] {
     if (!isStableId(groupId)) {
-      issues.push({ path: groupPath, message: 'Physical preference group id must be a stable lowercase identifier.' });
-      continue;
+      return [{ path, message: 'Physical preference group id must be a stable lowercase identifier.' }];
     }
-    if (!isRecord(rawScores)) {
-      issues.push({ path: groupPath, message: 'Physical preference group must be an object.' });
-      continue;
+    if (!isRecord(value)) {
+      return [{ path, message: 'Physical preference group must be an object.' }];
     }
 
-    const scores = Object.entries(rawScores);
+    const scores: [string, unknown][] = Object.entries(value);
     if (scores.length === 0) {
-      issues.push({ path: groupPath, message: 'Empty physical preference groups must be omitted.' });
-      continue;
+      return [{ path, message: 'Empty physical preference groups must be omitted.' }];
     }
     if (scores.length > MAX_PHYSICAL_PREFERENCE_VALUES_PER_GROUP) {
-      issues.push({ path: groupPath, message: `Physical preference groups cannot contain more than ${MAX_PHYSICAL_PREFERENCE_VALUES_PER_GROUP} values.` });
-      continue;
+      return [{ path, message: `Physical preference groups cannot contain more than ${MAX_PHYSICAL_PREFERENCE_VALUES_PER_GROUP} values.` }];
     }
 
-    for (const [optionId, score] of scores) {
-      const scorePath = `${groupPath}.${optionId}`;
-      if (!isStableId(optionId)) {
-        issues.push({ path: scorePath, message: 'Physical preference option id must be a stable lowercase identifier.' });
-      }
-      if (
-        typeof score !== 'number'
-        || !Number.isInteger(score)
-        || score < PHYSICAL_ATTRACTION_MIN_SCORE
-        || score > PHYSICAL_ATTRACTION_MAX_SCORE
-      ) {
-        issues.push({ path: scorePath, message: `Physical attraction score must be an integer from ${PHYSICAL_ATTRACTION_MIN_SCORE} to ${PHYSICAL_ATTRACTION_MAX_SCORE}.` });
-      }
-    }
+    return scores.flatMap(([optionId, score]): readonly ValidationIssue[] =>
+      this.validateScore(optionId, score, `${path}.${optionId}`),
+    );
   }
-  return issues;
+
+  private validateScore(optionId: string, score: unknown, path: string): readonly ValidationIssue[] {
+    const issues: ValidationIssue[] = [];
+    if (!isStableId(optionId)) {
+      issues.push({ path, message: 'Physical preference option id must be a stable lowercase identifier.' });
+    }
+    if (
+      typeof score !== 'number'
+      || !Number.isInteger(score)
+      || score < PHYSICAL_ATTRACTION_MIN_SCORE
+      || score > PHYSICAL_ATTRACTION_MAX_SCORE
+    ) {
+      issues.push({ path, message: `Physical attraction score must be an integer from ${PHYSICAL_ATTRACTION_MIN_SCORE} to ${PHYSICAL_ATTRACTION_MAX_SCORE}.` });
+    }
+    return issues;
+  }
 }
 
+export const physicalPreferencesValidator = new PhysicalPreferencesValidator();
+
+export function validatePhysicalPreferences(value: unknown, path: string = 'physicalPreferences'): readonly ValidationIssue[] {
+  return physicalPreferencesValidator.validate(value, path);
+}

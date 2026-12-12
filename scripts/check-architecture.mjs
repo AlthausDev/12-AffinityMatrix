@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve, relative, sep, isAbsolute } from 'node:path';
 import process from 'node:process';
 import { moduleReferences } from './quality/dependency-graph.mjs';
-import { layerOf, dependencyViolation } from './quality/architecture-rules.mjs';
+import { layerOf, dependencyViolation, targetDependencyViolation } from './quality/architecture-rules.mjs';
 
 const root = process.cwd();
 const srcRoot = resolve(root, 'src');
@@ -22,6 +22,7 @@ const cache = ts.createModuleResolutionCache(root,
 const browserGlobalPattern = /\b(?:window|document|navigator|localStorage|sessionStorage|indexedDB)\b|\bcrypto\s*\./u;
 const display = (file) => relative(root, file).split(sep).join('/');
 const violations = [];
+const targetViolations = [];
 
 for (const file of files) {
   const sourceLayer = layerOf(srcRoot, file);
@@ -45,9 +46,17 @@ for (const file of files) {
       sourceLayer, targetLayer: layerOf(srcRoot, target), specifier, isInternal,
       isTest: file.endsWith('.spec.ts'),
     });
+    const targetViolation = targetDependencyViolation({
+      sourceLayer, targetLayer: layerOf(srcRoot, target), isInternal,
+      sourcePath: display(file), isTest: file.endsWith('.spec.ts'),
+    });
+    if (targetViolation) targetViolations.push(`${display(file)} -> ${display(target)}: ${targetViolation}`);
     if (violation) violations.push(`${display(file)} imports ${specifier}: ${violation}.`);
   }
 }
+
+console.log(`Target architecture migration inventory: ${targetViolations.length} resolved imports.`);
+for (const edge of targetViolations.sort()) console.log(`TARGET-DEBT ${edge}`);
 
 if (violations.length) {
   console.error('Architecture boundary violations detected:\n' + violations.map((v) => '- ' + v).join('\n'));

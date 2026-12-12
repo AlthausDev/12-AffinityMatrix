@@ -26,3 +26,16 @@ export function dependencyViolation({ sourceLayer, targetLayer, specifier, isInt
   }
   return undefined;
 }
+
+/** Target policy, measured separately until legacy edges are migrated. */
+export function targetDependencyViolation({ sourceLayer, targetLayer, isInternal, sourcePath, isTest }) {
+  if (!isInternal || isTest) return undefined;
+  if (sourceLayer === 'app' && (targetLayer === 'domain' || targetLayer === 'infrastructure')) {
+    // Existing DI token factories are not a permanent blanket exception: inventory first.
+    return 'presentation must consume application contracts; move adapter wiring into the composition root';
+  }
+  if (sourceLayer === 'infrastructure' && targetLayer === 'domain') {
+    return 'adapter must use application-owned boundary contracts';
+  }
+  return undefined;
+}
