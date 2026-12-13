@@ -1,3 +1,4 @@
+import { summarizeQuestionnaireProgress } from '../../../application/questionnaire/questionnaire-progress';
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -284,9 +285,7 @@ export class HomePageComponent {
         false,
         this.preferences.hiddenCategoryIds(profile.id),
       );
-      const answered = summaries.reduce((total, item) => total + item.answered, 0);
-      const questions = summaries.reduce((total, item) => total + item.total, 0);
-      const completionPercentage = questions === 0 ? 0 : Math.round((answered / questions) * 100);
+      const completionPercentage = summarizeQuestionnaireProgress(summaries).percentage;
       return { profile, answerCount, completionPercentage };
     });
 

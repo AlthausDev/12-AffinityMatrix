@@ -1,3 +1,4 @@
+import { summarizeQuestionnaireProgress } from '../../../application/questionnaire/questionnaire-progress';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink, RouterOutlet } from '@angular/router';
 import { Preference } from '../../../domain/profile/models/preference';
@@ -10,7 +11,7 @@ import { UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { CatalogueTaxonomyService } from '../../i18n/catalogue/catalogue-taxonomy.service';
 import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
-import { CompletionProgressComponent, completionColor } from '../../shared/ui/completion-progress.component';
+import { CompletionProgressComponent, completionColor, completionTone } from '../../shared/ui/completion-progress.component';
 import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
 import { DashboardRoleProfileComponent } from './components/dashboard-role-profile.component';
 import { DashboardSemanticMapComponent } from './components/dashboard-semantic-map.component';
@@ -381,12 +382,10 @@ export class ProfileDashboardPageComponent {
       .getCategorySummaries(snapshot, profile, false, this.hiddenCategoryIds())
       .filter((summary) => summary.total > 0);
   });
-  readonly totalAnswered = computed(() => this.categorySummaries().reduce((sum, item) => sum + item.answered, 0));
-  readonly totalQuestions = computed(() => this.categorySummaries().reduce((sum, item) => sum + item.total, 0));
-  readonly completionPercentage = computed(() => {
-    const total = this.totalQuestions();
-    return total === 0 ? 0 : Math.round((this.totalAnswered() / total) * 100);
-  });
+  private readonly progress = computed(() => summarizeQuestionnaireProgress(this.categorySummaries()));
+  readonly totalAnswered = computed(() => this.progress().answered);
+  readonly totalQuestions = computed(() => this.progress().total);
+  readonly completionPercentage = computed(() => this.progress().percentage);
   readonly totalCategories = computed(() => this.categorySummaries().length);
   readonly completedCategories = computed(() =>
     this.categorySummaries().filter((summary) => summary.answered === summary.total).length,
@@ -411,12 +410,7 @@ export class ProfileDashboardPageComponent {
   }
 
   completionRingClass(): string {
-    const value = this.completionPercentage();
-    if (value < 20) return 'completion-ring completion-ring-danger';
-    if (value < 40) return 'completion-ring completion-ring-low';
-    if (value < 60) return 'completion-ring completion-ring-mid';
-    if (value < 80) return 'completion-ring completion-ring-high';
-    return 'completion-ring completion-ring-complete';
+    return 'completion-ring completion-ring-' + completionTone(this.completionPercentage());
   }
 
   isCategoryExpanded(categoryId: string): boolean {

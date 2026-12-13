@@ -76,21 +76,10 @@ export class ProfileStore {
   }
 
   delete(id: ProfileId): Promise<boolean> {
-    this.markMutationQueued();
-    const task = this.mutationTail.then(async () => {
-      try {
-        await this.service.delete(id);
-        await this.reload();
-        return true;
-      } catch (error: unknown) {
-        this.captureError(error);
-        return false;
-      } finally {
-        this.markMutationFinished();
-      }
-    });
-    this.mutationTail = task.then(() => undefined, () => undefined);
-    return task;
+    return this.enqueueMutation(async () => {
+      await this.service.delete(id);
+      return true;
+    }, false);
   }
 
   clearError(): void {
@@ -100,15 +89,20 @@ export class ProfileStore {
   private enqueueProfileMutation(
     operation: () => Promise<Profile | undefined>,
   ): Promise<Profile | undefined> {
+    return this.enqueueMutation(operation, undefined);
+  }
+
+  /** All local writes share one queue and one publication/error lifecycle. */
+  private enqueueMutation<T>(operation: () => Promise<T>, failure: T): Promise<T> {
     this.markMutationQueued();
     const task = this.mutationTail.then(async () => {
       try {
-        const profile = await operation();
+        const result = await operation();
         await this.reload();
-        return profile;
+        return result;
       } catch (error: unknown) {
         this.captureError(error);
-        return undefined;
+        return failure;
       } finally {
         this.markMutationFinished();
       }

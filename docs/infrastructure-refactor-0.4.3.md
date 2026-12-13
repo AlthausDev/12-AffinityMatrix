@@ -73,3 +73,5 @@ The final review deliberately leaves the remaining 28 infrastructure-to-domain e
 Known limits: browser storage revision checks are not atomic cross-tab transactions; fallback selection keeps its historical priority; portable profile checksums detect accidental corruption rather than encrypting or authenticating data. Security baseline success is not a full security assessment. Independent desktop/mobile visual smoke testing and user acceptance remain pending. The initial Node-specific fingerprint test failed compilation and was replaced by the verified runtime-compatible deterministic fingerprint without adding dependencies.
 
 **Implementation complete and automatically verified, awaiting local acceptance. Do not merge or create the next increment until explicitly authorized.**
+
+Local acceptance received and `fa84472` fast-forwarded into the series integration branch on 2026-12-13. Final documentation CI passed. 0.4.4 starts from this exact commit.

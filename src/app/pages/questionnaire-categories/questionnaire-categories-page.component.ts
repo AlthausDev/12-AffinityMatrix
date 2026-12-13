@@ -1,3 +1,4 @@
+import { summarizeQuestionnaireProgress } from '../../../application/questionnaire/questionnaire-progress';
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -316,11 +317,10 @@ export class QuestionnaireCategoriesPageComponent {
     const hidden = new Set(this.hiddenCategoryIds());
     return this.allSummaries().filter((summary) => hidden.has(summary.category.id));
   });
-  readonly totalAnswered = computed(() => this.summaries().reduce((sum, item) => sum + item.answered, 0));
-  readonly totalQuestions = computed(() => this.summaries().reduce((sum, item) => sum + item.total, 0));
-  readonly totalCompletionPercentage = computed(() => {
-    const total = this.totalQuestions(); return total === 0 ? 0 : Math.round((this.totalAnswered() / total) * 100);
-  });
+  private readonly progress = computed(() => summarizeQuestionnaireProgress(this.summaries()));
+  readonly totalAnswered = computed(() => this.progress().answered);
+  readonly totalQuestions = computed(() => this.progress().total);
+  readonly totalCompletionPercentage = computed(() => this.progress().percentage);
   readonly totalFiltered = computed(() => {
     const profile = this.profile(); const snapshot = this.snapshot();
     return profile && snapshot ? this.questionnaireService.getCategorySummaries(snapshot, profile, false, this.hiddenCategoryIds()).reduce((sum, item) => sum + item.filtered, 0) : 0;

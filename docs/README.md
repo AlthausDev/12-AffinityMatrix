@@ -30,3 +30,5 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 - [0.4.2 application and semantic/dashboard review](application-refactor-0.4.2.md)
 
 For the current local quality gate run `npm run verify`. No historical audit is rewritten solely to make its recorded evidence look current.
+
+- [0.4.4 Angular presentation refactoring](presentation-refactor-0.4.4.md)

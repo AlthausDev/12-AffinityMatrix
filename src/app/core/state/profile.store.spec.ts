@@ -98,6 +98,27 @@ describe('ProfileStore', () => {
     expect(store.saving()).toBe(false);
   });
 
+  it('serializes a deletion alongside other mutations and publishes the final state', async () => {
+    const created = await store.create({ alias: 'Original' });
+    if (!created) throw new Error('Missing fixture');
+    const deletion = store.delete(created.id);
+    const creation = store.create({ alias: 'Replacement' });
+    expect(store.saving()).toBe(true);
+    expect(await deletion).toBe(true);
+    expect((await creation)?.metadata.alias).toBe('Replacement');
+    expect(store.profiles().map(profile => profile.metadata.alias)).toEqual(['Replacement']);
+    expect(store.saving()).toBe(false);
+  });
+
+  it('continues processing queued writes after a rejected mutation', async () => {
+    const invalid = store.create({ alias: '' });
+    const valid = store.create({ alias: 'Valid' });
+    expect(await invalid).toBeUndefined();
+    expect((await valid)?.metadata.alias).toBe('Valid');
+    expect(store.error()).toBeNull();
+    expect(store.saving()).toBe(false);
+  });
+
   it('serializes rapid questionnaire writes so one browser interaction cannot create a stale revision', async () => {
     const created = await store.create({ alias: 'Example' });
 
