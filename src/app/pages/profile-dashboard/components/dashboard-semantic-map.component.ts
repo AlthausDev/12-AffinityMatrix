@@ -156,12 +156,12 @@ import {
                       </div>
                     </div>
                     <div class="semantic-metric-x-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
-                    <div class="semantic-metric-x-title">{{ text('Afinidad', 'Affinity') }}</div>
+                    <div class="semantic-metric-x-title">{{ text('Cuánto te gusta', 'How much you like it') }}</div>
                   </div>
                   @if (activeMetricPoint(); as point) {
                     <div class="semantic-metric-reading">
                       <strong>{{ metricLabel(point) }}</strong>
-                      <span>{{ text('Afinidad', 'Affinity') }}: {{ roundedCoverage(point.affinity) }}</span>
+                      <span>{{ text('Afinidad general', 'Overall affinity') }}: {{ roundedCoverage(point.affinity) }}</span>
                       <span>{{ text(chart.labelEs, chart.labelEn) }}: {{ roundedCoverage(point[chart.key]) }}</span>
                     </div>
                   }
@@ -241,8 +241,8 @@ export class DashboardSemanticMapComponent {
   readonly selectedMetricDimension = signal<MetricMapPoint['dimension'] | null>(null);
   readonly activeMetricPoint = computed(() => this.metricPoints().find(point => point.dimension === this.selectedMetricDimension()) ?? this.metricPoints()[0]);
   readonly metricCharts = [
-    { key: 'amplitude', titleEs: 'Afinidad y amplitud', titleEn: 'Affinity and breadth', labelEs: 'Amplitud', labelEn: 'Breadth', descriptionEs: 'Cuánto te gusta y hasta dónde se extiende tu interés.', descriptionEn: 'How much you like it and how broadly your interest extends.' },
-    { key: 'selectivity', titleEs: 'Afinidad y selectividad', titleEn: 'Affinity and selectivity', labelEs: 'Selectividad', labelEn: 'Selectivity', descriptionEs: 'Cuánto te gusta y cuánto varían tus preferencias dentro del tema.', descriptionEn: 'How much you like it and how much preferences vary within the theme.' },
+    { key: 'amplitude', titleEs: '¿Te interesa casi todo o solo una parte?', titleEn: 'Interested in most practices or just a few?', labelEs: 'Alcance del interés', labelEn: 'Range of interest', descriptionEs: 'Cuanto más arriba, más amplio es tu interés por las prácticas relacionadas, aunque no todas te gusten por igual.', descriptionEn: 'Higher points indicate broader interest in related practices, even if you do not like them all equally.' },
+    { key: 'selectivity', titleEs: '¿Te gusta todo por igual?', titleEn: 'Do you like everything equally?', labelEs: 'Contraste de preferencias', labelEn: 'Contrast in preferences', descriptionEs: 'Abajo, tus valoraciones son parecidas. Arriba, hay grandes diferencias entre las prácticas que te gustan y las que no.', descriptionEn: 'Lower points indicate similar ratings. Higher points indicate large differences between practices you like and those you do not.' },
   ] as const;
   readonly coordinateMaps = computed(() =>
     this.analysis().coordinateMaps.filter((entry) => entry.evidenceCount >= 3),
@@ -297,7 +297,7 @@ export class DashboardSemanticMapComponent {
     const label = chart ? this.text(chart.titleEs, chart.titleEn) : '';
     return label + ': ' + this.metricPoints().map(point => this.metricLabel(point) + ' · '
       + this.text('Afinidad', 'Affinity') + ' ' + this.roundedCoverage(point.affinity) + ' · '
-      + this.roundedCoverage(point[metric])).join('; ');
+      + (chart ? this.text(chart.labelEs, chart.labelEn) + ' ' : '') + this.roundedCoverage(point[metric])).join('; ');
   }
 
   relativeDiagnosis(value: number, axis: SemanticAxisDefinition): string {
