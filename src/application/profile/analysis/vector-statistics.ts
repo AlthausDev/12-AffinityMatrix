@@ -23,8 +23,8 @@ export function aggregateSemantic(
   let points = 0;
   let maximum = 0;
   let interested = 0;
-  let firstMoment = 0;
-  let secondMoment = 0;
+  let mean = 0;
+  let centralMoment = 0;
   let evidenceCount = 0;
   let boundaryCount = 0;
   const practices = new Set<string>();
@@ -36,19 +36,20 @@ export function aggregateSemantic(
     const response = entry.weight;
     points += weight * response;
     maximum += magnitude;
-    firstMoment += magnitude * response;
-    secondMoment += magnitude * response * response;
+    // Weighted online central moment (Welford): avoids cancellation in E[x²] - E[x]².
+    const delta = response - mean;
+    mean += magnitude / maximum * delta;
+    centralMoment += magnitude * delta * (response - mean);
     if (response > 0) interested += magnitude;
     if (entry.answer.preference === 'boundary') boundaryCount++;
     evidenceCount++;
     practices.add(entry.answer.practiceId);
   }
-  const mean = maximum > 0 ? firstMoment / maximum : 0;
   return {
     score: maximum > 0 ? 100 * points / maximum : null,
     points, maximum, evidenceCount, practiceCount: practices.size, boundaryCount,
     amplitude: maximum > 0 ? 100 * interested / maximum : null,
-    dispersion: maximum > 0 ? Math.sqrt(Math.max(0, secondMoment / maximum - mean * mean)) : null,
+    dispersion: maximum > 0 ? Math.sqrt(Math.max(0, centralMoment / maximum)) : null,
   };
 }
 
