@@ -118,80 +118,80 @@ const ADDITIONAL_PRACTICES: Readonly<Record<string, readonly CataloguePracticeSe
 
 const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>>> = {
   kissing: {
-    descriptionEn: 'A kiss can be a small sign of affection or a longer moment of closeness. Giving and receiving are rated separately.',
-    descriptionEs: 'Un beso puede ser un pequeño gesto de cariño o un momento más prolongado de cercanía. Besar y recibir besos se valoran por separado.',
+    descriptionEn: "A kiss can say a great deal without words, from a brief gesture of affection to a longer moment together. Giving and receiving are rated separately.",
+    descriptionEs: "Un beso puede decir mucho sin palabras, desde un gesto breve de cariño hasta un momento compartido más largo. Besar y recibir besos se valoran por separado.",
     roleLabels: {
       give: { en: 'Kiss my partner', es: 'Besar a mi pareja' },
       receive: { en: 'Be kissed', es: 'Que me besen' },
     },
   },
   'making-out': {
-    descriptionEn: 'A prolonged kissing and close-contact session where kissing itself is a central part of the encounter.',
-    descriptionEs: 'Una sesión prolongada de besos y contacto cercano en la que besarse es una parte central del encuentro.',
+    descriptionEn: "Spending time kissing and sharing close contact, where the kisses themselves are the focus.",
+    descriptionEs: "Dedicar un rato a los besos y la cercanía, sin que haga falta que el encuentro vaya más allá.",
   },
   'verbal-affection': {
-    descriptionEn: 'Words of affection, tenderness or desire, with separate preferences for saying and hearing them.',
-    descriptionEs: 'Palabras de cariño, ternura o deseo: se distingue el gusto por decirlas del gusto por escucharlas.',
+    descriptionEn: "A tender word, a compliment or an expression of desire. Saying it and hearing it are separate preferences.",
+    descriptionEs: "Una palabra tierna, un cumplido o una expresión de deseo. Decirlo y escucharlo son preferencias distintas.",
     roleLabels: {
       give: { en: 'Express affection', es: 'Expresar afecto' },
       receive: { en: 'Receive verbal affection', es: 'Recibir afecto verbal' },
     },
   },
   'holding-hands': {
-    descriptionEn: 'Holding hands, a simple gesture that expresses affection and closeness.',
-    descriptionEs: 'Cogerse de la mano, un gesto sencillo que expresa cariño y cercanía.',
+    descriptionEn: "A simple gesture of affection: holding hands while sharing a moment together.",
+    descriptionEs: "Un gesto de cariño tan sencillo como cogerse de la mano y compartir un momento.",
   },
   'hair-stroking': {
-    descriptionEn: 'Gently stroking or playing with a partner’s hair as a gesture of tenderness or affectionate contact.',
-    descriptionEs: 'Acariciar el pelo de la pareja o juguetear suavemente con él como gesto de ternura o cercanía.',
+    descriptionEn: "Gently stroking or playing with a partner’s hair as a sign of affection or tenderness.",
+    descriptionEs: "Juguetear con el pelo de la pareja o acariciarlo suavemente, como gesto de cariño o ternura.",
     roleLabels: {
       give: { en: 'Stroke my partner’s hair', es: 'Acariciar el pelo de mi pareja' },
       receive: { en: 'Have my hair stroked', es: 'Que me acaricien el pelo' },
     },
   },
   'face-caressing': {
-    descriptionEn: 'Gentle touches to a partner’s face, as an expression of tenderness or closeness.',
-    descriptionEs: 'Caricias suaves en el rostro de la pareja como expresión de ternura o cercanía.',
+    descriptionEn: "A gentle touch to a partner’s face as a sign of affection and closeness.",
+    descriptionEs: "Una caricia suave en el rostro de la pareja, como gesto de cariño y cercanía.",
     roleLabels: {
       give: { en: 'Caress my partner’s face', es: 'Acariciar la cara de mi pareja' },
       receive: { en: 'Have my face caressed', es: 'Que me acaricien la cara' },
     },
   },
   'back-rubs': {
-    descriptionEn: 'Stroking or rubbing a partner’s back for closeness, relaxation or sensual contact.',
-    descriptionEs: 'Acariciar o frotar la espalda de la pareja para dar cercanía, relajación o contacto sensual.',
+    descriptionEn: "Gentle rubbing or stroking of a partner’s back, for relaxation, affection or closeness.",
+    descriptionEs: "Caricias o masajes suaves en la espalda de la pareja, por relajación, cariño o cercanía.",
     roleLabels: {
       give: { en: 'Caress my partner’s back', es: 'Acariciar la espalda de mi pareja' },
       receive: { en: 'Have my back caressed', es: 'Que me acaricien la espalda' },
     },
   },
   'skin-to-skin-contact': {
-    descriptionEn: 'Resting or lying together with extensive bare-skin contact, without requiring a particular sexual act.',
-    descriptionEs: 'Estar o tumbarse juntos con amplio contacto de piel desnuda, sin requerir una práctica sexual concreta.',
+    descriptionEn: "Resting together with bare skin in contact, simply for the closeness, without requiring sexual activity.",
+    descriptionEs: "Descansar juntos, piel con piel, por la propia cercanía y sin necesidad de actividad sexual.",
   },
   cuddling: {
-    descriptionEn: 'Hugs, cuddles and the warmth of being close. Offering and receiving that affection are rated separately.',
-    descriptionEs: 'Abrazos, mimos y la calidez de estar juntos. Ofrecer y recibir ese cariño se valora por separado.',
+    descriptionEn: "Sharing the warmth of an embrace, cuddling or affectionate physical comfort. Giving and receiving are rated separately.",
+    descriptionEs: "Compartir la calidez de un abrazo, acurrucarse o darse mimos. Ofrecer y recibir ese cariño se valora por separado.",
     roleLabels: {
       give: { en: 'Hold / cuddle my partner', es: 'Abrazar / mimar a mi pareja' },
       receive: { en: 'Be held / cuddled', es: 'Recibir abrazos / mimos' },
     },
   },
   spooning: {
-    descriptionEn: 'Lying together on your sides in a close spooning embrace, without implying penetration.',
-    descriptionEs: 'Compartir un abrazo tumbados de lado, en cucharita, sin que implique penetración.',
+    descriptionEn: "Resting side by side in a spooning embrace, without implying penetration.",
+    descriptionEs: "Descansar abrazados de lado, en cucharita, sin que implique penetración.",
   },
   'sleeping-naked-together': {
-    descriptionEn: 'Sleeping or resting together while both people are nude, independently of whether sexual activity happens.',
-    descriptionEs: 'Dormir o descansar juntos estando ambos desnudos, independientemente de que haya actividad sexual.',
+    descriptionEn: "Sleeping or resting together without clothes, independently of whether there is sexual activity.",
+    descriptionEs: "Dormir o descansar juntos sin ropa, independientemente de que haya actividad sexual.",
   },
   'showering-together': {
-    descriptionEn: 'Sharing a shower as an intimate activity or moment of physical closeness, independently of having sex there.',
-    descriptionEs: 'Compartir una ducha como actividad íntima o momento de cercanía física, independientemente de tener sexo allí.',
+    descriptionEn: "Sharing a shower as a moment of closeness, independently of any sexual activity.",
+    descriptionEs: "Compartir una ducha como momento de cercanía, con independencia de que haya actividad sexual.",
   },
   'bathing-together': {
-    descriptionEn: 'Sharing a bath as a relaxed or intimate activity, independently of having sex in the bath.',
-    descriptionEs: 'Compartir un baño como actividad relajada o íntima, independientemente de tener sexo en la bañera.',
+    descriptionEn: "Sharing a bath, taking time to relax together, without necessarily having sex.",
+    descriptionEs: "Compartir un baño y un rato de calma juntos, sin que necesariamente haya sexo.",
   },
   'sensual-massage': {
     descriptionEn: 'Giving or receiving a massage whose purpose is erotic or sensual touch rather than ordinary therapeutic massage.',

@@ -63,3 +63,7 @@ Deduplicate question-description terms using the raw title input, not heading DO
 ### Practice copy and glossary audit (first pass)
 
 Added explicit aliases for attested grammatical variants, four anatomy/appearance entries, and concept-based title deduplication. Role headings now use the same glossary renderer as practice titles and descriptions. The new executable audit traverses the actual presentation projection for all 510 practices in both locales, checks reconstruction and nonempty definitions, and reports generic descriptions and practices with or without hints by category. A practice without a specialist term does not automatically require a glossary link. This pass does not alter catalogue seeds or scores; individual practice copy review remains separate.
+
+### Practice editorial review, second pass
+
+Rewrote 39 individual bilingual source entries across affection, encounter style and appearance, and revised all 38 language-specific contextual fallback sentences. The descriptions distinguish preferences from real behaviour and retain factual wording for explicit or higher-risk subjects. Corrected optional role-label typing in the exhaustive presentation inventory. No role, identifier, applicability, category membership or numerical changes. The historical full catalogue fingerprint may need an evidence-based update after CI. Remaining explicit practice entries still require individual editorial review; this is not a claim that all 510 have been rewritten.

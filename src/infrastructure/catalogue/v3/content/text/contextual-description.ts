@@ -35,43 +35,43 @@ function contextualSpanish(seed: CataloguePracticeSeed, categoryId: string): str
   const label = `«${seed.es}»`;
   switch (categoryId) {
     case 'affection-intimacy':
-      return `${label} describe una forma concreta de cercanía física o afectiva dentro de la intimidad.`;
+      return `${label} forma parte de las distintas maneras de compartir cercanía y afecto.`;
     case 'sexual-style':
-      return `${label} expresa una preferencia sobre el ritmo, momento, tono o ambiente general del encuentro sexual.`;
+      return `${label} se refiere al ritmo, momento, tono o ambiente del encuentro, no a una técnica específica.`;
     case 'clothing-appearance':
-      return `${label} se valora como elemento de vestimenta, estilo o presentación erótica, distinguiendo llevarlo tú de verlo en la pareja.`;
+      return `${label} se valora por su estilo y apariencia, tanto al llevarlo como al verlo en la pareja.`;
     case 'manual-masturbation':
-      return `${label} describe una forma concreta de estimulación con las manos, los dedos o la masturbación individual o compartida.`;
+      return `${label} se refiere a una modalidad de estimulación manual o masturbación, individual o compartida.`;
     case 'oral':
-      return `${label} describe una forma concreta de estimulación sexual realizada principalmente con la boca, labios o lengua.`;
+      return `${label} es una modalidad de estimulación oral.`;
     case 'penetration':
-      return `${label} describe una modalidad, profundidad, intensidad o zona concreta dentro de las prácticas de penetración.`;
+      return `${label} se valora como modalidad de penetración, según la zona, profundidad o intensidad correspondiente.`;
     case 'toys':
-      return `${label} describe un juguete o accesorio sexual concreto y se valora según quién lo usa y las zonas corporales compatibles.`;
+      return `${label} se valora según quién utiliza el juguete y las zonas corporales compatibles.`;
     case 'orgasm-control':
-      return `${label} expresa una preferencia concreta sobre la aproximación al orgasmo, su momento, intensidad o control.`;
+      return `${label} se refiere al momento, intensidad o control del orgasmo.`;
     case 'body-fetishes':
-      return `Atracción o interés erótico centrado específicamente en ${label.toLocaleLowerCase('es')} de la pareja.`;
+      return `Atracción por ${label.toLocaleLowerCase('es')} de la pareja.`;
     case 'groups':
-      return `${label} describe una composición o dinámica sexual concreta en la que participan más de dos personas.`;
+      return `${label} se refiere a una dinámica o composición con más de dos personas.`;
     case 'roleplay':
-      return `${label} describe una premisa, personaje o fantasía concreta utilizada como base de una escena de roleplay.`;
+      return `${label} es una premisa de ficción para un roleplay entre adultos.`;
     case 'exhibitionism':
-      return `${label} describe una forma concreta de mirar, ser visto, exponerse visualmente o registrar contenido erótico.`;
+      return `${label} se refiere a una forma de observación, visibilidad o registro acordado.`;
     case 'places-settings':
-      return `${label} expresa interés por ese lugar o entorno concreto como escenario de actividad sexual.`;
+      return `${label} se valora por el lugar o ambiente del encuentro.`;
     case 'power':
-      return `${label} describe una dinámica concreta de intercambio de poder, autoridad, servicio o control entre las personas.`;
+      return `${label} se refiere a una dinámica acordada de autoridad, servicio o control.`;
     case 'restraint':
-      return `${label} describe una forma concreta de limitar el movimiento, mantener una posición o restringir físicamente el cuerpo.`;
+      return `${label} se refiere a una modalidad de restricción física o de movimiento.`;
     case 'psychological':
-      return `${label} describe un elemento concreto de juego psicológico, verbal, emocional o de percepción dentro de la escena.`;
+      return `${label} se refiere a un componente psicológico, verbal o emocional de una dinámica acordada.`;
     case 'sensation':
-      return `${label} se valora por la sensación física concreta, textura, presión, temperatura o estímulo que produce.`;
+      return `${label} se valora por la sensación física que representa: textura, presión, temperatura u otro estímulo.`;
     case 'fluids':
-      return `${label} describe una forma concreta de incorporar fluidos o sustancias al contacto corporal o al juego sexual.`;
+      return `${label} se refiere al interés por una sustancia o fluido en el contexto de la práctica.`;
     case 'edge':
-      return `${label} describe una práctica de intensidad elevada cuya naturaleza y límites conviene valorar de forma independiente.`;
+      return `${label} es una temática de mayor intensidad o riesgo; el interés no determina los límites ni la tolerancia reales.`;
     default:
       return describeCataloguePractice(seed, 'es');
   }
@@ -81,43 +81,43 @@ function contextualEnglish(seed: CataloguePracticeSeed, categoryId: string): str
   const label = `“${seed.en}”`;
   switch (categoryId) {
     case 'affection-intimacy':
-      return `${label} describes a specific form of physical or affectionate closeness within intimacy.`;
+      return `${label} is one way of sharing physical or affectionate closeness.`;
     case 'sexual-style':
-      return `${label} expresses a preference about the pace, timing, tone or overall atmosphere of a sexual encounter.`;
+      return `${label} concerns the pace, timing, mood or setting of an encounter, rather than a particular technique.`;
     case 'clothing-appearance':
-      return `${label} is rated as a clothing, styling or erotic-presentation element, distinguishing wearing it yourself from seeing it on a partner.`;
+      return `${label} is rated for its style and appearance, whether worn yourself or by a partner.`;
     case 'manual-masturbation':
-      return `${label} describes a specific form of stimulation using hands or fingers, or individual or shared masturbation.`;
+      return `${label} concerns manual stimulation or masturbation, individually or together.`;
     case 'oral':
-      return `${label} describes a specific form of sexual stimulation performed mainly with the mouth, lips or tongue.`;
+      return `${label} is a form of oral stimulation.`;
     case 'penetration':
-      return `${label} describes a specific mode, depth, intensity or body site within penetrative practices.`;
+      return `${label} is rated as a form of penetration, with its relevant site, depth or intensity.`;
     case 'toys':
-      return `${label} describes a specific sexual toy or accessory, rated by who uses it and the compatible body sites.`;
+      return `${label} is rated by who uses the toy and the compatible body sites.`;
     case 'orgasm-control':
-      return `${label} expresses a specific preference about approaching orgasm, its timing, intensity or control.`;
+      return `${label} concerns the timing, intensity or control of orgasm.`;
     case 'body-fetishes':
-      return `Erotic attraction or interest focused specifically on ${label.toLocaleLowerCase('en')} in a partner.`;
+      return `Attraction to ${label.toLocaleLowerCase('en')} in a partner.`;
     case 'groups':
-      return `${label} describes a specific sexual composition or dynamic involving more than two people.`;
+      return `${label} concerns a composition or dynamic involving more than two people.`;
     case 'roleplay':
-      return `${label} describes a specific premise, character or fantasy used as the basis of a roleplay scene.`;
+      return `${label} is a fictional premise for adult roleplay.`;
     case 'exhibitionism':
-      return `${label} describes a specific way of watching, being watched, visual exposure or recording erotic content.`;
+      return `${label} concerns a form of agreed observation, visibility or recording.`;
     case 'places-settings':
-      return `${label} expresses interest in that specific place or setting as the environment for sexual activity.`;
+      return `${label} is rated for the place or atmosphere of the encounter.`;
     case 'power':
-      return `${label} describes a specific dynamic of power exchange, authority, service or control between participants.`;
+      return `${label} concerns an agreed dynamic of authority, service or control.`;
     case 'restraint':
-      return `${label} describes a specific way of limiting movement, maintaining a position or physically restraining the body.`;
+      return `${label} concerns a form of physical or movement restriction.`;
     case 'psychological':
-      return `${label} describes a specific psychological, verbal, emotional or perceptual element used within a scene.`;
+      return `${label} concerns a psychological, verbal or emotional element of an agreed dynamic.`;
     case 'sensation':
-      return `${label} is rated for the specific physical sensation, texture, pressure, temperature or stimulus it produces.`;
+      return `${label} is rated for the physical sensation it represents: texture, pressure, temperature or another stimulus.`;
     case 'fluids':
-      return `${label} describes a specific way of incorporating fluids or substances into body contact or sexual play.`;
+      return `${label} concerns interest in a substance or fluid in the context of the practice.`;
     case 'edge':
-      return `${label} describes a higher-intensity practice whose nature and boundaries are useful to rate independently.`;
+      return `${label} is a higher-intensity or higher-risk theme; interest does not establish real boundaries or tolerance.`;
     default:
       return describeCataloguePractice(seed, 'en');
   }

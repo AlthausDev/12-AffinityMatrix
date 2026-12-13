@@ -82,7 +82,7 @@ describe('rendered catalogue glossary and editorial inventory', () => {
           const projected = cataloguePresentation.getPracticeText(practice.id)!;
           expect(projected, practice.id).toBeDefined();
           expect(projected.description[locale].trim().length, practice.id).toBeGreaterThan(0);
-          const copy = [projected.label[locale], projected.description[locale], ...Object.values(projected.roleLabels ?? {}).map(role => role[locale])];
+          const copy = [projected.label[locale], projected.description[locale], ...Object.values(projected.roleLabels ?? {}).flatMap(role => role ? [role[locale]] : [])];
           const segments = copy.flatMap(value => {
             const parts = splitFinalCatalogueGlossaryText(value, locale);
             expect(parts.map(part => part.text).join(''), practice.id).toBe(value);
