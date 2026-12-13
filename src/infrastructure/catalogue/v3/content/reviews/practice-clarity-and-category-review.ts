@@ -30,8 +30,8 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEs: 'Sexo con un componente de reto o competición juguetona, por ejemplo intentar que la otra persona pierda el control antes, aguantar más, ganar un reto de provocación o intentar superarse mutuamente.',
   },
   'slow-sex': {
-    descriptionEn: "An unhurried encounter, with time for contact and sensations. It describes pace rather than emotional tone or intensity.",
-    descriptionEs: "Un encuentro sin prisas, con tiempo para el contacto y las sensaciones. Aquí se valora el ritmo, no el tono emocional ni la intensidad.",
+    descriptionEn: "An unhurried encounter, with time for contact, sensations and transitions between moments. It describes pace rather than emotional tone or physical intensity.",
+    descriptionEs: "Un encuentro sin prisas, con tiempo para el contacto, las sensaciones y las transiciones. Describe el ritmo, no el tono emocional ni la intensidad física.",
   },
   quickies: {
     descriptionEn: 'A deliberately short sexual encounter with little setup and a focus on immediacy or spontaneity. It can be affectionate or intense; the defining feature is that the encounter is brief.',

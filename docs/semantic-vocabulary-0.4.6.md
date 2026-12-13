@@ -67,3 +67,7 @@ Added explicit aliases for attested grammatical variants, four anatomy/appearanc
 ### Practice editorial review, second pass
 
 Rewrote 39 individual bilingual source entries across affection, encounter style and appearance, and revised all 38 language-specific contextual fallback sentences. The descriptions distinguish preferences from real behaviour and retain factual wording for explicit or higher-risk subjects. Corrected optional role-label typing in the exhaustive presentation inventory. No role, identifier, applicability, category membership or numerical changes. The historical full catalogue fingerprint may need an evidence-based update after CI. Remaining explicit practice entries still require individual editorial review; this is not a claim that all 510 have been rewritten.
+
+### Practice editorial review, third pass
+
+CI 49173441965 reported 26 remaining generic-template descriptions in each locale: seven settings and 19 sensation entries. This pass supplies 26 individual bilingual descriptions in the existing description map, with an exact final-projection regression. Also restored the sexual-style length and meaning contract for slow sex without weakening the assertion. Explicit or potentially injurious topics retain factual, non-operational language and do not infer real consent or tolerance. No changes to practice IDs, roles, grouping or numerical metadata. The previous observed editorial fingerprint was 809142:5d57393c5cc93589; the new full fingerprint remains subject to CI evidence.

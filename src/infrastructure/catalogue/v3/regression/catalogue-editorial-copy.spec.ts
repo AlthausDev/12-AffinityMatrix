@@ -33,3 +33,120 @@ describe('subcategory editorial coverage', () => {
     }
   });
 });
+
+describe('individual descriptions for formerly generic practices', () => {
+  it('projects the authored bilingual copy for every revised setting and sensation', () => {
+    const expected = {
+  "sex-in-car": [
+    "A parked car in a private, lawful setting, considered for the enclosed space and change of scenery rather than the activity itself.",
+    "Un coche estacionado en un entorno privado y permitido. Se valora el espacio cerrado y el cambio de escenario, no la práctica en sí."
+  ],
+  "sex-in-kitchen": [
+    "The kitchen as a setting for intimacy, distinct from other familiar rooms at home.",
+    "La cocina como escenario de intimidad: un rincón cotidiano distinto de otros espacios del hogar."
+  ],
+  "sex-on-sofa": [
+    "A sofa as a setting for intimacy, with its familiar surroundings and particular seating arrangements.",
+    "El sofá como escenario de intimidad, por la familiaridad del lugar y las posibilidades que ofrece su disposición."
+  ],
+  "sex-on-floor": [
+    "The floor as the setting for an intimate encounter, distinct from a bed, sofa or other raised surface.",
+    "El suelo como escenario de un encuentro íntimo, distinto de la cama, el sofá u otras superficies elevadas."
+  ],
+  "sex-in-hotel": [
+    "A private hotel room as an intimate setting, away from familiar surroundings and everyday routines.",
+    "Una habitación de hotel privada, lejos de los espacios familiares y las rutinas de cada día."
+  ],
+  "sex-outdoors-private": [
+    "An outdoor setting with assured privacy, where the natural surroundings form part of the preference without involving bystanders.",
+    "Un entorno al aire libre con privacidad garantizada, donde se valora el escenario natural sin implicar a terceros ajenos."
+  ],
+  "sex-club": [
+    "An adult venue specifically intended for sexual encounters, where participation, observation and access depend on individual consent and venue rules.",
+    "Local para adultos destinado a encuentros sexuales, donde participar u observar depende del consentimiento individual y las normas del recinto."
+  ],
+  "spanking": [
+    "Hand-delivered impact directed at the buttocks. This preference concerns that form of impact rather than other body areas or implements.",
+    "Impacto con la mano centrado en los glúteos. Se distingue de los golpes en otras zonas del cuerpo y del uso de instrumentos."
+  ],
+  "slapping-body": [
+    "Slaps directed at the body, distinguished from face-specific and other separately rated impacts.",
+    "Bofetadas dirigidas al cuerpo, diferenciadas de las que se centran en la cara y de otros impactos valorados aparte."
+  ],
+  "face-slapping": [
+    "Impact directed at the face. This is a separate preference and does not establish tolerance or safety.",
+    "Impacto dirigido a la cara, valorado de forma independiente. El interés no determina la tolerancia ni la seguridad."
+  ],
+  "whipping": [
+    "Impact involving a whip, distinct from the paddle, cane, crop and multi-tailed flogger.",
+    "Impacto asociado a un látigo, distinto de la pala, la vara, la fusta y el flogger de varias tiras."
+  ],
+  "belting": [
+    "Impact involving a belt rather than purpose-made impact equipment. Interest does not establish acceptable intensity.",
+    "Impacto asociado a un cinturón, en lugar de un instrumento específico. El interés no determina la intensidad aceptable."
+  ],
+  "wooden-spoon-impact": [
+    "Impact involving a wooden spoon as a separate equipment preference, rather than a purpose-made paddle.",
+    "Impacto asociado a una cuchara de madera, como preferencia diferenciada del uso de una pala específica."
+  ],
+  "biting": [
+    "Physical contact involving the teeth. The preference concerns biting itself, not a particular degree of force or injury.",
+    "Contacto físico en el que intervienen los dientes. Se valora el mordisco en sí, no un grado determinado de fuerza o lesión."
+  ],
+  "scratching": [
+    "Contact involving fingernails against the skin, distinct from other forms of pressure or impact.",
+    "Contacto de las uñas con la piel, diferenciado de otras formas de presión o impacto."
+  ],
+  "pinching": [
+    "Localised squeezing pressure on the skin, distinct from implements or body-area-specific preferences.",
+    "Presión localizada sobre la piel mediante un pellizco, distinta del uso de instrumentos o de las preferencias por zonas concretas."
+  ],
+  "hair-pulling": [
+    "Physical contact involving traction on the hair. It is separate from affectionate hair stroking.",
+    "Contacto físico que implica tirar del pelo. Se distingue de las caricias afectuosas en el cabello."
+  ],
+  "nipple-pinching": [
+    "Pinching pressure focused on the nipples, distinct from general touch and the use of purpose-made clamps.",
+    "Presión de pellizco centrada en los pezones, diferenciada del contacto general y del uso de pinzas específicas."
+  ],
+  "genital-slapping": [
+    "Impact focused on the genitals. This is distinct from other body impact preferences and carries particular risk of injury.",
+    "Impacto centrado en los genitales, distinto de los golpes en otras zonas y con un riesgo particular de lesión."
+  ],
+  "breast-slapping": [
+    "Impact focused on breast tissue, rated separately from general body impact. Interest does not indicate tolerance.",
+    "Impacto centrado en el tejido mamario, valorado aparte de los golpes en el cuerpo. El interés no indica tolerancia."
+  ],
+  "ice-play": [
+    "Cold sensation associated with ice, distinct from general temperature contrast and from heat-related themes.",
+    "Sensación de frío asociada al hielo, diferenciada del contraste de temperatura y de las temáticas relacionadas con el calor."
+  ],
+  "temperature-contrast": [
+    "The difference between warm and cool sensations, rather than either temperature alone. It does not specify a safe temperature.",
+    "El contraste entre sensaciones cálidas y frías, en lugar de una sola temperatura. No determina una temperatura segura."
+  ],
+  "tickling": [
+    "Light contact associated with the tickling response. The interest in giving and receiving is considered separately.",
+    "Contacto ligero asociado a la respuesta de las cosquillas. Hacerlas y recibirlas son preferencias distintas."
+  ],
+  "feather-sensation": [
+    "The light tactile sensation of feathers, distinct from pressure, impact and other kinds of touch.",
+    "El contacto ligero de las plumas, una sensación táctil distinta de la presión, el impacto y otras formas de contacto."
+  ],
+  "rough-grabbing": [
+    "Firm gripping as a form of physical contact, distinguished from gentler touch and other kinds of pressure.",
+    "Agarres firmes como modalidad de contacto físico, diferenciados de las caricias suaves y otras formas de presión."
+  ],
+  "nipple-clamp-sensation": [
+    "Localised pressure associated with purpose-made nipple clamps, distinct from manual pinching or ordinary clothespins.",
+    "Presión localizada asociada a pinzas específicas para pezones, distinta del pellizco manual o de las pinzas de tender."
+  ]
+} as const;
+    for (const [id, [en, es]] of Object.entries(expected)) {
+      const entry = cataloguePresentation.getPracticeText(id);
+      expect(entry, id).toBeDefined();
+      expect(entry?.description.en, id).toBe(en);
+      expect(entry?.description.es, id).toBe(es);
+    }
+  });
+});
