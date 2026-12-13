@@ -1,6 +1,6 @@
 # DesireSync
 
-**Stable release: 0.4.9.0** · Next development series: 0.5, Comparator 2.0.
+**Stable release: 0.4.9.0** · Current development: 0.5.0.0, Comparator 2.0.
 
 A local-first web application for exploring intimate preferences, creating structured profiles, and comparing two profiles privately and clearly.
 

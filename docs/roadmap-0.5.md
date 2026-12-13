@@ -1,6 +1,6 @@
 # DesireSync 0.5 — Comparator 2.0
 
-Status: next agreed product series; detailed design and subdivision are proposals for review. Stable baseline: 0.4.9.0. See the [completed 0.4 roadmap](roadmap-0.4.md) and [final engineering audit](final-audit-0.4.9.md).
+Status: 0.5.0.0 opened on 2026-12-14 from the verified main release `e09e7e6`. Detailed design and subdivision remain proposals for review. Stable baseline: 0.4.9.0 (CI 49181753198 and quality audit 49181753313 successful). See the [completed 0.4 roadmap](roadmap-0.4.md) and [final engineering audit](final-audit-0.4.9.md).
 
 ## Objective
 

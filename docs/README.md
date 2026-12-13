@@ -17,6 +17,10 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 - [Global stylesheet organization and cascade](stylesheet-organization.md)
 - [Domain, application, infrastructure and presentation migration map](source-organization-0.4.1.md)
 
+## Current increment
+
+- [0.5.0 Comparator 2.0 inventory and design](roadmap-0.5.md#initial-work-0500)
+
 ## Stable release
 
 - [0.4.9 final engineering audit and closure](final-audit-0.4.9.md)
