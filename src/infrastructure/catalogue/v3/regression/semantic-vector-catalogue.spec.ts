@@ -5,9 +5,26 @@ import { SemanticAnalysisService } from '../../../../application/profile/analysi
 import { VectorProfileAnalysis } from '../../../../application/profile/analysis/vector-profile-analysis';
 import { StaticCatalogueProvider } from '../../static-catalogue.provider';
 import { CURRENT_CATALOGUE_SNAPSHOT } from '../catalogue';
-import { CATALOGUE_V3_SEMANTIC_DEFINITIONS, CATALOGUE_V3_VECTOR_SOURCE } from '../insights/semantic-vectors';
+import { CATALOGUE_V3_SEMANTIC_DEFINITIONS, CATALOGUE_V3_VECTOR_SOURCE, explicitPracticeWeights } from '../insights/semantic-vectors';
 
 describe('complete vector catalogue and live analysis', () => {
+  it('replaces legacy signals for the four explicitly calibrated categories', () => {
+    const categories = new Set(['affection-intimacy', 'sexual-style', 'clothing-appearance', 'groups']);
+    const practices = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.filter(p => categories.has(p.categoryId));
+    const reviewed = practices.filter(p => explicitPracticeWeights(p.id) !== undefined);
+    expect(reviewed.length).toBeGreaterThanOrEqual(75);
+    for (const practice of practices.filter(p => p.categoryId === 'affection-intimacy' || p.categoryId === 'sexual-style')) {
+      expect(explicitPracticeWeights(practice.id), practice.id).toBeDefined();
+    }
+    const defs = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
+    expect(defs.find(d => d.practiceId === 'planned-sex')?.weights).toEqual({ structure: 1 });
+    expect(defs.find(d => d.practiceId === 'spontaneous-sex')?.weights).toEqual({ structure: -1 });
+    expect(defs.find(d => d.practiceId === 'collars-fashion')?.weights.hierarchy).toBeUndefined();
+    expect(defs.find(d => d.practiceId === 'same-room-sex')?.weights.exclusivity).toBe(0);
+    console.log('SEMANTIC_EDITORIAL_COVERAGE ' + JSON.stringify({
+      reviewed: reviewed.length, pending: practices.filter(p => !explicitPracticeWeights(p.id)).map(p => p.id),
+    }));
+  });
   it('distinguishes service, authority, initiative and compersion by actual role', () => {
     const definitions = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
     const provider = definitions.find(d => d.roleId === 'provide-service');

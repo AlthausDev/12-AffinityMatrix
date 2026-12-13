@@ -3,6 +3,8 @@ import { CURRENT_CATALOGUE_SNAPSHOT } from '../catalogue';
 import { CATALOGUE_V3_PRACTICE_INSIGHTS } from './insights';
 import { AFFECTION_SEMANTIC_DEFINITIONS } from './semantic-vectors-affection';
 import { refineSemanticWeights, explicitContrasts } from './semantic-vector-calibration';
+import { STYLE_WEIGHTS, APPEARANCE_WEIGHTS } from './semantic-vectors-style';
+import { GROUP_WEIGHTS, refineGroupRole } from './semantic-vectors-groups';
 
 type Practice = (typeof CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices)[number];
 type Role = Practice['roles'][number];
@@ -35,7 +37,19 @@ function roleDirection(role: Role): number {
   return role.perspective === 'active' ? 1 : role.perspective === 'receptive' ? -1 : 0;
 }
 
+export function explicitPracticeWeights(practiceId: string): SemanticRoleDefinition['weights'] | undefined {
+  return AFFECTION.get(practiceId)?.weights ?? STYLE_WEIGHTS[practiceId] ?? APPEARANCE_WEIGHTS[practiceId] ?? GROUP_WEIGHTS[practiceId];
+}
+
 function deriveWeights(practice: Practice, role: Role, signals: Signals): Weights {
+  const explicit = explicitPracticeWeights(practice.id);
+  if (explicit) {
+    const weights: Weights = { ...explicit };
+    if (practice.categoryId === 'groups') refineGroupRole(practice.id, role.id, weights);
+    // Preserve the distinction between an explicitly absent feature and an unknown feature.
+    if (practice.categoryId === 'affection-intimacy') { weights.control = 0; weights.hierarchy = 0; }
+    return weights;
+  }
   const weights: Weights = {};
   const id = practice.id;
   const category = practice.categoryId;
@@ -60,9 +74,6 @@ function deriveWeights(practice: Practice, role: Role, signals: Signals): Weight
       : (signals['exhibitionistic-focus'] ?? 0) - (signals['voyeuristic-focus'] ?? 0);
   }
   if (signals['ownership-symbolism']) magnitude(weights, 'symbolism', signals['ownership-symbolism']);
-  if (category === 'affection-intimacy') {
-    Object.assign(weights, AFFECTION.get(id)?.weights ?? {});
-  }
   if (category === 'sexual-style') {
     if (/foreplay|teasing/.test(id)) magnitude(weights, 'seduction', 1);
     if (/romantic/.test(id)) magnitude(weights, 'affectivity', 1);

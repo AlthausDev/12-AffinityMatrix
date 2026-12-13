@@ -31,3 +31,8 @@ The development branch now supplies a complete first-pass vector definition for 
 ## Calibration follow-up
 
 Preserve the historical benchmark separately from the active model; compare all 49 signed scores against an independent row-wise calculation over the applicable answers. The first targeted calibration separates providing service from exercising control, distinguishes compersion from observation, and restricts necessity contrast to explicitly identified contexts. Selectivity is initially defined as twice the weighted population standard deviation on a 0–100 scale; validate this convention on synthetic distributions before treating it as a stable interpretation. Tag-filtered interaction contrasts retain the resolved answers and return null for absent comparison evidence. No automatic causal claim follows from a contrast. All provisional catalogue weights remain subject to individual editorial review.
+
+
+## Explicit editorial replacement
+
+The affection/intimacy, style, appearance and group batches now have independent editorial vectors for the named practice IDs. These replace legacy signals entirely for their matched rows. No implicit inference of authority from fashion accessories, exclusivity from shared-room participation, or observation from compersion. The test records matched IDs and pending entries; all other categories still use the provisional baseline until replaced individually.

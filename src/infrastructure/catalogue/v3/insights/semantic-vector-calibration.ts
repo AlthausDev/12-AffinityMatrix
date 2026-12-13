@@ -8,21 +8,8 @@ interface RoleIdentity { readonly id: string; readonly perspective: 'active' | '
 /** Explicit adjustments to provisional catalogue vectors. A physical actor is not
  * automatically the authority, and enjoying a partner's pleasure is not voyeurism. */
 const PRACTICE_WEIGHTS: Readonly<Record<string, Weights>> = {
-  'spontaneous-sex': { structure: -1 },
-  'planned-sex': { structure: 1 },
-  'quiet-sex': { expressivity: -1 },
-  'vocal-expressive-sex': { expressivity: 1 },
-  'immersive-focused-sex': { immersion: 1, focus: 0.5 },
-  'novelty-focused-sex': { exploration: 1 },
-  'quickies': { pace: 1 },
-  'slow-sex': { pace: -1, sensuality: 0.75 },
-  'extended-foreplay': { pace: -0.75, seduction: 1, purpose: -0.5 },
-  'romantic-sex': { affectivity: 1, intimacy: 1 },
-  'anonymous-group-scene': { familiarity: -1, plurality: 1, exclusivity: -1 },
   'strangers-roleplay': { familiarity: -0.75, fantasy: 0.75, immersion: 0.75 },
   'solo-masturbation': { 'self-exploration': 1, reciprocity: 0 },
-  'erotic-compersion': { compersion: 0, exposure: 0, 'psychological-tension': 0, valuation: 0, exclusivity: -0.75 },
-  'verbal-affection': { affectivity: 1, expressivity: 1 },
   'praise-kink': { valuation: 1 },
   'food-body-play': { food: 1, consumption: 0 },
   'food-from-body': { food: 1, consumption: 1 },
