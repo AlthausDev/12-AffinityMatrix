@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { AnalysisProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-service.token';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, hasComparableEvidence, hasSemanticEvidence } from '../analysis/semantic-presentation';
+import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints } from '../analysis/semantic-presentation';
 import { TranslationService } from '../../../i18n/translation.service';
 import {
   SemanticAxisDefinition,
@@ -120,39 +120,51 @@ import {
             </div>
           </section>
 
-          <section class="semantic-coordinate-section" [attr.aria-label]="text('Mapas de coordenadas', 'Coordinate maps')">
-            <div class="semantic-panel-kicker">
-              <div>
-                <p class="semantic-kicker">{{ text('Mapas de coordenadas', 'Coordinate maps') }}</p>
-              </div>
-            </div>
+        }
 
+        @if (metricPoints().length > 0) {
+          <section class="semantic-coordinate-section" [attr.aria-label]="text('Mapa de preferencias', 'Preference map')">
+            <div class="semantic-panel-kicker">
+              <p class="semantic-kicker">{{ text('Mapa de preferencias', 'Preference map') }}</p>
+            </div>
+            <div class="semantic-metric-legend" role="group" [attr.aria-label]="text('Seleccionar dimensión', 'Select dimension')">
+              @for (point of metricPoints(); track point.dimension; let i = $index) {
+                <button type="button" class="semantic-metric-chip"
+                  [attr.aria-pressed]="activeMetricPoint()?.dimension === point.dimension"
+                  (click)="selectedMetricDimension.set(point.dimension)">
+                  <span class="semantic-metric-index" aria-hidden="true">{{ i + 1 }}</span>
+                  <span>{{ metricLabel(point) }}</span>
+                </button>
+              }
+            </div>
             <div class="semantic-coordinate-grid">
-              @for (entry of coordinateMaps(); track entry.map.id) {
-                <article class="semantic-coordinate-card">
-                  <header>
-                    <strong>{{ coordinateMapLabel(entry) }}</strong>
-                    <small>{{ evidenceLabel(entry.evidenceCount) }}</small>
-                  </header>
-                  @if (canCompare(entry.map.x, entry.xHasAffinity) && canCompare(entry.map.y, entry.yHasAffinity)) {
-                  <div class="semantic-coordinate-frame" aria-hidden="true">
-                    <span class="coordinate-label label-left">{{ axisLabel(entry.map.x, 'low') }}</span>
-                    <span class="coordinate-label label-right">{{ axisLabel(entry.map.x, 'high') }}</span>
-                    <span class="coordinate-label label-top">{{ axisLabel(entry.map.y, 'high') }}</span>
-                    <span class="coordinate-label label-bottom">{{ axisLabel(entry.map.y, 'low') }}</span>
-                    <div class="semantic-coordinate-plane">
-                      <span class="semantic-coordinate-axis axis-x"></span>
-                      <span class="semantic-coordinate-axis axis-y"></span>
-                      <span class="semantic-coordinate-marker"
-                        [style.left.%]="coordinateLeft(entry.x)"
-                        [style.top.%]="coordinateTop(entry.y)"></span>
+              @for (chart of metricCharts; track chart.key) {
+                <article class="semantic-coordinate-card semantic-metric-card">
+                  <header><strong>{{ text(chart.titleEs, chart.titleEn) }}</strong></header>
+                  <small>{{ text(chart.descriptionEs, chart.descriptionEn) }}</small>
+                  <div class="semantic-metric-frame">
+                    <div class="semantic-metric-y-title">{{ text(chart.labelEs, chart.labelEn) }}</div>
+                    <div class="semantic-metric-y-ticks" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+                    <div class="semantic-metric-plane" role="img"
+                      [attr.aria-label]="metricChartAriaLabel(chart.key)">
+                      <div class="semantic-metric-inner" aria-hidden="true">
+                        @for (point of metricPoints(); track point.dimension; let i = $index) {
+                          <span class="semantic-metric-point"
+                            [class.is-selected]="activeMetricPoint()?.dimension === point.dimension"
+                            [style.left.%]="point.affinity" [style.bottom.%]="point[chart.key]">{{ i + 1 }}</span>
+                        }
+                      </div>
                     </div>
+                    <div class="semantic-metric-x-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
+                    <div class="semantic-metric-x-title">{{ text('Afinidad', 'Affinity') }}</div>
                   </div>
+                  @if (activeMetricPoint(); as point) {
+                    <div class="semantic-metric-reading">
+                      <strong>{{ metricLabel(point) }}</strong>
+                      <span>{{ text('Afinidad', 'Affinity') }}: {{ roundedCoverage(point.affinity) }}</span>
+                      <span>{{ text(chart.labelEs, chart.labelEn) }}: {{ roundedCoverage(point[chart.key]) }}</span>
+                    </div>
                   }
-                  <div class="semantic-coordinate-summary">
-                    <small>{{ relativeAxisAriaLabel(entry.x, entry.map.x, canCompare(entry.map.x, entry.xHasAffinity)) }}</small>
-                    <small>{{ relativeAxisAriaLabel(entry.y, entry.map.y, canCompare(entry.map.y, entry.yHasAffinity)) }}</small>
-                  </div>
                 </article>
               }
             </div>
@@ -225,6 +237,13 @@ export class DashboardSemanticMapComponent {
   readonly themes = computed(() => this.analysis().themes);
   readonly dimensions = computed(() => this.analysis().dimensions ?? []);
   readonly dimensionHighlights = computed(() => selectDimensionHighlights(this.dimensions()));
+  readonly metricPoints = computed(() => selectMetricMapPoints(this.dimensions()));
+  readonly selectedMetricDimension = signal<MetricMapPoint['dimension'] | null>(null);
+  readonly activeMetricPoint = computed(() => this.metricPoints().find(point => point.dimension === this.selectedMetricDimension()) ?? this.metricPoints()[0]);
+  readonly metricCharts = [
+    { key: 'amplitude', titleEs: 'Afinidad y amplitud', titleEn: 'Affinity and breadth', labelEs: 'Amplitud', labelEn: 'Breadth', descriptionEs: 'Cuánto te gusta y hasta dónde se extiende tu interés.', descriptionEn: 'How much you like it and how broadly your interest extends.' },
+    { key: 'selectivity', titleEs: 'Afinidad y selectividad', titleEn: 'Affinity and selectivity', labelEs: 'Selectividad', labelEn: 'Selectivity', descriptionEs: 'Cuánto te gusta y cuánto varían tus preferencias dentro del tema.', descriptionEn: 'How much you like it and how much preferences vary within the theme.' },
+  ] as const;
   readonly coordinateMaps = computed(() =>
     this.analysis().coordinateMaps.filter((entry) => entry.evidenceCount >= 3),
   );
@@ -269,8 +288,16 @@ export class DashboardSemanticMapComponent {
     return Math.max(5, Math.min(95, 50 + value * 0.45));
   }
 
-  coordinateTop(value: number): number {
-    return Math.max(5, Math.min(95, 50 - value * 0.45));
+  metricLabel(point: MetricMapPoint): string {
+    return DIMENSION_COPY[point.dimension].label[this.i18n.locale() === 'es' ? 0 : 1];
+  }
+
+  metricChartAriaLabel(metric: 'amplitude' | 'selectivity'): string {
+    const chart = this.metricCharts.find(item => item.key === metric);
+    const label = chart ? this.text(chart.titleEs, chart.titleEn) : '';
+    return label + ': ' + this.metricPoints().map(point => this.metricLabel(point) + ' · '
+      + this.text('Afinidad', 'Affinity') + ' ' + this.roundedCoverage(point.affinity) + ' · '
+      + this.roundedCoverage(point[metric])).join('; ');
   }
 
   relativeDiagnosis(value: number, axis: SemanticAxisDefinition): string {

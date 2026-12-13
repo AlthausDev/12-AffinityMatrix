@@ -1,6 +1,6 @@
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS } from '../../../../domain/catalogue/models/semantic-vector';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, DIMENSION_COPY, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights } from './semantic-presentation';
+import { affinityLabel, DIMENSION_COPY, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints } from './semantic-presentation';
 
 function dimension(dimension: DimensionResult['dimension'], score: number | null): DimensionResult {
   return { dimension, score, points: 0, maximum: 1, evidenceCount: 1, practiceCount: 1, boundaryCount: 0,
@@ -51,6 +51,28 @@ describe('semantic presentation', () => {
     ]);
     expect(selectDimensionHighlights([...entries].reverse())).toEqual(result);
     expect(selectDimensionHighlights(entries.slice(0, 3))).toHaveLength(3);
+  });
+
+  it('maps actual unipolar metrics without confusing signed direction with affinity', () => {
+    const points = selectMetricMapPoints([
+      { ...dimension('intimacy', 78), amplitude: 90, selectivity: 20 },
+      { ...dimension('play', 0), amplitude: 0, selectivity: 0 },
+      dimension('control', -80), dimension('pace', 75), dimension('fantasy', null),
+      { ...dimension('exploration', 50), amplitude: null },
+    ]);
+    expect(points).toEqual([
+      { dimension: 'intimacy', affinity: 78, amplitude: 90, selectivity: 20 },
+      { dimension: 'play', affinity: 0, amplitude: 0, selectivity: 0 },
+    ]);
+    expect(selectMetricMapPoints([])).toEqual([]);
+  });
+
+  it('limits the map to eight dimensions and orders them independently of input order', () => {
+    const entries = (['affectivity', 'sensuality', 'exploration', 'fantasy', 'setting',
+      'reciprocity', 'play', 'focus', 'food', 'privacy'] as const).map((id, i) => dimension(id, 90 - i));
+    const points = selectMetricMapPoints(entries);
+    expect(points).toHaveLength(8);
+    expect(selectMetricMapPoints([...entries].reverse())).toEqual(points);
   });
 
   it('shows vector-only results and distinguishes measured zero from missing data', () => {

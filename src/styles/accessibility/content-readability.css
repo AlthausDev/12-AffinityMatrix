@@ -76,7 +76,6 @@ html[data-font-scale='extra-large'] .profile-dashboard {
 .profile-dashboard .semantic-scale-formula,
 .profile-dashboard .semantic-relative-labels strong,
 .profile-dashboard .semantic-relative-labels span,
-.profile-dashboard .coordinate-label,
 .profile-dashboard .semantic-highlight-diagnosis {
   font-size: var(--a11y-dashboard-micro);
 }
@@ -120,10 +119,6 @@ html[data-font-scale='extra-large'] .profile-dashboard {
 }
 
 
-.profile-dashboard .coordinate-label {
-  max-inline-size: 44%;
-  white-space: normal;
-}
 
 app-catalogue-glossary-page {
   --a11y-glossary-label: 0.82rem;
@@ -176,9 +171,7 @@ app-catalogue-glossary-page .glossary-search input {
     grid-template-columns: 1fr;
   }
 
-  .profile-dashboard .semantic-coordinate-plane {
-    min-height: 14rem;
-  }
+
 }
 
 @media (max-width: 420px) {
@@ -189,13 +182,8 @@ app-catalogue-glossary-page .glossary-search input {
     gap: 0.18rem;
   }
 
-  .profile-dashboard .semantic-coordinate-plane {
-    min-height: 15.5rem;
-  }
 
-  .profile-dashboard .coordinate-label {
-    max-inline-size: 46%;
-  }
+
 }
 
 @media (max-width: 360px) {
@@ -276,27 +264,14 @@ app-catalogue-glossary-page .glossary-search input {
   }
 
   .semantic-spectrum-marker,
-  .semantic-relative-marker,
-  .semantic-coordinate-marker {
+  .semantic-relative-marker {
     border-color: HighlightText !important;
     background: Highlight !important;
     box-shadow: none !important;
   }
 }
 
-/* Preserve a readable equivalent of the coordinate plane at narrow widths. */
-.profile-dashboard .semantic-coordinate-summary {
-  display: grid;
-  gap: 0.3rem;
-  margin-top: 0.6rem;
-  overflow-wrap: anywhere;
-}
-.profile-dashboard .semantic-coordinate-summary small {
-  color: var(--text-secondary);
-  line-height: 1.45;
-}
 
 @media (max-width: 420px) {
-  .profile-dashboard .semantic-coordinate-plane { display: none; }
   .profile-dashboard .dashboard-role-spectrum-labels > * { min-width: 0; overflow-wrap: anywhere; }
 }

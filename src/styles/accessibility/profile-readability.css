@@ -169,8 +169,7 @@ app-settings-page .local-note {
   .profile-dashboard .semantic-coordinate-card > header strong { font-size: 1rem; }
 
   .profile-dashboard .semantic-relative-labels strong,
-  .profile-dashboard .semantic-relative-labels span,
-  .profile-dashboard .coordinate-label {
+  .profile-dashboard .semantic-relative-labels span {
     font-size: 0.8rem;
     line-height: 1.25;
   }

@@ -157,3 +157,26 @@ export function hasComparableEvidence(axis: SemanticAxisDefinition, insights: re
 export function hasSemanticEvidence(dimensions: readonly DimensionResult[], themes: readonly SemanticThemeEntry[]): boolean {
   return dimensions.some(entry => entry.score !== null) || themes.some(entry => entry.evidenceCount > 0);
 }
+
+export interface MetricMapPoint {
+  readonly dimension: SemanticDimension;
+  readonly affinity: number;
+  readonly amplitude: number;
+  readonly selectivity: number;
+}
+
+/** Absolute metrics are comparable for unipolar dimensions. Signed net direction
+ * is not a measure of affinity intensity and must not enter this chart. */
+export function selectMetricMapPoints(dimensions: readonly DimensionResult[]): readonly MetricMapPoint[] {
+  const eligible = dimensions.filter(d => !DIMENSION_COPY[d.dimension].poles
+    && d.score !== null && d.amplitude !== null && d.selectivity !== null
+    && [d.score, d.amplitude, d.selectivity].every(v => v !== null && Number.isFinite(v) && v >= 0 && v <= 100 + 1e-8));
+  const ranked = selectDimensionHighlights(eligible);
+  const selected = new Set(ranked.map(d => d.dimension));
+  const remaining = eligible.filter(d => !selected.has(d.dimension))
+    .sort((a, b) => b.practiceCount - a.practiceCount || a.dimension.localeCompare(b.dimension));
+  return [...ranked, ...remaining].slice(0, 8).map(d => ({
+    dimension: d.dimension,
+    affinity: d.score ?? 0, amplitude: d.amplitude ?? 0, selectivity: d.selectivity ?? 0,
+  }));
+}
