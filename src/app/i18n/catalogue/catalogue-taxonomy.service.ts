@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { CATALOGUE_V3_SUBCATEGORIES } from '../../../infrastructure/catalogue/v3/taxonomy/taxonomy';
+import { CATALOGUE_PRESENTATION_SOURCE } from '../../core/di/catalogue-provider.token';
 import { TranslationService } from '../translation.service';
 
 export interface LocalizedCatalogueSubcategory {
@@ -14,17 +14,16 @@ export interface LocalizedCatalogueSubcategory {
 @Injectable({ providedIn: 'root' })
 export class CatalogueTaxonomyService {
   private readonly i18n = inject(TranslationService);
+  private readonly source = inject(CATALOGUE_PRESENTATION_SOURCE);
 
   subcategoriesFor(categoryId: string): readonly LocalizedCatalogueSubcategory[] {
     const locale = this.i18n.locale();
-    return CATALOGUE_V3_SUBCATEGORIES
-      .filter((subcategory) => subcategory.categoryId === categoryId)
-      .sort((left, right) => left.order - right.order)
+    return this.source.getSubcategories(categoryId)
       .map((subcategory) => ({
         id: subcategory.id,
-        categoryId: subcategory.categoryId,
-        label: locale === 'es' ? subcategory.es : subcategory.en,
-        description: locale === 'es' ? subcategory.descriptionEs : subcategory.descriptionEn,
+        categoryId,
+        label: subcategory.label[locale],
+        description: subcategory.description[locale],
         order: subcategory.order,
         practiceIds: subcategory.practiceIds,
       }));

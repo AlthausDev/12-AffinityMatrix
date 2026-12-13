@@ -1,9 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Practice, PracticeCategory, PracticeRole } from '../../../domain/catalogue/models/practice';
 import { Sex } from '../../../domain/profile/models/profile-metadata';
-import { CATALOGUE_V3_CONTENT } from '../../../infrastructure/catalogue/v3/content/catalogue-content';
-import { describeCataloguePractice } from '../../../infrastructure/catalogue/v3/content/text/practice-description';
-import { CataloguePracticeSeed } from '../../../infrastructure/catalogue/v3/content/catalogue-seed';
+import { CATALOGUE_PRESENTATION_SOURCE } from '../../core/di/catalogue-provider.token';
 import { EN_CATALOGUE_TRANSLATIONS } from './en-catalogue.translations';
 import {
   CatalogueTranslationKey,
@@ -17,11 +15,6 @@ const CATALOGUE_TRANSLATIONS: Readonly<Record<Locale, Readonly<Record<CatalogueT
   es: ES_CATALOGUE_TRANSLATIONS,
   en: EN_CATALOGUE_TRANSLATIONS,
 };
-
-const V3_CATEGORIES = new Map(CATALOGUE_V3_CONTENT.map((category) => [category.id, category]));
-const V3_PRACTICES = new Map<string, CataloguePracticeSeed>(
-  CATALOGUE_V3_CONTENT.flatMap((category) => category.practices.map((practice) => [practice.id, practice] as const)),
-);
 
 const V3_ROLE_LABELS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = {
   es: {
@@ -87,46 +80,45 @@ export function roleLabelKey(practiceId: string, roleId: string): string {
 @Injectable({ providedIn: 'root' })
 export class CatalogueTextService {
   private readonly translations = inject(TranslationService);
+  private readonly source = inject(CATALOGUE_PRESENTATION_SOURCE);
 
   categoryLabel(category: PracticeCategory): string {
-    const seed = V3_CATEGORIES.get(category.id);
-    if (seed) return this.translations.locale() === 'es' ? seed.es : seed.en;
+    const seed = this.source.getCategoryText(category.id);
+    if (seed) return seed.label[this.translations.locale()];
     return this.translate(categoryLabelKey(category.id), category.label);
   }
 
   categoryDescription(category: PracticeCategory): string {
-    const seed = V3_CATEGORIES.get(category.id);
-    if (seed) return this.translations.locale() === 'es' ? seed.descriptionEs : seed.descriptionEn;
+    const seed = this.source.getCategoryText(category.id);
+    if (seed) return seed.description[this.translations.locale()];
     return category.description ? this.translate(categoryDescriptionKey(category.id), category.description) : '';
   }
 
   practiceLabel(practice: Practice, selfSex?: Sex): string {
-    const seed = V3_PRACTICES.get(practice.id);
+    const seed = this.source.getPracticeText(practice.id);
     if (seed) {
       const locale = this.translations.locale();
       const relativeGroupLabel = relativeGroupCompositionLabel(seed.groupComposition, selfSex, locale);
       if (relativeGroupLabel) return relativeGroupLabel;
-      return locale === 'es' ? seed.es : seed.en;
+      return seed.label[locale];
     }
     return this.translate(practiceLabelKey(practice.id), practice.label);
   }
 
   practiceDescription(practice: Practice): string {
-    const seed = V3_PRACTICES.get(practice.id);
-    if (seed) return describeCataloguePractice(seed, this.translations.locale());
+    const seed = this.source.getPracticeText(practice.id);
+    if (seed) return seed.description[this.translations.locale()];
     return practice.description
       ? this.translate(practiceDescriptionKey(practice.id), practice.description)
       : '';
   }
 
   roleLabel(practiceId: string, role: PracticeRole): string {
-    const seed = V3_PRACTICES.get(practiceId);
+    const seed = this.source.getPracticeText(practiceId);
     if (seed) {
       const locale = this.translations.locale();
-      const explicitRole = seed.roleLabels?.[role.id];
-      if (explicitRole) return locale === 'es' ? explicitRole.es : explicitRole.en;
-      const pairedRole = seed.pairedRoles?.find((candidate) => candidate.id === role.id);
-      if (pairedRole) return locale === 'es' ? pairedRole.es : pairedRole.en;
+      const explicitRole = seed.roleLabels[role.id];
+      if (explicitRole) return explicitRole[locale];
       return V3_ROLE_LABELS[locale][role.id] ?? role.label;
     }
     return this.translate(roleLabelKey(practiceId, role.id), role.label);

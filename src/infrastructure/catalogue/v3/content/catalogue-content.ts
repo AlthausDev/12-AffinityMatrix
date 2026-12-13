@@ -65,19 +65,19 @@ type ContentPass = (content: CatalogueContent) => CatalogueContent;
 
 function applyPairedOverrides(content: CatalogueContent): CatalogueContent {
   return content.map((category) => ({
-  ...category,
-  practices: category.practices.map((practice) => ({
-    ...practice,
-    ...(PAIRED_PRACTICE_OVERRIDES[practice.id] ?? {}),
-  })),
-}));
+    ...category,
+    practices: category.practices.map((practice) => ({
+      ...practice,
+      ...(PAIRED_PRACTICE_OVERRIDES[practice.id] ?? {}),
+    })),
+  }));
 }
 
 function removeRetiredContent(content: CatalogueContent): CatalogueContent {
   return content.map((category) => ({
-  ...category,
-  practices: category.practices.filter((practice) => !FINAL_CONTENT_RETIRED_PRACTICE_IDS.has(practice.id)),
-}));
+    ...category,
+    practices: category.practices.filter((practice) => !FINAL_CONTENT_RETIRED_PRACTICE_IDS.has(practice.id)),
+  }));
 }
 
 /**
