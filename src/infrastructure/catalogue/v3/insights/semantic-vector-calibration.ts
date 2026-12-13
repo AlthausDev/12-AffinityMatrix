@@ -1,4 +1,6 @@
-import { SemanticDimension } from '../../../../domain/catalogue/models/semantic-vector';
+import { SemanticRoleDefinition } from '../../../../application/catalogue/semantic-vector-source';
+
+type SemanticDimension = keyof SemanticRoleDefinition['weights'];
 
 /** Contrast requires affirmative evidence of absence, not merely category membership. */
 export function explicitContrasts(practiceId: string): readonly SemanticDimension[] {
