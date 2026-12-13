@@ -1,5 +1,6 @@
 import { CATALOGUE_V3_CONTENT } from '../content/catalogue-content';
 import { cataloguePresentation } from '../catalogue-presentation';
+import { CURRENT_CATALOGUE_SNAPSHOT } from '../catalogue';
 import { PRACTICE_DESCRIPTION_OVERRIDES } from '../content/text/practice-description-overrides';
 import { CATALOGUE_V3_SUBCATEGORIES } from '../taxonomy/taxonomy';
 
@@ -185,5 +186,44 @@ describe('relationship-neutral practice wording', () => {
   it('retains the established relationship when it defines the concept', () => {
     expect(cataloguePresentation.getPracticeText('couple-plus-guest')?.description.es).toContain('pareja');
     expect(cataloguePresentation.getPracticeText('erotic-compersion')?.description.es).toContain('pareja');
+  });
+});
+
+
+describe('catalogue-wide possessive relationship wording', () => {
+  it('keeps relationship status out of the wording of all 510 practices and their roles', () => {
+    const forbidden = /\\b(?:mi pareja|my partner)\\b/i;
+    const issues: string[] = [];
+    const check = (id: string, value: string) => {
+      if (forbidden.test(value)) issues.push(id + ': ' + value);
+    };
+    let count = 0;
+    for (const category of CATALOGUE_V3_CONTENT) {
+      const categoryText = cataloguePresentation.getCategoryText(category.id)!;
+      for (const locale of ['es', 'en'] as const) {
+        check(category.id, categoryText.label[locale]);
+        check(category.id, categoryText.description[locale]);
+        for (const group of cataloguePresentation.getSubcategories(category.id)) {
+          check(group.id, group.label[locale]);
+          check(group.id, group.description[locale]);
+        }
+      }
+      for (const practice of category.practices) {
+        count++;
+        const projected = cataloguePresentation.getPracticeText(practice.id)!;
+        for (const locale of ['es', 'en'] as const) {
+          check(practice.id, projected.label[locale]);
+          check(practice.id, projected.description[locale]);
+          for (const role of Object.values(projected.roleLabels ?? {})) {
+            if (role) check(practice.id, role[locale]);
+          }
+        }
+      }
+    }
+    for (const practice of CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices) {
+      for (const role of practice.roles) check(practice.id + ':' + role.id, role.label);
+    }
+    expect(count).toBe(510);
+    expect(issues).toEqual([]);
   });
 });

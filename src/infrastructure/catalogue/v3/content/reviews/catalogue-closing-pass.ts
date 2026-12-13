@@ -54,8 +54,8 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'Compersión erótica',
       'Erotic pleasure or arousal from knowing that a partner is enjoying sexual contact with someone else. The focus is their enjoyment, not humiliation or watching the scene.',
       'Placer o excitación erótica al saber que la pareja disfruta sexualmente con otra persona. El foco está en su disfrute, no en la humillación ni en observar la escena.',
-      'experience-compersion', 'Feel aroused by my partner enjoying someone else', 'Excitarme al saber que mi pareja disfruta con otra persona',
-      'be-compersion-focus', 'Have my partner be aroused by me enjoying someone else', 'Que a mi pareja le excite saber que disfruto con otra persona',
+      'experience-compersion', 'Feel aroused by a partner\'s enjoyment with someone else', 'Sentir excitación por el disfrute de la pareja con otra persona',
+      'be-compersion-focus', 'Be the focus of a partner’s compersion', 'Ser objeto de la compersión de la pareja',
     ),
   ],
   exhibitionism: [

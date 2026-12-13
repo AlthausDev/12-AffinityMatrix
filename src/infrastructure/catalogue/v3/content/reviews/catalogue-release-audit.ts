@@ -226,7 +226,7 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'Impossible fantasy involving one person being duplicated into multiple simultaneous versions of themselves.',
       'Fantasía imposible donde una persona se duplica en varias versiones simultáneas de sí misma.',
       'be-duplicated', 'Be duplicated into several versions', 'Ser duplicado/a en varias versiones', 'neutral',
-      'be-with-duplicates', 'Be with duplicates of my partner', 'Estar con duplicados de mi pareja', 'neutral',
+      'be-with-duplicates', 'Be with duplicates of another person', 'Estar con duplicados de otra persona', 'neutral',
     ),
     paired(
       'possession-fantasy', 'Possession fantasy', 'Fantasía de posesión sobrenatural',

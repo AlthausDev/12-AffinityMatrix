@@ -13,8 +13,8 @@ export const FINAL_PASS_RETIRED_PRACTICE_IDS = new Set<string>([
 
 const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>>> = {
   'watching-partner-with-other': {
-    descriptionEn: 'My partner has sex with someone else and I knowingly watch or know about it, without adding a specific hotwife, cuckold or cuckquean role to the scenario.',
-    descriptionEs: 'Mi pareja tiene sexo con otra persona y yo lo veo o lo sé, sin añadir necesariamente un marco concreto de hotwife, cuckold o cuckquean.',
+    descriptionEn: 'Watching or knowing about a partner\'s sexual encounter with someone else, without necessarily assuming a hotwife, cuckold or cuckquean role.',
+    descriptionEs: 'Ver o saber que la pareja tiene sexo con otra persona, sin asumir necesariamente un rol hotwife, cuckold o cuckquean.',
   },
   'hotwife-dynamic': {
     descriptionEn: 'The woman is the focus: she has sex with other people with her partner’s knowledge or encouragement. If the erotic focus is instead the male partner’s role as the partner of someone who has sex with others, that is the cuckold framing.',
