@@ -17,9 +17,11 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 
 ## Current increment
 
-- [0.4.8 interpretation and presentation review](interpretation-review-0.4.8.md)
+- [0.4.9 final engineering audit](final-audit-0.4.9.md)
 
 ## Versioned review evidence
+
+- [0.4.8 interpretation and presentation review](interpretation-review-0.4.8.md)
 
 - [0.4.7 scoring and evidence review](scoring-review-0.4.7.md)
 

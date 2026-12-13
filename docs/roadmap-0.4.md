@@ -29,8 +29,8 @@ Baseline: stable 0.3.1.0 (6ac1aa83e9bc469ae4d94a7e433bd94972d7a8de), 2026-12-12.
 | 0.4.5.0 | Design tokens, CSS ownership and visual regression (accepted and integrated 2026-12-13) |
 | 0.4.6.0 | Semantic vocabulary, tagging consistency and editorial evidence (accepted and integrated; CI 49178029161 and quality audit 49178029236 successful) |
 | 0.4.7.0 | Scoring, aggregation, normalization and evidence (validated and integrated; CI 49179298951 and quality audit 49179298878 successful; formulas unchanged) |
-| 0.4.8.0 | Deterministic interpretations, charts and explanatory language (in progress) |
-| 0.4.9.0 | Final performance, security, regression and documentation audit |
+| 0.4.8.0 | Deterministic interpretations, charts and explanatory language (accepted and integrated; CI 49179829488 and quality audit 49179829489 successful) |
+| 0.4.9.0 | Final performance, security, regression and documentation audit (in progress) |
 
 Tests, performance measurement and documentation are cross-cutting, not deferred to the last version. Sequence may change after audit; not every item needs a new abstraction.
 

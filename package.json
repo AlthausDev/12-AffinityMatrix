@@ -1,6 +1,6 @@
 {
   "name": "affinity-matrix",
-  "version": "0.4.8-dev.0",
+  "version": "0.4.9-dev.0",
   "private": true,
   "scripts": {
     "start": "ng serve",
