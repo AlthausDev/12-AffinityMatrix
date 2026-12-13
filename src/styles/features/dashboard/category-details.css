@@ -19,7 +19,7 @@
 }
 
 .profile-dashboard .dashboard-category-row {
-  --category-accent: hsl(calc(190 + var(--category-index, 0) * 17) 68% 73%);
+  --category-accent: color-mix(in srgb, var(--neon-cyan) 48%, var(--neon-violet));
   --rank-accent: var(--category-accent);
   position: relative;
   overflow: visible;
@@ -38,8 +38,13 @@
     0 0 0.8rem color-mix(in srgb, var(--category-accent) 19%, transparent);
 }
 
-.profile-dashboard .dashboard-category-row.dashboard-category-row-expanded {
+/* Keep the outgoing floating surface above adjacent cards during its fade. */
+.profile-dashboard .dashboard-category-row:has(.dashboard-subcategory-leave) {
   z-index: 2;
+}
+
+.profile-dashboard .dashboard-category-row.dashboard-category-row-expanded {
+  z-index: 3;
 }
 
 .profile-dashboard .dashboard-category-toggle {
@@ -131,9 +136,11 @@
 }
 
 .profile-dashboard .dashboard-subcategory-list {
+  --category-menu-offset: -5px;
   position: absolute;
   z-index: 3;
   top: calc(100% + 6px);
+  transform-origin: top center;
   left: 0;
   display: grid;
   gap: 0.18rem;
@@ -159,8 +166,29 @@
 }
 
 .profile-dashboard .dashboard-subcategory-list-above {
+  --category-menu-offset: 5px;
   top: auto;
   bottom: calc(100% + 6px);
+  transform-origin: bottom center;
+}
+
+.profile-dashboard .dashboard-subcategory-enter {
+  animation: dashboard-category-menu-in 180ms ease-out both;
+}
+
+.profile-dashboard .dashboard-subcategory-leave {
+  pointer-events: none;
+  animation: dashboard-category-menu-out 150ms ease-in both;
+}
+
+@keyframes dashboard-category-menu-in {
+  from { opacity: 0; transform: translateY(var(--category-menu-offset)) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes dashboard-category-menu-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(var(--category-menu-offset)) scale(0.985); }
 }
 
 .profile-dashboard .dashboard-subcategory-row {
@@ -231,6 +259,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .profile-dashboard .dashboard-subcategory-enter,
+  .profile-dashboard .dashboard-subcategory-leave {
+    animation: none;
+  }
+
   .profile-dashboard .dashboard-category-row,
   .profile-dashboard .dashboard-subcategory-row {
     transition: none;

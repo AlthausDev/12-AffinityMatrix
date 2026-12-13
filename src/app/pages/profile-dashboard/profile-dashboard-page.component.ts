@@ -263,10 +263,9 @@ import {
 
             @if (categorySummaries().length > 0) {
               <div class="dashboard-category-bars">
-                @for (summary of categorySummaries(); track summary.category.id; let i = $index) {
+                @for (summary of categorySummaries(); track summary.category.id) {
                   <div
                     class="dashboard-category-row"
-                    [style.--category-index]="i"
                     [attr.data-category-id]="summary.category.id"
                     [class.dashboard-category-row-expanded]="isCategoryExpanded(summary.category.id)"
                     (keydown.escape)="closeCategoryAndReturnFocus($event)"
@@ -292,13 +291,15 @@ import {
                       </div>
                     </button>
 
-                    @if (isCategoryExpanded(summary.category.id)) {
+                    @if (isCategoryExpanded(summary.category.id) ? categoryMenuPlacement() : null; as placement) {
                       <div
                         class="dashboard-subcategory-list"
-                        [class.dashboard-subcategory-list-above]="categoryMenuPlacement()?.above"
-                        [style.left.px]="categoryMenuPlacement()?.left"
-                        [style.width.px]="categoryMenuPlacement()?.width"
-                        [style.max-height.px]="categoryMenuPlacement()?.maxHeight"
+                        animate.enter="dashboard-subcategory-enter"
+                        animate.leave="dashboard-subcategory-leave"
+                        [class.dashboard-subcategory-list-above]="placement.above"
+                        [style.left.px]="placement.left"
+                        [style.width.px]="placement.width"
+                        [style.max-height.px]="placement.maxHeight"
                         role="region"
                         [id]="'dashboard-category-detail-' + summary.category.id"
                         [attr.aria-labelledby]="'dashboard-category-toggle-' + summary.category.id"
