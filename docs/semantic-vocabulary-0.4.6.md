@@ -23,3 +23,7 @@ Review definition wording, thematic tag provenance and ambiguous pattern matches
 ## Dimension-card language consolidation
 
 All 49 dimensions use thematic or directional readings rather than generic affinity-band badges. Unipolar low scores explicitly describe limited interest; zero and missing evidence remain distinct. The 11 signed coordinates have individual bilingual directional readings, and the unipolar copy is refined without changing affinity bands, scores, evidence or ordering. The general affinity labels remain for charts where they describe an actual magnitude. The dashboard explains that a thematic label does not rank dimensions or define an opposite pole. Regression tests cover the complete vocabulary in both languages.
+
+## Editorial voice follow-up
+
+Reauthored the 38 unipolar dimensions at four affinity bands (152 bilingual entries) and the 22 signed directional readings. Refined the neutral/low-evidence language and removed repeated direction sentences from moderate readings. The voice is suggestive, personal and concise, while retaining the distinction between thematic appeal, actual behaviour, consent and boundaries. New tests guard unique texts, length and directional distinction. No numeric or semantic assignments changed.

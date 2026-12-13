@@ -183,3 +183,20 @@ describe('thematic dimension readings', () => {
     expect(dimensionReading(dimension('play', 100), true)).toBe('Predomina: Picardía y complicidad');
   });
 });
+
+
+describe('editorial voice regression', () => {
+  it('keeps individual readings concise and distinct in each language', () => {
+    for (const es of [true, false]) {
+      for (const score of [30, 50, 70, 95]) {
+        const unipolar = SEMANTIC_DIMENSIONS.filter(id => !BIPOLAR_DIMENSIONS.has(id));
+        const readings = unipolar.map(id => dimensionDescription(dimension(id, score), es));
+        expect(new Set(readings).size).toBe(unipolar.length);
+        expect(readings.every(reading => reading.length <= 280)).toBe(true);
+      }
+      for (const id of BIPOLAR_DIMENSIONS) {
+        expect(dimensionDescription(dimension(id, -70), es)).not.toBe(dimensionDescription(dimension(id, 70), es));
+      }
+    }
+  });
+});
