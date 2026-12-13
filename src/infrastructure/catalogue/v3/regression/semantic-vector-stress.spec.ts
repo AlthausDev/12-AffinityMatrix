@@ -4,7 +4,7 @@ import { AnswerDetails, PracticeAnswer, ProfileAnswers } from '../../../../domai
 import { createProfile } from '../../../../domain/profile/models/profile';
 import { SemanticAnalysisService, SemanticAnalysisResult } from '../../../../application/profile/analysis/semantic-analysis-service';
 import { ProjectedSemanticQuestion, VectorProfileAnalysis, VectorProjection, projectVectorProfile, summarizeVectorProfile, dimensionMaterialization } from '../../../../application/profile/analysis/vector-profile-analysis';
-import { analyzeInteraction, analyzeSpecial, WeightedResult } from '../../../../application/profile/analysis/vector-statistics';
+import { analyzeDimension, analyzeInteraction, analyzeSpecial, WeightedResult } from '../../../../application/profile/analysis/vector-statistics';
 import { StaticCatalogueProvider } from '../../static-catalogue.provider';
 import { CURRENT_CATALOGUE_SNAPSHOT as snapshot } from '../catalogue';
 import { CATALOGUE_V3_VECTOR_SOURCE } from '../insights/semantic-vectors';
@@ -295,6 +295,65 @@ describe('full-catalogue semantic stress and independent oracle', () => {
     });
     for (const property of ['risk', 'extremity'] as const) {
       checkWeighted(analyzeSpecial(projection.evidence, property), oracle(projection.questions, weights, q => q[property] ?? 0));
+    }
+  }, 30_000);
+});
+
+
+describe('0.4.7 mathematical validation', () => {
+  it('reconstructs every signed axis from its independently normalized poles across all profile combinations', () => {
+    let checked = 0;
+    for (const sex of ['male', 'female'] as const) {
+      for (const orientation of ['heterosexual', 'homosexual', 'bisexual'] as const) {
+        const profile = createProfile({ id: 'pole-audit', now: blank.createdAt, metadata: { sex, orientation } });
+        const { projection, answers } = execute(q => preferences[seeded(q.key, 470) % preferences.length], profile);
+        const weights = effective(projection.questions, answers);
+        for (const dimension of BIPOLAR_DIMENSIONS) {
+          const index = SEMANTIC_DIMENSIONS.indexOf(dimension);
+          const signed = analyzeDimension(projection.questions, projection.evidence, { dimension });
+          const poles = ([1, -1] as const).map(direction => {
+            const coordinate = (q: ProjectedSemanticQuestion): number => Math.max(0, direction * (q.vector[index] ?? 0));
+            const actual = analyzeDimension(projection.questions, projection.evidence, { dimension, direction });
+            checkWeighted(actual, oracle(projection.questions, weights, coordinate));
+            const eligible = projection.questions.reduce((sum, q) => sum + coordinate(q), 0);
+            near(actual.coverage, eligible ? 100 * actual.maximum / eligible : null);
+            return actual;
+          });
+          const positive = poles[0]!;
+          const negative = poles[1]!;
+          near(signed.points, positive.points - negative.points);
+          near(signed.maximum, positive.maximum + negative.maximum);
+          expect(signed.evidenceCount).toBe(positive.evidenceCount + negative.evidenceCount);
+          expect(signed.boundaryCount).toBe(positive.boundaryCount + negative.boundaryCount);
+          near(signed.score, signed.maximum ? 100 * (positive.points - negative.points) / signed.maximum : null);
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBe(66);
+    console.log('SEMANTIC_POLE_AUDIT_047 ' + JSON.stringify({ checked }));
+  }, 30_000);
+
+  it('reconstructs all coordinates from disjoint category, role and target-site partitions', () => {
+    const { projection } = execute(q => preferences[seeded(q.key, 471) % preferences.length]);
+    const dimensions = summarizeVectorProfile(projection);
+    const partitionKeys = [
+      (q: ProjectedSemanticQuestion) => q.categoryId ?? '',
+      (q: ProjectedSemanticQuestion) => q.roleId,
+      (q: ProjectedSemanticQuestion) => q.scope?.targetSite ?? '',
+    ];
+    for (const key of partitionKeys) {
+      const keys = new Set(projection.questions.map(key));
+      const parts = [...keys].map(id => projectVectorProfile(projection, q => key(q) === id));
+      expect(parts.reduce((sum, part) => sum + part.questions.length, 0)).toBe(projection.questions.length);
+      expect(parts.reduce((sum, part) => sum + part.evidence.length, 0)).toBe(projection.evidence.length);
+      const summaries = parts.map(summarizeVectorProfile);
+      dimensions.forEach((dimension, index) => {
+        near(dimension.points, summaries.reduce((sum, part) => sum + part[index]!.points, 0));
+        near(dimension.maximum, summaries.reduce((sum, part) => sum + part[index]!.maximum, 0));
+        expect(dimension.evidenceCount).toBe(summaries.reduce((sum, part) => sum + part[index]!.evidenceCount, 0));
+        expect(dimension.boundaryCount).toBe(summaries.reduce((sum, part) => sum + part[index]!.boundaryCount, 0));
+      });
     }
   }, 30_000);
 });

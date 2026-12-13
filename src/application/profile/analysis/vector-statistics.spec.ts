@@ -106,3 +106,67 @@ describe('versioned vector analysis', () => {
     expect(affinityBand(null)).toBeNull();
   });
 });
+
+
+describe('0.4.7 score and evidence invariants', () => {
+  it('keeps balanced positive interest distinct from rejection and unanswered evidence', () => {
+    const qs = [
+      question('a', { control: 1, hierarchy: 1 }),
+      question('b', { control: -1, hierarchy: 1 }),
+    ];
+    const balanced = resolveSemanticEvidence(qs, answers({ a: 'favorite', b: 'favorite' }));
+    const rejected = resolveSemanticEvidence(qs, answers({ a: 'not-interested', b: 'boundary' }));
+    const empty = resolveSemanticEvidence(qs, {});
+    expect(analyzeDimension(qs, balanced, { dimension: 'control' })).toMatchObject({
+      score: 0, amplitude: 100, coverage: 100, boundaryCount: 0,
+    });
+    expect(analyzeDimension(qs, rejected, { dimension: 'control' })).toMatchObject({
+      score: 0, amplitude: 0, coverage: 100, boundaryCount: 1,
+    });
+    expect(analyzeDimension(qs, empty, { dimension: 'control' })).toMatchObject({
+      score: null, amplitude: null, coverage: 0, boundaryCount: 0,
+    });
+    for (const direction of [1, -1] as const) {
+      expect(analyzeDimension(qs, balanced, { dimension: 'control', direction }).score).toBe(100);
+      expect(analyzeDimension(qs, rejected, { dimension: 'control', direction }).score).toBe(0);
+    }
+  });
+
+  it('does not change affinity when additional evidence has the same response multiplier', () => {
+    const qs = [
+      question('a', { intimacy: .25 }),
+      question('b', { intimacy: .75 }),
+      question('c', { intimacy: 1 }),
+    ];
+    const sparse = resolveSemanticEvidence(qs, answers({ a: 'like' }));
+    const complete = resolveSemanticEvidence(qs, answers({ a: 'like', b: 'like', c: 'like' }));
+    const first = analyzeDimension(qs, sparse, { dimension: 'intimacy' });
+    const full = analyzeDimension(qs, complete, { dimension: 'intimacy' });
+    expect(first.score).toBeCloseTo(78, 10);
+    expect(full.score).toBeCloseTo(first.score!, 10);
+    expect(first.coverage).toBe(12.5);
+    expect(full.coverage).toBe(100);
+    expect(first.practiceCount).toBe(1);
+    expect(full.practiceCount).toBe(3);
+    expect(first.selectivity).toBe(0);
+    expect(full.selectivity).toBe(0);
+    expect(first.necessityProvisional).toBe(true);
+    expect(full.necessityProvisional).toBe(true);
+  });
+
+  it('preserves independent practice counts when multiple canonical scopes supply evidence', () => {
+    const vector = createSemanticVector({ intimacy: .5 });
+    const qs: readonly SemanticQuestion[] = [
+      { key: 'a::role::counterpart-sex=male', vector, tags: [] },
+      { key: 'a::role::counterpart-sex=female', vector, tags: [] },
+    ];
+    const original: ProfileAnswers = {
+      'a::role::counterpart-sex=male': { practiceId: 'a', roleId: 'role', scope: { counterpartSex: 'male' }, preference: 'favorite' },
+      'a::role::counterpart-sex=female': { practiceId: 'a', roleId: 'role', scope: { counterpartSex: 'female' }, preference: 'not-interested' },
+    };
+    const evidence = resolveSemanticEvidence(qs, original);
+    expect(analyzeDimension(qs, evidence, { dimension: 'intimacy' })).toMatchObject({
+      score: 50, coverage: 100, amplitude: 50, selectivity: 100, evidenceCount: 2, practiceCount: 1,
+    });
+  });
+});
