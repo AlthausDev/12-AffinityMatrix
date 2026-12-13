@@ -5,6 +5,7 @@ import { AFFECTION_SEMANTIC_DEFINITIONS } from './semantic-vectors-affection';
 import { refineSemanticWeights, explicitContrasts } from './semantic-vector-calibration';
 import { STYLE_WEIGHTS, APPEARANCE_WEIGHTS } from './semantic-vectors-style';
 import { GROUP_WEIGHTS, refineGroupRole } from './semantic-vectors-groups';
+import { FLUID_EDITORIAL, refineFluidRole } from './semantic-vectors-fluids';
 
 type Practice = (typeof CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices)[number];
 type Role = Practice['roles'][number];
@@ -38,7 +39,7 @@ function roleDirection(role: Role): number {
 }
 
 export function explicitPracticeWeights(practiceId: string): SemanticRoleDefinition['weights'] | undefined {
-  return AFFECTION.get(practiceId)?.weights ?? STYLE_WEIGHTS[practiceId] ?? APPEARANCE_WEIGHTS[practiceId] ?? GROUP_WEIGHTS[practiceId];
+  return AFFECTION.get(practiceId)?.weights ?? STYLE_WEIGHTS[practiceId] ?? APPEARANCE_WEIGHTS[practiceId] ?? GROUP_WEIGHTS[practiceId] ?? FLUID_EDITORIAL[practiceId]?.weights;
 }
 
 function deriveWeights(practice: Practice, role: Role, signals: Signals): Weights {
@@ -46,6 +47,7 @@ function deriveWeights(practice: Practice, role: Role, signals: Signals): Weight
   if (explicit) {
     const weights: Weights = { ...explicit };
     if (practice.categoryId === 'groups') refineGroupRole(practice.id, role.id, weights);
+    if (practice.categoryId === 'fluids') refineFluidRole(practice.id, role.id, weights);
     // Preserve the distinction between an explicitly absent feature and an unknown feature.
     if (practice.categoryId === 'affection-intimacy') { weights.control = 0; weights.hierarchy = 0; }
     return weights;
@@ -185,6 +187,8 @@ function deriveWeights(practice: Practice, role: Role, signals: Signals): Weight
 
 function sharedTags(practice: Practice): readonly string[] {
   const id = practice.id;
+  const explicitFluid = FLUID_EDITORIAL[id];
+  if (explicitFluid) return explicitFluid.tags;
   const tags = new Set(AFFECTION.get(id)?.tags ?? []);
   const groups: readonly [RegExp, string][] = [
     [/semen|swallowing|creampie|snowballing/, 'semen'],

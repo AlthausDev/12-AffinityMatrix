@@ -36,3 +36,5 @@ Preserve the historical benchmark separately from the active model; compare all 
 ## Explicit editorial replacement
 
 The affection/intimacy, style, appearance and group batches now have independent editorial vectors for the named practice IDs. These replace legacy signals entirely for their matched rows. No implicit inference of authority from fashion accessories, exclusivity from shared-room participation, or observation from compersion. The test records matched IDs and pending entries; all other categories still use the provisional baseline until replaced individually.
+
+The fluid/food batch replaces inherited strengths with explicit weights and simple subject tags. Consumption denotes the answering person's own ingestion; offering to a counterpart does not imply personal ingestion. The combined catalogue entry names sexual fluids generically, so it cannot imply preference for a particular substance without an explicit refinement identifying that substance. Its broad tag supports contextual contrasts, not prerequisite inference.

@@ -2,17 +2,17 @@ import { createSemanticVector } from '../../../../domain/catalogue/models/semant
 import { createProfile } from '../../../../domain/profile/models/profile';
 import { createAnswerKey } from '../../../../domain/profile/models/profile-answer';
 import { SemanticAnalysisService } from '../../../../application/profile/analysis/semantic-analysis-service';
-import { VectorProfileAnalysis } from '../../../../application/profile/analysis/vector-profile-analysis';
+import { projectVectorTag, compareVectorInteraction, VectorProfileAnalysis } from '../../../../application/profile/analysis/vector-profile-analysis';
 import { StaticCatalogueProvider } from '../../static-catalogue.provider';
 import { CURRENT_CATALOGUE_SNAPSHOT } from '../catalogue';
 import { CATALOGUE_V3_SEMANTIC_DEFINITIONS, CATALOGUE_V3_VECTOR_SOURCE, explicitPracticeWeights } from '../insights/semantic-vectors';
 
 describe('complete vector catalogue and live analysis', () => {
-  it('replaces legacy signals for the four explicitly calibrated categories', () => {
-    const categories = new Set(['affection-intimacy', 'sexual-style', 'clothing-appearance', 'groups']);
+  it('replaces legacy signals for the explicitly calibrated categories', () => {
+    const categories = new Set(['affection-intimacy', 'sexual-style', 'clothing-appearance', 'groups', 'fluids']);
     const practices = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.filter(p => categories.has(p.categoryId));
     const reviewed = practices.filter(p => explicitPracticeWeights(p.id) !== undefined);
-    expect(reviewed.length).toBeGreaterThanOrEqual(75);
+    expect(reviewed.length).toBe(practices.length);
     for (const practice of practices.filter(p => p.categoryId === 'affection-intimacy' || p.categoryId === 'sexual-style')) {
       expect(explicitPracticeWeights(practice.id), practice.id).toBeDefined();
     }
@@ -25,6 +25,40 @@ describe('complete vector catalogue and live analysis', () => {
       reviewed: reviewed.length, pending: practices.filter(p => !explicitPracticeWeights(p.id)).map(p => p.id),
     }));
   });
+  it('distinguishes ingestion, contact and combined food without inventing substance identity', () => {
+    const defs = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
+    const contact = defs.find(d => d.practiceId === 'semen-in-mouth' && d.roleId === 'receive');
+    const ingestion = defs.find(d => d.practiceId === 'swallowing' && d.roleId === 'receive');
+    const combined = defs.find(d => d.practiceId === 'sexual-fluids-in-food-drink' && d.roleId === 'receive');
+    const providing = defs.find(d => d.practiceId === 'sexual-fluids-in-food-drink' && d.roleId === 'give');
+    expect(contact?.weights.consumption ?? 0).toBe(0);
+    expect(ingestion?.weights.consumption).toBe(1);
+    expect(combined?.weights).toMatchObject({ consumption: 1, food: 1, 'bodily-fluids': 1 });
+    expect(providing?.weights.consumption).toBe(0);
+    expect(combined?.tags).toContain('sexual-fluids');
+    expect(combined?.tags).not.toContain('semen');
+    expect(combined?.requires).toEqual([]);
+    const blank = createProfile({ id: 'synthetic', now: '2026-12-13T00:00:00Z' });
+    const analysis = new VectorProfileAnalysis(CATALOGUE_V3_VECTOR_SOURCE);
+    const prepared = analysis.prepare(CURRENT_CATALOGUE_SNAPSHOT, blank);
+    const direct = prepared.questions.find(q => q.practiceId === 'swallowing' && q.roleId === 'receive');
+    const food = prepared.questions.find(q => q.practiceId === 'sexual-fluids-in-food-drink' && q.roleId === 'receive');
+    if (!direct || !food) throw new Error('Missing ingestion questions');
+    const profile = { ...blank, answers: {
+      [direct.key]: { practiceId: direct.practiceId, roleId: direct.roleId,
+        ...(direct.scope ? { scope: direct.scope } : {}), preference: 'not-interested' as const },
+      [food.key]: { practiceId: food.practiceId, roleId: food.roleId,
+        ...(food.scope ? { scope: food.scope } : {}), preference: 'favorite' as const },
+    } };
+    const result = analysis.prepare(CURRENT_CATALOGUE_SNAPSHOT, profile);
+    const comparison = compareVectorInteraction(projectVectorTag(result, 'sexual-fluids'),
+      { dimension: 'consumption' }, { dimension: 'food' });
+    expect(comparison.combined.score).toBe(100);
+    expect(comparison.leftOnly.score).toBe(0);
+    // Generic combined fluid preference does not identify a particular substance.
+    expect(result.evidence.find(e => e.question.key === direct.key)?.effectivePreference).toBe('not-interested');
+  });
+
   it('distinguishes service, authority, initiative and compersion by actual role', () => {
     const definitions = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
     const provider = definitions.find(d => d.roleId === 'provide-service');

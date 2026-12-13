@@ -11,10 +11,6 @@ const PRACTICE_WEIGHTS: Readonly<Record<string, Weights>> = {
   'strangers-roleplay': { familiarity: -0.75, fantasy: 0.75, immersion: 0.75 },
   'solo-masturbation': { 'self-exploration': 1, reciprocity: 0 },
   'praise-kink': { valuation: 1 },
-  'food-body-play': { food: 1, consumption: 0 },
-  'food-from-body': { food: 1, consumption: 1 },
-  'erotic-feeding': { food: 1, consumption: 1 },
-  'sexual-fluids-in-food-drink': { food: 1, consumption: 1, 'bodily-fluids': 1 },
 };
 
 export function refineSemanticWeights(practice: PracticeIdentity, role: RoleIdentity, weights: Weights): void {
