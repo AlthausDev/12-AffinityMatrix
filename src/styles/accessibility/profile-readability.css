@@ -211,7 +211,6 @@ app-settings-page .local-note {
     gap: 0.62rem;
   }
 
-  .profile-dashboard .dashboard-category-row-expanded { grid-column: 1 / -1; }
 }
 
 @media (max-width: 720px) {
@@ -224,7 +223,6 @@ app-settings-page .local-note {
     gap: 0.55rem;
   }
 
-  .profile-dashboard .dashboard-category-row-expanded { grid-column: 1 / -1; }
 
   .profile-dashboard .dashboard-category-toggle {
     min-height: 5rem;

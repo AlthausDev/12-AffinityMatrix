@@ -14,6 +14,7 @@ import { CompletionProgressComponent } from '../../shared/ui/completion-progress
 import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
 import { DashboardRoleProfileComponent } from './components/dashboard-role-profile.component';
 import { DashboardSemanticMapComponent } from './components/dashboard-semantic-map.component';
+import { CategoryMenuPlacement, placeCategoryMenu } from './category-menu-placement';
 import {
   buildPreferenceDistribution,
   buildSubcategoryProgress,
@@ -21,6 +22,10 @@ import {
 
 @Component({
   selector: 'app-profile-dashboard-page',
+  host: {
+    '(document:click)': 'closeCategoryOnOutsideClick($event)',
+    '(window:resize)': 'closeCategory()',
+  },
   imports: [
     RouterLink,
     RouterOutlet,
@@ -265,6 +270,8 @@ import {
                   <div
                     class="dashboard-category-row"
                     [class.dashboard-category-row-expanded]="isCategoryExpanded(summary.category.id)"
+                    (keydown.escape)="closeCategoryAndReturnFocus($event)"
+                    (focusout)="closeCategoryOnFocusOut($event, summary.category.id)"
                   >
                     <button
                       class="dashboard-category-toggle"
@@ -272,7 +279,7 @@ import {
                       [id]="'dashboard-category-toggle-' + summary.category.id"
                       [attr.aria-expanded]="isCategoryExpanded(summary.category.id)"
                       [attr.aria-controls]="'dashboard-category-detail-' + summary.category.id"
-                      (click)="toggleCategory(summary.category.id)"
+                      (click)="toggleCategory(summary.category.id, $event)"
                     >
                       <div class="dashboard-category-copy">
                         <strong [title]="catalogueText.categoryLabel(summary.category)">{{ catalogueText.categoryLabel(summary.category) }}</strong>
@@ -285,6 +292,10 @@ import {
                     @if (isCategoryExpanded(summary.category.id)) {
                       <div
                         class="dashboard-subcategory-list"
+                        [class.dashboard-subcategory-list-above]="categoryMenuPlacement()?.above"
+                        [style.left.px]="categoryMenuPlacement()?.left"
+                        [style.width.px]="categoryMenuPlacement()?.width"
+                        [style.max-height.px]="categoryMenuPlacement()?.maxHeight"
                         role="region"
                         [id]="'dashboard-category-detail-' + summary.category.id"
                         [attr.aria-labelledby]="'dashboard-category-toggle-' + summary.category.id"
@@ -294,6 +305,7 @@ import {
                             class="dashboard-subcategory-row"
                             [routerLink]="['/profiles', currentProfile.id, 'questionnaire', summary.category.id]"
                             [queryParams]="{ subcategory: detail.id }"
+                            (click)="closeCategory()"
                           >
                             <div class="dashboard-subcategory-copy">
                               <strong [title]="detail.description">{{ detail.label }}</strong>
@@ -329,7 +341,7 @@ import {
         </section>
       }
     </main>
-    <router-outlet (activate)="questionnaireOpen.set(true)" (deactivate)="questionnaireOpen.set(false)" />
+    <router-outlet (activate)="questionnaireOpen.set(true); closeCategory()" (deactivate)="questionnaireOpen.set(false)" />
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -349,7 +361,8 @@ export class ProfileDashboardPageComponent {
   readonly profile = computed(() => this.profileStore.findById(this.profileId));
   readonly savedAnswerCount = computed(() => Object.keys(this.profile()?.answers ?? {}).length);
   readonly hiddenCategoryIds = computed(() => this.preferences.hiddenCategoryIds(this.profileId));
-  readonly expandedCategoryIds = signal<ReadonlySet<string>>(new Set());
+  readonly expandedCategoryId = signal<string | null>(null);
+  readonly categoryMenuPlacement = signal<CategoryMenuPlacement | null>(null);
   readonly categorySummaries = computed(() => {
     const profile = this.profile();
     const snapshot = this.catalogueStore.snapshot();
@@ -398,16 +411,50 @@ export class ProfileDashboardPageComponent {
   }
 
   isCategoryExpanded(categoryId: string): boolean {
-    return this.expandedCategoryIds().has(categoryId);
+    return this.expandedCategoryId() === categoryId;
   }
 
-  toggleCategory(categoryId: string): void {
-    this.expandedCategoryIds.update((current) => {
-      const next = new Set(current);
-      if (next.has(categoryId)) next.delete(categoryId);
-      else next.add(categoryId);
-      return next;
-    });
+  toggleCategory(categoryId: string, event: MouseEvent): void {
+    if (this.isCategoryExpanded(categoryId)) {
+      this.closeCategory();
+      return;
+    }
+    const trigger = event.currentTarget;
+    if (!(trigger instanceof HTMLElement)) return;
+    const row = trigger.closest('.dashboard-category-row');
+    if (!row) return;
+    const viewport = trigger.ownerDocument.documentElement;
+    this.categoryMenuPlacement.set(placeCategoryMenu(row.getBoundingClientRect(),
+      viewport.clientWidth, viewport.clientHeight));
+    this.expandedCategoryId.set(categoryId);
+  }
+
+  closeCategory(): void {
+    this.expandedCategoryId.set(null);
+    this.categoryMenuPlacement.set(null);
+  }
+
+  closeCategoryOnOutsideClick(event: Event): void {
+    if (!this.expandedCategoryId()) return;
+    const target = event.target;
+    if (!(target instanceof Element) || !target.closest('.dashboard-category-row-expanded')) this.closeCategory();
+  }
+
+  closeCategoryOnFocusOut(event: FocusEvent, categoryId: string): void {
+    if (!this.isCategoryExpanded(categoryId)) return;
+    const row = event.currentTarget;
+    const next = event.relatedTarget;
+    if (row instanceof HTMLElement && next instanceof Node && !row.contains(next)) this.closeCategory();
+  }
+
+  closeCategoryAndReturnFocus(event: Event): void {
+    if (!this.expandedCategoryId()) return;
+    const row = event.currentTarget;
+    if (!(row instanceof HTMLElement) || !row.classList.contains('dashboard-category-row-expanded')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    row.querySelector<HTMLButtonElement>('.dashboard-category-toggle')?.focus();
+    this.closeCategory();
   }
 
   categorySubcategoryProgress(categoryId: string) {

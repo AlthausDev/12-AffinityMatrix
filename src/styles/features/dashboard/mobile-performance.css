@@ -22,8 +22,7 @@
   /* Let Chromium skip layout/paint work for the long parts of the dashboard until they approach
      the viewport. `auto` lets the browser remember the real size after first render. */
   .profile-dashboard .dashboard-action,
-  .profile-dashboard .dashboard-chart-card,
-  .profile-dashboard .dashboard-category-row,
+  .profile-dashboard .dashboard-chart-card:not(.dashboard-category-card),
   .profile-dashboard .dashboard-details {
     content-visibility: auto;
     contain-intrinsic-size: auto 18rem;
