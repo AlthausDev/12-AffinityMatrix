@@ -28,10 +28,6 @@ import {
               <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.themes') }}</p>
               <strong>{{ i18n.t('dashboard.semantic.inventory', { dimensions: themes().length, tags: semanticTagCount() }) }}</strong>
             </div>
-            <small class="semantic-scale-inline-note">{{ text(
-              'Cada barra resume un conjunto de preferencias distintas. 0% indica ausencia de afinidad positiva en lo respondido; no demuestra la preferencia contraria. 100% es el máximo ponderado.',
-              'Each bar summarizes a set of distinct preferences. 0% means no positive affinity in the answered items; it does not establish an opposite preference. 100% is the weighted maximum.'
-            ) }}</small>
           </div>
 
           <div class="semantic-theme-list">
@@ -64,10 +60,7 @@ import {
                 </div>
 
                 <div class="semantic-theme-footer">
-                  <small>{{ entry.evidenceCount > 0 ? evidenceLabel(entry.evidenceCount) : text('Aún no has respondido prácticas de esta dimensión', 'You have not answered practices in this dimension yet') }}</small>
-                  @if (entry.evidenceCount > 0) {
-                    <small>{{ entry.evidenceCount < 4 ? text('Pocas prácticas: lectura inicial', 'Few practices: initial reading') : text('Según lo respondido', 'Based on answered items') }}</small>
-                  }
+                  <small>{{ entry.evidenceCount > 0 ? evidenceLabel(entry.evidenceCount) : text('Sin prácticas respondidas', 'No answered practices') }}</small>
                 </div>
               </div>
             }
@@ -175,11 +168,10 @@ import {
           <div class="semantic-panel-kicker semantic-highlight-heading">
             <div>
               <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.highlights') }}</p>
-              <strong>{{ text('Tus resultados destacados; cada concepto mide algo distinto', 'Highlighted results; each concept measures something different') }}</strong>
+              <strong>{{ text('Una selección variada de tus tendencias', 'A varied selection of your tendencies') }}</strong>
             </div>
           </div>
 
-          <p class="semantic-highlight-description">{{ text('En las dimensiones con dos direcciones, el signo indica cuál predomina; no indica rechazo. Las demás usan una escala de afinidad del 0 al 100%.', 'For dimensions with two directions, the sign indicates which predominates, not rejection. Other dimensions use an affinity scale from 0 to 100%.') }}</p>
           @if (dimensionHighlights().length > 0) {
             <div class="semantic-highlight-grid">
               @for (entry of dimensionHighlights(); track entry.dimension) {
@@ -190,7 +182,7 @@ import {
                   </div>
                   <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
                   <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
-                  <small>{{ evidenceLabel(entry.practiceCount) }} @if (entry.practiceCount < 4) { · {{ text('Lectura inicial', 'Initial reading') }} }</small>
+                  <small>{{ evidenceLabel(entry.practiceCount) }}</small>
                 </article>
               }
             </div>

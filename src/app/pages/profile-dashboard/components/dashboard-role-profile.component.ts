@@ -31,33 +31,27 @@ import {
         <section class="dashboard-role-composition" [attr.aria-label]="roleCompositionAriaLabel()">
           <div class="dashboard-role-composition-heading">
             <div>
-              <strong>{{ text('Reparto del perfil', 'Profile split') }}</strong>
+              <strong>{{ text('Reparto de la afinidad acumulada', 'Share of total affinity') }}</strong>
               <small>{{ text(
-                'Qué parte de la afinidad de rol detectada cae en cada forma de participar.',
-                'How much of the detected role affinity falls into each form of participation.'
+                'Cuenta el interés y la cantidad de roles respondidos de cada tipo.',
+                'Reflects both interest and the number of answered roles of each type.'
               ) }}</small>
             </div>
-            <span>{{ hasRoleAffinity() ? text('Suma 100%', 'Adds to 100%') : text('Sin afinidad positiva', 'No positive affinity') }}</span>
+            <span>{{ hasRoleAffinity() ? text('Total: 100%', 'Total: 100%') : text('Sin afinidad positiva', 'No positive affinity') }}</span>
           </div>
-
-          <div class="dashboard-role-composition-rail" role="img" [attr.aria-label]="roleCompositionAriaLabel()">
-            @for (entry of roleProfile(); track entry.perspective) {
-              <span
-                class="dashboard-role-composition-segment"
-                [attr.data-perspective]="entry.perspective"
-                [style.width.%]="entry.profileWeightPercentage"
-                aria-hidden="true"
-              ></span>
-            }
-          </div>
-
           <div class="dashboard-role-composition-labels">
             @for (entry of roleProfile(); track entry.perspective) {
-              <span [attr.data-perspective]="entry.perspective">
-                <i aria-hidden="true"></i>
-                <b>{{ rolePerspectiveLabel(entry.perspective) }}</b>
-                <strong>{{ entry.profileWeightPercentage }}%</strong>
-              </span>
+              <div class="dashboard-role-composition-item" [attr.data-perspective]="entry.perspective">
+                <div class="dashboard-role-composition-value">
+                  <b>{{ rolePerspectiveLabel(entry.perspective) }}</b>
+                  <strong>{{ entry.answerCount === 0 ? text('Sin datos', 'No data') : entry.profileWeightPercentage + '%' }}</strong>
+                </div>
+                <div class="dashboard-role-composition-rail" role="img" [attr.aria-label]="entry.answerCount === 0 ? rolePerspectiveLabel(entry.perspective) + ': ' + text('Sin datos', 'No data') : roleMetricAriaLabel(entry, 'weight')">
+                  <span class="dashboard-role-composition-segment"
+                    [attr.data-perspective]="entry.perspective"
+                    [style.width.%]="entry.profileWeightPercentage" aria-hidden="true"></span>
+                </div>
+              </div>
             }
           </div>
         </section>
@@ -76,7 +70,7 @@ import {
               <div class="dashboard-role-metrics">
                 <div class="dashboard-role-metric">
                   <div class="dashboard-role-metric-label">
-                    <span>{{ text('Afinidad', 'Affinity') }}</span>
+                    <span>{{ text('Afinidad media', 'Average affinity') }}</span>
                     <strong>{{ entry.answerCount > 0 ? entry.affinityPercentage + '% · ' + affinityDescriptor(entry.affinityPercentage) : text('Sin datos', 'No data') }}</strong>
                   </div>
                   <div class="dashboard-role-track" aria-hidden="true">
@@ -181,7 +175,7 @@ export class DashboardRoleProfileComponent {
 
   rolePerspectiveDescription(perspective: RoleProfileEntry['perspective']): string {
     if (perspective === 'active') {
-      return this.text('Roles donde tú haces, das, aplicas o diriges la acción.', 'Roles where you do, give, apply, or direct the action.');
+      return this.text('Roles en los que realizas o proporcionas la acción.', 'Roles where you perform or provide the action.');
     }
     if (perspective === 'receptive') {
       return this.text('Roles donde tú recibes o eres el destinatario de la acción.', 'Roles where you receive or are the target of the action.');
@@ -274,7 +268,7 @@ export class DashboardRoleProfileComponent {
     const values = this.roleProfile()
       .map((entry) => `${this.rolePerspectiveLabel(entry.perspective)} ${entry.profileWeightPercentage}%`)
       .join(', ');
-    return `${this.text('Reparto del perfil de roles', 'Role profile split')}: ${values}`;
+    return `${this.text('Reparto de la afinidad acumulada', 'Share of total role affinity')}: ${values}`;
   }
 
   roleCoordinateLeft(): number {

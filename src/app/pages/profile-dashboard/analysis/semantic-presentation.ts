@@ -106,10 +106,45 @@ export function dimensionReading(entry: DimensionResult, es: boolean): string {
   return (es ? 'Predomina: ' : 'Leans toward: ') + poles[entry.score < 0 ? 0 : 1][es ? 0 : 1];
 }
 
+/** Presentation-only similarity families. These do not alter any semantic weights. */
+const HIGHLIGHT_FAMILIES: readonly (readonly SemanticDimension[])[] = [
+  ['affectivity', 'intimacy', 'seduction'],
+  ['sensuality', 'pace', 'intensity', 'pain', 'physicality', 'sensory-inversion'],
+  ['control', 'hierarchy', 'service', 'belonging', 'initiative'],
+  ['reciprocity', 'compersion'],
+  ['valuation', 'objectification', 'vulnerability', 'psychological-tension'],
+  ['play', 'structure', 'rituality'],
+  ['exploration', 'self-exploration', 'singularity', 'transgression'],
+  ['fantasy', 'immersion', 'unreality', 'transformation'],
+  ['exposure', 'publicity', 'audiovisual', 'privacy', 'expressivity'],
+  ['familiarity', 'plurality', 'exclusivity'],
+  ['aesthetics', 'symbolism', 'setting'],
+  ['focus', 'purpose', 'instrumentality', 'restriction'],
+  ['consumption', 'food', 'bodily-fluids'],
+];
+
+function highlightRelevance(entry: DimensionResult): number {
+  const support = Math.min(1, entry.practiceCount / 4);
+  // Favor strong tendencies; supported selectivity adds interest without changing the displayed score.
+  return (Math.abs(entry.score ?? 0) + 0.15 * (entry.selectivity ?? 0)) * support;
+}
+
 export function selectDimensionHighlights(dimensions: readonly DimensionResult[]): readonly DimensionResult[] {
-  return dimensions.filter(d => d.score !== null && Math.abs(d.score) >= 0.5)
-    .sort((a, b) => Math.abs(b.score ?? 0) * Math.min(1, b.practiceCount / 4)
-      - Math.abs(a.score ?? 0) * Math.min(1, a.practiceCount / 4)).slice(0, 10);
+  const ranked = dimensions.filter(d => d.score !== null && Math.abs(d.score) >= 0.5)
+    .sort((a, b) => highlightRelevance(b) - highlightRelevance(a) || a.dimension.localeCompare(b.dimension));
+  const selected: DimensionResult[] = [];
+  const deferred: DimensionResult[] = [];
+  const used = new Set<number>();
+  for (const entry of ranked) {
+    const family = HIGHLIGHT_FAMILIES.findIndex(ids => ids.includes(entry.dimension));
+    if (family >= 0 && used.has(family)) deferred.push(entry);
+    else {
+      selected.push(entry);
+      if (family >= 0) used.add(family);
+    }
+  }
+  // With sparse profiles, fill the remaining slots rather than hiding actual results.
+  return [...selected, ...deferred].slice(0, 10);
 }
 
 /** A relative comparison is meaningful only if both families have answered evidence. */

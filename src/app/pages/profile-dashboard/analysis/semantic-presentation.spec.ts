@@ -34,6 +34,25 @@ describe('semantic presentation', () => {
       dimension('control', 0), dimension('play', 75)]).map(d => d.dimension)).toEqual(['pace', 'play']);
   });
 
+  it('diversifies highlights before repeating closely related concepts', () => {
+    const entries = [
+      dimension('affectivity', 99), dimension('intimacy', 98), dimension('seduction', 97),
+      dimension('sensuality', 90), dimension('pace', -89), dimension('intensity', 88),
+      dimension('control', -80), dimension('hierarchy', 79), dimension('service', 78),
+      dimension('exploration', 70), dimension('fantasy', 65), dimension('setting', 60),
+      dimension('reciprocity', 55), dimension('play', 50), dimension('exclusivity', 45),
+      dimension('focus', 40), dimension('food', 35),
+    ];
+    const result = selectDimensionHighlights(entries);
+    expect(result).toHaveLength(10);
+    expect(result.map(d => d.dimension)).toEqual([
+      'affectivity', 'sensuality', 'control', 'exploration', 'fantasy', 'setting',
+      'reciprocity', 'play', 'exclusivity', 'focus',
+    ]);
+    expect(selectDimensionHighlights([...entries].reverse())).toEqual(result);
+    expect(selectDimensionHighlights(entries.slice(0, 3))).toHaveLength(3);
+  });
+
   it('shows vector-only results and distinguishes measured zero from missing data', () => {
     expect(hasSemanticEvidence([dimension('exclusivity', 100)], [])).toBe(true);
     expect(hasSemanticEvidence([dimension('exclusivity', 0)], [])).toBe(true);
