@@ -1,11 +1,6 @@
-import {
-  PORTABLE_PROFILE_V6_FORMAT_VERSION,
-  PORTABLE_PROFILE_V6_PROFILE_SCHEMA_VERSION,
-  PortableProfile,
-} from '../../application/profile/portability/portable-profile';
+import { PortableProfile } from '../../application/profile/portability/portable-profile';
 import { portableProfileValidator } from '../../application/profile/portability/portable-profile.validator';
-import { CATALOGUE_VERSION_V3 } from '../../domain/catalogue/models/catalogue-version';
-import { ORIENTATION_VALUES, SEX_VALUES } from '../../domain/profile/models/profile-metadata';
+import { LegacyPortableMetadataError, migrateLegacyMetadata } from '../../application/profile/portability/legacy-portable-metadata';
 
 export const CURRENT_PROFILE_CODE_PREFIX = 'P6';
 export const LEGACY_PROFILE_CODE_PREFIX_V5 = 'P5';
@@ -40,7 +35,14 @@ abstract class DiscardingLegacyProfilePayloadDecoder extends ProfilePayloadDecod
   protected readonly includesCatalogueVersion: boolean = true;
 
   protected migrateMetadata(metadata: unknown): PortableProfile {
-    return migrateLegacyMetadata(metadata, `Legacy ${this.prefix}`);
+    try {
+      return migrateLegacyMetadata(metadata, `Legacy ${this.prefix}`);
+    } catch (error: unknown) {
+      if (error instanceof LegacyPortableMetadataError) {
+        throw new ProfilePayloadDecodeError(error.message, { cause: error });
+      }
+      throw error;
+    }
   }
 
   override decode(value: unknown): PortableProfile {
@@ -140,46 +142,6 @@ export class ProfilePayloadDecoderRegistry {
     if (!decoder) throw new ProfilePayloadDecodeError('The profile code uses an unsupported format.');
     return decoder.decode(value);
   }
-}
-
-/**
- * Pre-V6 codes belong to the development catalogue. Their metadata remains useful but their
- * answers are intentionally discarded instead of guessing mappings into Catalogue V3.
- */
-function migrateLegacyMetadata(metadata: unknown, sourceName: string): PortableProfile {
-  if (!isRecord(metadata)) {
-    throw new ProfilePayloadDecodeError(`${sourceName} profile code contains invalid metadata.`);
-  }
-
-  const alias = metadata['alias'];
-  const sex = metadata['sex'];
-  const orientation = metadata['orientation'];
-  if (alias !== undefined && typeof alias !== 'string') {
-    throw new ProfilePayloadDecodeError(`${sourceName} profile code contains an invalid alias.`);
-  }
-  if (sex !== undefined && !SEX_VALUES.some(value => value === sex)) {
-    throw new ProfilePayloadDecodeError(`${sourceName} profile code contains an unsupported sex value.`);
-  }
-  if (orientation !== undefined && !ORIENTATION_VALUES.some(value => value === orientation)) {
-    throw new ProfilePayloadDecodeError(`${sourceName} profile code contains an unsupported orientation value.`);
-  }
-
-  const cleanMetadata = {
-    ...(typeof alias === 'string' ? { alias } : {}),
-    ...(typeof sex === 'string' ? { sex } : {}),
-    ...(typeof orientation === 'string' ? { orientation } : {}),
-  };
-
-  return portableProfileValidator.assert(
-    {
-      formatVersion: PORTABLE_PROFILE_V6_FORMAT_VERSION,
-      profileSchemaVersion: PORTABLE_PROFILE_V6_PROFILE_SCHEMA_VERSION,
-      catalogueVersion: CATALOGUE_VERSION_V3,
-      metadata: cleanMetadata,
-      answers: {},
-    },
-    `${sourceName} portable profile migration failed.`,
-  );
 }
 
 function assertAllowedKeys(value: Record<string, unknown>, allowedKeys: readonly string[]): void {

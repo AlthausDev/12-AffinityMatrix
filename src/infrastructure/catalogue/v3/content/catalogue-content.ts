@@ -60,52 +60,88 @@ export const RETIRED_V3_PRACTICE_IDS = new Set<string>(
   ALL_RETIRED_V3_PRACTICE_IDS.filter((id) => !REACTIVATED_V3_PRACTICE_IDS.has(id)),
 );
 
-/** Final Catalogue V3 projection after semantic curation, role refinement and content polish. */
-const SEMANTIC_CONTENT: readonly CatalogueCategorySeed[] = CURATED_CONTENT.map((category) => ({
+type CatalogueContent = readonly CatalogueCategorySeed[];
+type ContentPass = (content: CatalogueContent) => CatalogueContent;
+
+function applyPairedOverrides(content: CatalogueContent): CatalogueContent {
+  return content.map((category) => ({
   ...category,
   practices: category.practices.map((practice) => ({
     ...practice,
     ...(PAIRED_PRACTICE_OVERRIDES[practice.id] ?? {}),
   })),
 }));
+}
 
-const ROLE_POLISHED_CONTENT = applyRoleWordingOverrides(SEMANTIC_CONTENT);
-const DESCRIBED_CONTENT = materializeContextualDescriptions(ROLE_POLISHED_CONTENT);
-const POLISHED_CONTENT = polishCatalogue(DESCRIBED_CONTENT);
-const ACTIVE_CONTENT = POLISHED_CONTENT.map((category) => ({
+function removeRetiredContent(content: CatalogueContent): CatalogueContent {
+  return content.map((category) => ({
   ...category,
   practices: category.practices.filter((practice) => !FINAL_CONTENT_RETIRED_PRACTICE_IDS.has(practice.id)),
 }));
-const REVIEWED_CONTENT = applyFinalContentReview(ACTIVE_CONTENT);
-const CLARIFIED_CONTENT = applyFinalClarityReview(REVIEWED_CONTENT);
-const LAST_MILE_CONTENT = applyFinalLastMileReview(CLARIFIED_CONTENT);
-const RELEASE_TAXONOMY_CONTENT = applyFinalReleaseTaxonomy(LAST_MILE_CONTENT);
-const RELEASE_COPY_CONTENT = applyFinalReleaseCopy(RELEASE_TAXONOMY_CONTENT);
-const APPLICABILITY_REVIEWED_CONTENT = applyFinalApplicabilityReview(RELEASE_COPY_CONTENT);
-const FINAL_ROLE_CONTENT = applyFinalRolePolish(APPLICABILITY_REVIEWED_CONTENT);
-const ROLE_ADDED_CONTENT = addFinalRolePractices(FINAL_ROLE_CONTENT);
-const POSITION_EXPANDED_CONTENT = addExpandedSexualPositions(ROLE_ADDED_CONTENT);
-const SANITIZED_CONTENT = sanitizeFinalCatalogueSeeds(POSITION_EXPANDED_CONTENT);
-const PATCH_CORRECTED_CONTENT = applyPatchReleaseCorrections(SANITIZED_CONTENT);
-const MANUALLY_REVIEWED_CONTENT = applyManualReleaseReview(PATCH_CORRECTED_CONTENT);
-const FINAL_PASS_CONTENT = applyCatalogueFinalPass(MANUALLY_REVIEWED_CONTENT);
-const CLOSING_PASS_CONTENT = applyCatalogueClosingPass(FINAL_PASS_CONTENT);
-const RELEASE_AUDITED_CONTENT = applyCatalogueReleaseAudit(CLOSING_PASS_CONTENT);
-const GROUPED_CONTENT = groupFinalCataloguePractices(RELEASE_AUDITED_CONTENT);
-const CLOSING_ORDERED_CONTENT = applyCatalogueClosingOrder(GROUPED_CONTENT);
-const RELEASE_ORDERED_CONTENT = applyCatalogueReleaseAuditOrder(CLOSING_ORDERED_CONTENT);
-const CATEGORY_COPY_CONTENT = applyFinalCategoryCopy(RELEASE_ORDERED_CONTENT);
-const CONCISE_CONTENT = applyConciseCategoryCopy(CATEGORY_COPY_CONTENT);
-const RELEASE_COPY_AUDITED_CONTENT = applyCatalogueReleaseAuditCategoryCopy(CONCISE_CONTENT);
-const ROLE_REVIEWED_CONTENT = applyManualRoleFollowup(RELEASE_COPY_AUDITED_CONTENT);
-const CONSENT_CLEANED_CONTENT = stripRedundantConsentFromRoleLabels(ROLE_REVIEWED_CONTENT);
-const NOISE_CLEANED_CONTENT = applyFinalNoiseCleanup(CONSENT_CLEANED_CONTENT);
-const REPLACEMENT_CONTENT = addFinalNoiseReplacement(NOISE_CLEANED_CONTENT);
-const NOISE_APPLICABILITY_CONTENT = applyFinalNoiseApplicability(REPLACEMENT_CONTENT);
-const QUESTIONNAIRE_FOLLOWUP_CONTENT = applyFinalQuestionnaireFollowup(NOISE_APPLICABILITY_CONTENT);
-const NATURAL_ROLE_CONTENT = applyMutualRoleNoiseCleanup(QUESTIONNAIRE_FOLLOWUP_CONTENT);
-const PHYSICAL_PROFILE_EXTRACTED_CONTENT = extractPhysicalPreferencesFromCatalogue(NATURAL_ROLE_CONTENT);
-const PRESENTATION_CLEANED_CONTENT = applyFinalPresentationCleanup(PHYSICAL_PROFILE_EXTRACTED_CONTENT);
-const NORMALIZED_CONTENT = normalizeManualDescriptions(PRESENTATION_CLEANED_CONTENT);
+}
 
-export const CATALOGUE_V3_CONTENT: readonly CatalogueCategorySeed[] = applyGlossaryVocabulary(NORMALIZED_CONTENT);
+/**
+ * The order is part of the V3 publication contract. In particular, additions,
+ * reactivations, replacements and final wording passes must not be reordered.
+ */
+const CONTENT_PASSES: readonly ContentPass[] = [
+  // Role semantics and baseline descriptions.
+  applyPairedOverrides,
+  applyRoleWordingOverrides,
+  materializeContextualDescriptions,
+  polishCatalogue,
+  removeRetiredContent,
+
+  // Editorial review and taxonomy alignment.
+  applyFinalContentReview,
+  applyFinalClarityReview,
+  applyFinalLastMileReview,
+  applyFinalReleaseTaxonomy,
+  applyFinalReleaseCopy,
+  applyFinalApplicabilityReview,
+  applyFinalRolePolish,
+
+  // Practice additions, normalization and manual corrections.
+  addFinalRolePractices,
+  addExpandedSexualPositions,
+  sanitizeFinalCatalogueSeeds,
+  applyPatchReleaseCorrections,
+  applyManualReleaseReview,
+
+  // Release review passes.
+  applyCatalogueFinalPass,
+  applyCatalogueClosingPass,
+  applyCatalogueReleaseAudit,
+
+  // Ordering and category copy.
+  groupFinalCataloguePractices,
+  applyCatalogueClosingOrder,
+  applyCatalogueReleaseAuditOrder,
+  applyFinalCategoryCopy,
+  applyConciseCategoryCopy,
+  applyCatalogueReleaseAuditCategoryCopy,
+
+  // Role wording follow-up.
+  applyManualRoleFollowup,
+  stripRedundantConsentFromRoleLabels,
+
+  // Duplicate cleanup and final questionnaire adjustments.
+  applyFinalNoiseCleanup,
+  addFinalNoiseReplacement,
+  applyFinalNoiseApplicability,
+  applyFinalQuestionnaireFollowup,
+  applyMutualRoleNoiseCleanup,
+  extractPhysicalPreferencesFromCatalogue,
+
+  // Final presentation and glossary normalization.
+  applyFinalPresentationCleanup,
+  normalizeManualDescriptions,
+  applyGlossaryVocabulary,
+];
+
+export function composeCatalogueContent(content: CatalogueContent): CatalogueContent {
+  return CONTENT_PASSES.reduce((current, pass) => pass(current), content);
+}
+
+/** Final Catalogue V3 projection, assembled once from its curated seed. */
+export const CATALOGUE_V3_CONTENT = composeCatalogueContent(CURATED_CONTENT);

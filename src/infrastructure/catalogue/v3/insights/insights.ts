@@ -30,17 +30,20 @@ const BASE_PRACTICE_INSIGHTS = [
   ...CATALOGUE_V3_REMAINING_PRACTICE_INSIGHTS,
 ] as const;
 
-const MANUALLY_REVIEWED_INSIGHTS = [
-  ...applyManualInsightReview(BASE_PRACTICE_INSIGHTS),
-  ...MANUAL_REVIEW_NEW_PRACTICE_INSIGHTS,
-] as const;
-const FINAL_PASS_INSIGHTS = applyCatalogueInsightFinalPass(MANUALLY_REVIEWED_INSIGHTS);
-const CLOSING_PASS_INSIGHTS = applyCatalogueInsightClosingPass(FINAL_PASS_INSIGHTS);
-const RELEASE_AUDITED_INSIGHTS = applyCatalogueInsightReleaseAudit(CLOSING_PASS_INSIGHTS);
-const NOISE_CLEANED_INSIGHTS = applyCatalogueInsightNoiseCleanup(RELEASE_AUDITED_INSIGHTS);
-const QUESTIONNAIRE_FOLLOWUP_INSIGHTS = applyCatalogueInsightQuestionnaireFollowup(NOISE_CLEANED_INSIGHTS);
+// Keep the editorial precedence explicit and retain the original insertion order.
+type InsightEntries = Parameters<typeof applyManualInsightReview>[0];
+const INSIGHT_PASSES: readonly ((entries: InsightEntries) => InsightEntries)[] = [
+  entries => [...applyManualInsightReview(entries), ...MANUAL_REVIEW_NEW_PRACTICE_INSIGHTS],
+  applyCatalogueInsightFinalPass,
+  applyCatalogueInsightClosingPass,
+  applyCatalogueInsightReleaseAudit,
+  applyCatalogueInsightNoiseCleanup,
+  applyCatalogueInsightQuestionnaireFollowup,
+];
+
+const REVIEWED_INSIGHTS = INSIGHT_PASSES.reduce<InsightEntries>((entries, pass) => pass(entries), BASE_PRACTICE_INSIGHTS);
 
 /** Semantic signals for every first-class practice in every final 0.2 questionnaire category. */
-export const CATALOGUE_V3_PRACTICE_INSIGHTS = QUESTIONNAIRE_FOLLOWUP_INSIGHTS.filter(
+export const CATALOGUE_V3_PRACTICE_INSIGHTS = REVIEWED_INSIGHTS.filter(
   (entry) => !PROFILE_PHYSICAL_PREFERENCE_PRACTICE_IDS.has(entry.practiceId),
 );

@@ -38,7 +38,7 @@ function mutual(seed: CataloguePracticeSeed, categoryId: string): Practice {
   return practice(seed, categoryId, [role], [{ leftRoleId: 'participate', rightRoleId: 'participate' }]);
 }
 
-function directed(seed: CataloguePracticeSeed, categoryId: string): Practice {
+function directedRoles(seed: CataloguePracticeSeed): readonly [PracticeRole, PracticeRole] {
   const axes = seed.counterpartScoped ? (['counterpartSex'] as const) : undefined;
   const giveApplicability = mergeRoleApplicability(seed, 'give', anatomyApplicability(seed.actorSex, seed.anatomySex));
   const receiveApplicability = mergeRoleApplicability(seed, 'receive', anatomyApplicability(seed.anatomySex, seed.actorSex));
@@ -52,7 +52,11 @@ function directed(seed: CataloguePracticeSeed, categoryId: string): Practice {
     ...(receiveApplicability ? { applicability: receiveApplicability } : {}),
     ...(axes ? { contextAxes: axes } : {}),
   };
-  return practice(seed, categoryId, [give, receive], [{ leftRoleId: 'give', rightRoleId: 'receive' }]);
+  return [give, receive];
+}
+
+function directed(seed: CataloguePracticeSeed, categoryId: string): Practice {
+  return practice(seed, categoryId, directedRoles(seed), [{ leftRoleId: 'give', rightRoleId: 'receive' }]);
 }
 
 /**
@@ -61,25 +65,13 @@ function directed(seed: CataloguePracticeSeed, categoryId: string): Practice {
  * partner-directed, partner-received and self-directed interest without duplicating taxonomy.
  */
 function directedSelf(seed: CataloguePracticeSeed, categoryId: string): Practice {
-  const axes = seed.counterpartScoped ? (['counterpartSex'] as const) : undefined;
-  const giveApplicability = mergeRoleApplicability(seed, 'give', anatomyApplicability(seed.actorSex, seed.anatomySex));
-  const receiveApplicability = mergeRoleApplicability(seed, 'receive', anatomyApplicability(seed.anatomySex, seed.actorSex));
+  const [give, receive] = directedRoles(seed);
   const selfApplicability = mergeRoleApplicability(
     seed,
     'self',
     seed.anatomySex ? { selfSex: [seed.anatomySex] as readonly Sex[] } : undefined,
   );
 
-  const give: PracticeRole = {
-    id: 'give', label: roleLabel(seed, 'give', 'Give / do'), perspective: 'active',
-    ...(giveApplicability ? { applicability: giveApplicability } : {}),
-    ...(axes ? { contextAxes: axes } : {}),
-  };
-  const receive: PracticeRole = {
-    id: 'receive', label: roleLabel(seed, 'receive', 'Receive'), perspective: 'receptive',
-    ...(receiveApplicability ? { applicability: receiveApplicability } : {}),
-    ...(axes ? { contextAxes: axes } : {}),
-  };
   const selfRole: PracticeRole = {
     id: 'self', label: roleLabel(seed, 'self', 'Do / experience it myself'), perspective: 'neutral',
     ...(selfApplicability ? { applicability: selfApplicability } : {}),
