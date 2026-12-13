@@ -132,6 +132,12 @@ export function orderDimensionsBySimilarity(dimensions: readonly DimensionResult
     || a.dimension.localeCompare(b.dimension));
 }
 
+/** The expanded list complements the highlights rather than repeating them. */
+export function remainingDimensions(dimensions: readonly DimensionResult[], highlights: readonly DimensionResult[]): readonly DimensionResult[] {
+  const highlightedIds = new Set(highlights.map(entry => entry.dimension));
+  return orderDimensionsBySimilarity(dimensions.filter(entry => !highlightedIds.has(entry.dimension)));
+}
+
 function highlightRelevance(entry: DimensionResult): number {
   const support = Math.min(1, entry.practiceCount / 4);
   // Favor strong tendencies; supported selectivity adds interest without changing the displayed score.

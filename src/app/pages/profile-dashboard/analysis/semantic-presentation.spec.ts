@@ -1,6 +1,6 @@
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS } from '../../../../domain/catalogue/models/semantic-vector';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, DIMENSION_COPY, dimensionDescription, orderDimensionsBySimilarity, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, resolveMetricPoint } from './semantic-presentation';
+import { affinityLabel, DIMENSION_COPY, dimensionDescription, orderDimensionsBySimilarity, remainingDimensions, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, resolveMetricPoint } from './semantic-presentation';
 
 function dimension(dimension: DimensionResult['dimension'], score: number | null): DimensionResult {
   return { dimension, score, points: 0, maximum: 1, evidenceCount: 1, practiceCount: 1, boundaryCount: 0,
@@ -43,6 +43,21 @@ describe('semantic presentation', () => {
     expect(new Set(orderDimensionsBySimilarity(highlights))).toEqual(new Set(highlights));
   });
 
+  it('shows every dimension exactly once between highlights and the expanded list', () => {
+    const entries = SEMANTIC_DIMENSIONS.map(id => dimension(id, 66));
+    for (const limit of [0, 3, 10, 49]) {
+      const highlights = selectDimensionHighlights(entries, limit);
+      const others = remainingDimensions(entries, highlights);
+      expect(others).toHaveLength(49 - highlights.length);
+      expect(others.some(entry => highlights.some(h => h.dimension === entry.dimension))).toBe(false);
+      expect(new Set([...highlights, ...others].map(entry => entry.dimension))).toEqual(new Set(SEMANTIC_DIMENSIONS));
+      expect(remainingDimensions([...entries].reverse(), highlights)).toEqual(others);
+    }
+    const empty = entries.map(entry => ({ ...entry, score: null }));
+    expect(remainingDimensions(empty, selectDimensionHighlights(empty))).toHaveLength(49);
+    expect(remainingDimensions([], [])).toEqual([]);
+  });
+
   it('provides different dimension-specific descriptions at every affinity band in both languages', () => {
     for (const id of SEMANTIC_DIMENSIONS) {
       for (const es of [true, false]) {
@@ -54,12 +69,15 @@ describe('semantic presentation', () => {
         expect(readings.every(reading => reading.length > 10 && reading !== definition && !reading.includes('undefined')), id).toBe(true);
       }
     }
-    expect(dimensionDescription(dimension('reciprocity', 66), true)).toContain('intercambios mutuos');
+    expect(dimensionDescription(dimension('reciprocity', 66), true)).toContain('intercambio mutuo');
     expect(dimensionDescription(dimension('reciprocity', 66), true)).not.toBe(dimensionDescription(dimension('sensuality', 66), true));
     expect(dimensionDescription(dimension('reciprocity', 0), true)).toContain('no muestran interés');
     expect(dimensionDescription(dimension('control', -80), true)).toContain('ceder control');
     expect(dimensionDescription(dimension('control', 80), true)).toContain('ejercer control');
     expect(dimensionDescription(dimension('control', 0), true)).toContain('no muestran un predominio neto');
+    expect(dimensionDescription(dimension('setting', 90), true)).toContain('el cuándo');
+    expect(dimensionDescription(dimension('privacy', 90), true)).toContain('entornos reservados');
+    expect(dimensionDescription(dimension('fantasy', 90), true)).toContain('sin que eso implique querer hacerlo realidad');
   });
 
   it('selects actual coordinates including negative directions but never absent or zero results', () => {

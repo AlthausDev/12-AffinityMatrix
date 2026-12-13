@@ -1,5 +1,6 @@
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
 import { affinityBand } from '../../../../application/profile/analysis/semantic-complex';
+import { DIMENSION_TONE } from './semantic-dimension-tone';
 
 type Copy = readonly [es: string, en: string];
 type Dimension = DimensionResult['dimension'];
@@ -80,16 +81,26 @@ export function describeDimensionPreference(
     const magnitude = Math.abs(score);
     if (magnitude < 20) return es ? 'Se aprecia una inclinación muy ligera hacia ' + direction + '.' : 'Your answers show a very slight lean toward ' + direction + '.';
     if (magnitude < 40) return es ? 'Tus respuestas se inclinan ligeramente hacia ' + direction + '.' : 'Your answers lean slightly toward ' + direction + '.';
-    if (magnitude < 60) return es ? 'Se aprecia una tendencia hacia ' + direction + '.' : 'There is a tendency toward ' + direction + '.';
-    if (magnitude < 80) return es ? 'Tus respuestas muestran una inclinación clara hacia ' + direction + '.' : 'Your answers show a clear lean toward ' + direction + '.';
-    return es ? 'En tus respuestas se aprecia una inclinación muy marcada hacia ' + direction + '.' : 'Your answers show a very pronounced tendency toward ' + direction + '.';
+    if (magnitude < 60) return es ? 'Entre ambas posibilidades, tus respuestas se inclinan hacia ' + direction + '.' : 'Between the two possibilities, your answers lean toward ' + direction + '.';
+    if (magnitude < 80) return es ? 'En tus gustos destaca una inclinación clara hacia ' + direction + '.' : 'A clear lean toward ' + direction + ' stands out among your tastes.';
+    return es ? 'Entre los dos extremos, tus respuestas se decantan con claridad por ' + direction + '.' : 'Between the two directions, your answers lean strongly toward ' + direction + '.';
   }
   const interest = INTEREST[entry.dimension]?.[language];
   if (!interest) return definition[language];
   if (score === 0) return es
     ? 'Por ahora, tus respuestas no muestran interés por ' + interest + '.'
     : 'So far, your answers show no interest in ' + interest + '.';
-  switch (affinityBand(score)) {
+  const band = affinityBand(score);
+  const tone = DIMENSION_TONE[entry.dimension];
+  if (tone) {
+    switch (band) {
+      case 'low': return tone[0][language];
+      case 'moderate': return tone[1][language];
+      case 'high': return tone[2][language];
+      case 'very-high': return tone[3][language];
+    }
+  }
+  switch (band) {
     case 'very-low': return es ? 'Apenas muestras interés por ' + interest + '.' : 'Your answers show very little interest in ' + interest + '.';
     case 'low': return es ? 'No parece atraerte demasiado ' + interest + '.' : 'You appear to have little interest in ' + interest + '.';
     case 'moderate': return es ? 'Muestras cierto interés por ' + interest + '.' : 'You show some interest in ' + interest + '.';

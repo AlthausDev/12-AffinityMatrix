@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { AnalysisProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-service.token';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, orderDimensionsBySimilarity, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints, resolveMetricPoint } from '../analysis/semantic-presentation';
+import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, orderDimensionsBySimilarity, remainingDimensions, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints, resolveMetricPoint } from '../analysis/semantic-presentation';
 import { TranslationService } from '../../../i18n/translation.service';
 import {
   SemanticAxisDefinition,
@@ -206,12 +206,12 @@ import {
           } @else {
             <p class="semantic-highlight-empty">{{ text('Todavía no hay tendencias destacadas.', 'No highlighted tendencies yet.') }}</p>
           }
-          @if (dimensions().length > 0) {
+          @if (otherDimensions().length > 0) {
             <details class="semantic-dimension-details">
-              <summary>{{ text('Consultar las 49 dimensiones', 'View all 49 dimensions') }}</summary>
+              <summary>{{ text('Consultar las demás dimensiones', 'View remaining dimensions') }} ({{ otherDimensions().length }})</summary>
               <p>{{ text('El signo indica qué dirección predomina. Un 0% en estas dimensiones no implica rechazo.', 'The sign indicates which direction predominates. A net 0% in these dimensions does not imply rejection.') }}</p>
               <div class="semantic-highlight-grid">
-                @for (entry of orderedDimensions(); track entry.dimension) {
+                @for (entry of otherDimensions(); track entry.dimension) {
                   <article class="semantic-highlight">
                     <div class="semantic-highlight-topline">
                       <strong>{{ coordinateLabel(entry) }}</strong>
@@ -248,7 +248,7 @@ export class DashboardSemanticMapComponent {
   readonly themes = computed(() => this.analysis().themes);
   readonly dimensions = computed(() => this.analysis().dimensions ?? []);
   readonly dimensionHighlights = computed(() => orderDimensionsBySimilarity(selectDimensionHighlights(this.dimensions())));
-  readonly orderedDimensions = computed(() => orderDimensionsBySimilarity(this.dimensions()));
+  readonly otherDimensions = computed(() => remainingDimensions(this.dimensions(), this.dimensionHighlights()));
   readonly metricPoints = computed(() => selectMetricMapPoints(this.dimensions()));
   readonly selectedMetricDimension = signal<MetricMapPoint['dimension'] | null>(null);
   readonly activeMetricPoint = computed<MetricMapPoint | null>(() => resolveMetricPoint(this.metricPoints(), this.selectedMetricDimension()));
