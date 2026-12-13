@@ -15,64 +15,64 @@ const subcategory = (
 export const CATALOGUE_V3_REMAINING_SUBCATEGORIES: readonly CatalogueSubcategorySeed[] = [
   subcategory(
     'psychological-praise-worship', 'psychological', 'Praise & worship', 'Elogio y adoración',
-    'Positive attention, admiration and worship-focused dynamics where appreciation or reverence is central.',
-    'Dinámicas de atención positiva, admiración y adoración donde el aprecio o la reverencia son centrales.', 0,
+    "Words and gestures of appreciation, admiration or symbolic worship.",
+    "Palabras y gestos de aprecio, admiración o adoración simbólica.", 0,
     ['praise-kink', 'body-worship', 'foot-worship', 'boot-worship'],
   ),
   subcategory(
     'psychological-humiliation-objectification', 'psychological', 'Humiliation, degradation & objectification', 'Humillación, degradación y cosificación',
-    'Psychological play built around embarrassment, lowered status, exposure, objectification or being treated as an object or role.',
-    'Juego psicológico centrado en vergüenza, pérdida de estatus, exposición, cosificación o ser tratado como un objeto o función.', 1,
+    "Agreed symbolic humiliation, degradation or objectification, distinct from real personal worth.",
+    "Humillación, degradación o cosificación simbólicas acordadas, sin definir el valor real de nadie.", 1,
     ['humiliation', 'degradation', 'embarrassment-play', 'exposure-humiliation', 'small-penis-humiliation', 'breast-size-humiliation', 'orgasm-humiliation', 'objectification', 'furniture-roleplay'],
   ),
   subcategory(
     'psychological-verbal-teasing-submission', 'psychological', 'Verbal teasing & submission', 'Provocación verbal y sumisión',
-    'Language-centred interaction ranging from begging and erotic teasing to dirty talk, names and consensual mocking.',
-    'Interacción centrada en el lenguaje, desde suplicar y provocar eróticamente hasta dirty talk, apelativos y burlas consensuadas.', 2,
+    "Language in agreed dynamics: teasing, requests, verbal expression and consensual mockery.",
+    "El lenguaje en dinámicas acordadas: provocación, súplicas, expresión verbal y burlas consensuadas.", 2,
     ['begging', 'teasing-verbal', 'dirty-talk', 'name-calling', 'mocking'],
   ),
   subcategory(
     'psychological-anticipation-fear-mindgames', 'psychological', 'Anticipation, fear & mind games', 'Anticipación, miedo y juegos mentales',
-    'Psychological tension created through anticipation, controlled fear, fictional leverage or deliberately uncertain mental games.',
-    'Tensión psicológica creada mediante anticipación, miedo controlado, presión ficticia o juegos mentales deliberadamente inciertos.', 3,
+    "Anticipation, fictional suspense and controlled uncertainty in agreed psychological play.",
+    "Expectación, suspense ficticio e incertidumbre controlada dentro del juego psicológico acordado.", 3,
     ['anticipation', 'fear-play', 'blackmail-roleplay', 'mind-games'],
   ),
 
   subcategory(
     'sensation-impact', 'sensation', 'Impact play', 'Juego de impacto',
-    'Impact-focused sensations delivered with hands or implements, from spanking and paddles to whips, canes and improvised household implements.',
-    'Sensaciones centradas en impactos realizados con las manos o instrumentos, desde azotes y palas hasta látigos, varas e implementos domésticos.', 0,
+    "Impact sensations involving hands or implements, with separate interests in different forms.",
+    "Sensaciones de impacto con las manos o instrumentos, diferenciando las distintas formas.", 0,
     ['spanking', 'slapping-body', 'face-slapping', 'paddling', 'flogging', 'whipping', 'caning', 'cropping', 'belting', 'wooden-spoon-impact'],
   ),
   subcategory(
     'sensation-rough-pressure-pinching', 'sensation', 'Rough touch, pressure & pinching', 'Contacto brusco, presión y pellizcos',
-    'Direct tactile intensity using grabbing, biting, scratching, pulling, pinching, clamps or focused pressure on sensitive areas.',
-    'Intensidad táctil directa mediante agarres, mordiscos, arañazos, tirones, pellizcos, pinzas o presión localizada en zonas sensibles.', 1,
+    "Direct physical contact involving pressure, gripping, biting, scratching or pinching.",
+    "Contacto físico directo mediante presión, agarres, mordiscos, arañazos o pellizcos.", 1,
     ['rough-grabbing', 'biting', 'scratching', 'pinching', 'hair-pulling', 'nipple-pinching', 'breast-slapping', 'genital-slapping', 'pressure-points', 'clothespins', 'nipple-clamp-sensation'],
   ),
   subcategory(
     'sensation-temperature-electric', 'sensation', 'Temperature & mild electrostimulation', 'Temperatura y electroestimulación suave',
-    'Controlled cold, warmth, temperature contrast and lower-intensity electrical sensation used as part of sensory play.',
-    'Frío, calor, contrastes de temperatura y estimulación eléctrica de menor intensidad utilizados como parte del juego sensorial.', 2,
+    "Warmth, cold, temperature contrasts and lower-intensity electrical stimulation.",
+    "Calor, frío, contrastes de temperatura y electroestimulación de menor intensidad.", 2,
     ['ice-play', 'warm-wax', 'temperature-contrast', 'electrostimulation-mild'],
   ),
   subcategory(
     'sensation-light-sensory-modulation', 'sensation', 'Light touch & sensory modulation', 'Contacto ligero y modulación sensorial',
-    'Light tactile stimulation and broader manipulation of sensory input, including tickling, feathers, deprivation and deliberate overload.',
-    'Estimulación táctil ligera y manipulación más amplia de la entrada sensorial, incluidos cosquillas, plumas, privación y sobrecarga deliberada.', 3,
+    "Light touch, tickling, feathers and changes in sensory input, including deprivation or overload.",
+    "Contacto ligero, cosquillas, plumas y cambios sensoriales, incluida la privación o sobrecarga.", 3,
     ['tickling', 'feather-sensation', 'sensory-deprivation', 'sensory-overload'],
   ),
 
   subcategory(
     'fluids-saliva', 'fluids', 'Saliva & spitting', 'Saliva y escupir',
-    'Saliva-focused play including spitting, sharing saliva and deliberately letting saliva or drool become part of the interaction.',
-    'Juego centrado en la saliva, incluyendo escupir, compartir saliva y dejar deliberadamente que la saliva o el babeo formen parte de la interacción.', 0,
+    "Saliva as a distinct theme, including different forms of contact and exchange.",
+    "La saliva como temática diferenciada, incluidas distintas formas de contacto e intercambio.", 0,
     ['spitting-on-body', 'spitting-in-mouth', 'saliva-sharing', 'drooling'],
   ),
   subcategory(
     'fluids-semen-oral-external', 'fluids', 'Semen: external & oral', 'Semen: externo y oral',
-    'Semen-focused preferences involving where it lands externally or what happens after it enters the mouth.',
-    'Preferencias centradas en el semen según dónde cae externamente o qué ocurre después de entrar en la boca.', 1,
+    "Interests involving semen, distinguished by external contact and oral outcomes.",
+    "Intereses relacionados con el semen, diferenciados por contacto externo y variantes orales.", 1,
     ['semen-on-face', 'semen-on-breasts', 'semen-on-buttocks', 'semen-in-mouth', 'swallowing', 'spitting-semen', 'snowballing'],
   ),
   subcategory(
@@ -96,40 +96,40 @@ export const CATALOGUE_V3_REMAINING_SUBCATEGORIES: readonly CatalogueSubcategory
 
   subcategory(
     'taboo-social-symbolic', 'taboo-fantasies', 'Social, identity & symbolic taboos', 'Tabúes sociales, de identidad y simbólicos',
-    'Adult fictional fantasies whose transgressive charge comes from forbidden relationships, identity roles, religion, infidelity or provocative symbolism.',
-    'Fantasías ficticias adultas cuya carga transgresora procede de relaciones prohibidas, roles de identidad, religión, infidelidad o simbología provocadora.', 0,
+    "Fictional adult taboo themes involving social conventions, identity, religion or symbolism.",
+    "Temáticas tabú ficticias entre adultos relacionadas con convenciones sociales, identidad, religión o símbolos.", 0,
     ['adult-taboo-fantasy', 'cheating-fantasy', 'adult-ageplay-roleplay', 'caregiver-little-adult-roleplay', 'family-role-taboo-fantasy', 'religious-taboo-fantasy', 'extremist-war-symbolism-fantasy'],
   ),
   subcategory(
     'taboo-control-unawareness-mortality', 'taboo-fantasies', 'Control, unawareness & mortality fantasies', 'Fantasías de control, inconsciencia y mortalidad',
-    'Pre-agreed adult roleplay or controlled simulation built around apparent lack of permission, unawareness, public availability or death-like fictional framing.',
-    'Roleplay adulto previamente acordado o simulación controlada basada en aparente falta de permiso, inconsciencia, disponibilidad pública o una ficción relacionada con la muerte.', 1,
+    "Previously agreed adult fiction about apparent absence of permission, unawareness or mortality.",
+    "Ficción adulta previamente acordada sobre aparente falta de permiso, inconsciencia o mortalidad.", 1,
     ['consensual-non-consent-roleplay', 'free-use-unaware-roleplay', 'sleep-roleplay', 'public-use-fantasy', 'death-corpse-roleplay'],
   ),
 
   subcategory(
     'surrealism-transformation-anatomy-scale', 'surrealism', 'Transformation, anatomy & scale', 'Transformación, anatomía y escala',
-    'Impossible fantasies centred on transformed bodies, mixed or additional anatomy, altered scale or broadly surreal sexual premises.',
-    'Fantasías imposibles centradas en cuerpos transformados, anatomía combinada o adicional, cambios de escala o premisas sexuales surrealistas.', 0,
+    "Imagined bodies, impossible anatomy and changes of form or scale, confined to fiction.",
+    "Cuerpos imaginados, anatomías imposibles y cambios de forma o escala, dentro de la ficción.", 0,
     ['surreal-fantasy-roleplay', 'futanari-fantasy', 'transformation-fantasy', 'size-change-fantasy', 'extra-anatomy-fantasy'],
   ),
   subcategory(
     'surrealism-creatures-nonhuman', 'surrealism', 'Creatures & non-human fantasy', 'Criaturas y fantasía no humana',
-    'Explicitly fictional adult fantasies involving impossible creatures, anthropomorphic characters, monsters, aliens, tentacles or impossible swallowing scenarios.',
-    'Fantasías adultas explícitamente ficticias con criaturas imposibles, personajes antropomórficos, monstruos, alienígenas, tentáculos o escenarios imposibles de ser tragado.', 1,
+    "Impossible creatures and nonhuman characters in explicitly fictional adult fantasies.",
+    "Criaturas imposibles y personajes no humanos en fantasías adultas explícitamente ficticias.", 1,
     ['tentacle-fantasy', 'furry-anthro-fantasy', 'monster-roleplay', 'alien-fantasy', 'vore-fantasy'],
   ),
 
   subcategory(
     'edge-breath-smothering-water', 'edge', 'Breath, smothering & water fantasies', 'Respiración, asfixia y fantasías con agua',
-    'Higher-risk edge themes built around restricted breathing, choking or smothering imagery and water-related bondage fantasy.',
-    'Temas edge de mayor riesgo centrados en restricción de la respiración, fantasías de ahogo o asfixia y bondage relacionado con agua.', 0,
+    "Higher-risk themes involving breath restriction, suffocation or water-related restraint.",
+    "Temáticas de mayor riesgo relacionadas con la restricción respiratoria, la asfixia o el agua.", 0,
     ['breath-play', 'choking-fantasy', 'smothering', 'water-bondage-fantasy'],
   ),
   subcategory(
     'edge-puncture-cutting-heat-electric', 'edge', 'Puncture, cutting, marking, heat & electricity', 'Punción, corte, marcas, calor y electricidad',
-    'High-intensity sensation and marking themes involving needles, piercing, cutting, scarification, branding, strong heat, fire or stronger electrical stimulation.',
-    'Temas de sensación y marcas de alta intensidad con agujas, piercing, corte, escarificación, branding, calor fuerte, fuego o electroestimulación más intensa.', 1,
+    "Higher-risk themes involving puncture, cutting, marks, intense heat or electricity.",
+    "Temáticas de mayor riesgo relacionadas con punción, cortes, marcas, calor intenso o electricidad.", 1,
     ['needle-play', 'piercing-play', 'cutting-play', 'scarification-fantasy', 'branding-fantasy', 'hot-wax-intense', 'fire-play', 'electrostimulation-intense'],
   ),
   subcategory(
@@ -140,8 +140,8 @@ export const CATALOGUE_V3_REMAINING_SUBCATEGORIES: readonly CatalogueSubcategory
   ),
   subcategory(
     'edge-advanced-restraint', 'edge', 'Advanced restraint & confinement', 'Restricción y confinamiento avanzados',
-    'Higher-intensity restraint where suspension, inversion, difficult positions, long duration or vacuum confinement meaningfully change the physical experience.',
-    'Restricción de mayor intensidad donde suspensión, inversión, posiciones difíciles, larga duración o confinamiento por vacío cambian de forma significativa la experiencia física.', 3,
+    "Higher-risk restraint themes involving suspension, inversion, prolonged restraint or confinement.",
+    "Restricción de mayor riesgo: suspensión, inversión, inmovilización prolongada o confinamiento.", 3,
     ['suspension-bondage', 'inversion-bondage', 'predicament-bondage', 'long-duration-restraint', 'vacuum-bed', 'vacuum-cube'],
   ),
 ] as const;

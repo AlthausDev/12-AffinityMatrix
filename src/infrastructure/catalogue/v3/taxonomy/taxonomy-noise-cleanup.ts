@@ -18,8 +18,8 @@ export function applyCatalogueTaxonomyNoiseCleanup(
           ...subcategory,
           en: 'Planning, expression & novelty',
           es: 'Planificación, expresión y novedad',
-          descriptionEn: 'Whether sex is spontaneous or planned, quiet or vocal, focused or deliberately exploratory.',
-          descriptionEs: 'Si el sexo surge espontáneamente o se planifica, es silencioso o vocal, concentrado o deliberadamente exploratorio.',
+          descriptionEn: "Spontaneous or planned, quiet or vocal, focused or exploratory: different styles of expression.",
+          descriptionEs: "Espontaneidad o planificación, silencio o expresión vocal, concentración o novedad.",
           practiceIds: [
             ...subcategory.practiceIds.filter((id) => id !== 'energetic-sex'),
             'novelty-focused-sex',
@@ -28,8 +28,8 @@ export function applyCatalogueTaxonomyNoiseCleanup(
       case 'positions-oral':
         return {
           ...subcategory,
-          descriptionEn: 'Body arrangements centred on giving or receiving oral stimulation, from mutual 69 to standing, lying, side-lying and edge positions.',
-          descriptionEs: 'Colocaciones corporales centradas en dar o recibir estimulación oral, desde el 69 mutuo hasta posturas de pie, tumbadas, laterales o al borde.',
+          descriptionEn: "Positions for giving, receiving or sharing oral stimulation, including standing and lying down.",
+          descriptionEs: "Posturas para dar, recibir o compartir estimulación oral, de pie, tumbados o en otras posiciones.",
           practiceIds: [...subcategory.practiceIds, ...ORAL_POSITION_IDS],
         };
       case 'toys-anal-prostate':
@@ -37,8 +37,8 @@ export function applyCatalogueTaxonomyNoiseCleanup(
           ...subcategory,
           en: 'Anal toys',
           es: 'Juguetes anales',
-          descriptionEn: 'Toys designed primarily for anal insertion or graduated anal stimulation, including prostate-focused designs where applicable.',
-          descriptionEs: 'Juguetes diseñados principalmente para inserción o estimulación anal progresiva, incluidos diseños orientados a la próstata cuando corresponda.',
+          descriptionEn: "Anal toys, including graduated stimulation and designs focused on the prostate.",
+          descriptionEs: "Juguetes anales, incluidos los de estimulación progresiva y los orientados a la próstata.",
         };
       case 'fluids-food-edible':
         return {

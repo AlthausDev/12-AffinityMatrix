@@ -31,20 +31,20 @@ const BODY_SUBCATEGORY_COPY: Readonly<Record<string, Readonly<{
   'body-face-hair-head': {
     en: 'Face, hair & neck',
     es: 'Rostro, pelo y cuello',
-    descriptionEn: 'Erotic focus on lips, tongue, hair, ears or neck as especially attractive body features.',
-    descriptionEs: 'Foco erótico en labios, lengua, pelo, orejas o cuello como rasgos corporales especialmente atractivos.',
+    descriptionEn: "Lips, tongue, hair, ears and neck: distinct features that may catch the eye.",
+    descriptionEs: "Labios, lengua, pelo, orejas y cuello: rasgos concretos que pueden captar la atención.",
   },
   'body-torso-build-stature': {
     en: 'Chest & nipples',
     es: 'Pecho y pezones',
-    descriptionEn: 'Erotic focus on the chest or nipples as body areas in their own right.',
-    descriptionEs: 'Foco erótico en el pecho o los pezones como zonas corporales por sí mismas.',
+    descriptionEn: "The chest and nipples as specific focuses of physical attraction.",
+    descriptionEs: "El pecho y los pezones como zonas concretas de atracción corporal.",
   },
   'body-limbs-abdomen-buttocks': {
     en: 'Limbs, abdomen & buttocks',
     es: 'Extremidades, abdomen y glúteos',
-    descriptionEn: 'Erotic focus on hands, abdomen, buttocks, legs, thighs, feet and related body details.',
-    descriptionEs: 'Foco erótico en manos, abdomen, glúteos, piernas, muslos, pies y detalles corporales relacionados.',
+    descriptionEn: "Hands, abdomen, buttocks, legs, thighs and feet as distinct bodily interests.",
+    descriptionEs: "Manos, abdomen, glúteos, piernas, muslos y pies como focos diferenciados de atracción.",
   },
 };
 

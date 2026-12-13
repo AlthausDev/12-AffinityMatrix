@@ -24,8 +24,8 @@ export function applyCatalogueTaxonomyFinalPass(
       case 'exhibitionism-image-digital':
         return {
           ...subcategory,
-          descriptionEn: 'Erotic photos, private recordings and remote media exchange, separating making images together from sending or receiving them.',
-          descriptionEs: 'Fotos eróticas, grabaciones privadas e intercambio a distancia, diferenciando crear imágenes juntos de enviarlas o recibirlas.',
+          descriptionEn: "Photos, private recordings and remote interaction, distinguishing creating, sending and receiving media.",
+          descriptionEs: "Fotos, grabaciones privadas y comunicación a distancia: crear imágenes, enviarlas o recibirlas.",
           practiceIds: [
             'erotic-selfies',
             'taking-erotic-photos',
@@ -57,16 +57,16 @@ export function applyCatalogueTaxonomyFinalPass(
           ...subcategory,
           en: 'Internal ejaculation & sexual fluids',
           es: 'Eyaculación interna y fluidos sexuales',
-          descriptionEn: 'Vaginal or anal creampie plus female ejaculation/squirting. Cleanup is separated because the method changes the fantasy.',
-          descriptionEs: 'Creampie vaginal o anal y eyaculación femenina/squirting. La limpieza se separa porque la forma de hacerla cambia la fantasía.',
+          descriptionEn: "Vaginal or anal creampie, female ejaculation and squirting, separate from cleanup.",
+          descriptionEs: "Creampie vaginal o anal, eyaculación femenina y squirting, separados de la limpieza.",
           order: 2,
           practiceIds: ['creampie-vaginal', 'creampie-anal', 'female-ejaculation', 'squirting-on-partner'],
         };
       case 'fluids-urine-blood-scat':
         return {
           ...subcategory,
-          descriptionEn: 'Urine, blood and scat, with partner-directed, partner-received and own-material variants answered inside each relevant practice.',
-          descriptionEs: 'Orina, sangre y scat, con variantes hacia la pareja, recibidas de la pareja y con el propio material dentro de cada práctica correspondiente.',
+          descriptionEn: "Urine, blood and faeces, distinguishing self-related and partner-related forms of interest.",
+          descriptionEs: "Orina, sangre y heces, distinguiendo los intereses propios y las variantes entre personas.",
           order: 4,
           practiceIds: [
             'urine-play', 'urine-drinking',

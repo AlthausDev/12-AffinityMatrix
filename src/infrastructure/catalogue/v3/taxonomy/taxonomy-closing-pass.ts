@@ -11,8 +11,8 @@ export function applyCatalogueTaxonomyClosingPass(
           ...subcategory,
           en: 'Partner-with-others & relationship framing',
           es: 'Pareja con terceros y marco relacional',
-          descriptionEn: 'Partner-with-others interests, separating the scene itself, erotic compersion and cuckold/cuckquean role framing.',
-          descriptionEs: 'Intereses sobre la pareja con terceros, separando la propia escena, la compersión erótica y los marcos cuckold/cuckquean.',
+          descriptionEn: "Watching a partner with someone else, compersion and cuckold or cuckquean frameworks.",
+          descriptionEs: "Observar a la pareja con terceros, compersión y marcos relacionales cuckold o cuckquean.",
           practiceIds: ['watching-partner-with-other', 'erotic-compersion', 'cuckold-dynamic', 'cuckquean-dynamic'],
         };
       case 'exhibitionism-watching-visibility':
@@ -36,8 +36,8 @@ export function applyCatalogueTaxonomyClosingPass(
           ...subcategory,
           en: 'Away from home, secluded & atmospheric',
           es: 'Fuera de casa, apartados y con atmósfera',
-          descriptionEn: 'Private or secluded settings where novelty, landscape or a distinctive atmosphere is part of the appeal.',
-          descriptionEs: 'Entornos privados o apartados donde la novedad, el paisaje o una atmósfera particular forman parte del atractivo.',
+          descriptionEn: "A change of scenery: private or secluded settings, landscapes and distinctive atmospheres.",
+          descriptionEs: "Un cambio de escenario: lugares privados o apartados, paisajes y atmósferas particulares.",
           practiceIds: [
             'sex-in-car',
             'sex-in-hotel',
@@ -70,8 +70,8 @@ export function applyCatalogueTaxonomyClosingPass(
           ...subcategory,
           en: 'BDSM furniture, stocks & confinement',
           es: 'Mobiliario BDSM, cepos y confinamiento',
-          descriptionEn: 'Fixed furniture that determines posture or access: crosses, benches, chairs, stocks and cages.',
-          descriptionEs: 'Mobiliario fijo que determina postura o acceso: cruces, bancos, sillas, cepos y jaulas.',
+          descriptionEn: "Fixed furniture that restricts posture or access, including benches, stocks and cages.",
+          descriptionEs: "Mobiliario fijo que limita la postura o el acceso, como bancos, cepos y jaulas.",
           practiceIds: [
             'st-andrews-cross-restraint',
             'bondage-bench-restraint',
@@ -83,8 +83,8 @@ export function applyCatalogueTaxonomyClosingPass(
       case 'fluids-semen-cleanup':
         return {
           ...subcategory,
-          descriptionEn: 'Erotic semen cleanup, separating manual cleanup, oral cleanup after external ejaculation, oral cleanup after a creampie and other distinct forms.',
-          descriptionEs: 'Limpieza erótica del semen, separando limpieza manual, oral tras eyaculación exterior, oral tras creampie y otras formas distintas.',
+          descriptionEn: "Semen cleanup, distinguishing manual, oral after external or internal ejaculation, and other forms.",
+          descriptionEs: "Limpieza del semen: manual, oral tras eyaculación externa o interna y otras formas diferenciadas.",
           practiceIds: [
             'semen-cleanup-manual',
             'semen-cleanup-oral-external',

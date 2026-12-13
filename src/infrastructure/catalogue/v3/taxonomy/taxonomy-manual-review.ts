@@ -10,8 +10,8 @@ export function applyManualTaxonomyReview(
           ...subcategory,
           en: 'Genitals',
           es: 'Genitales',
-          descriptionEn: 'Genital anatomy and genital-size preferences, separating external vulva from the internal vagina.',
-          descriptionEs: 'Anatomía genital y preferencias de tamaño, diferenciando la vulva externa de la vagina interna.',
+          descriptionEn: "Interest in genital anatomy, distinguishing the external vulva from the internal vagina.",
+          descriptionEs: "Interés por la anatomía genital, distinguiendo la vulva externa de la vagina interna.",
           practiceIds: [...subcategory.practiceIds.filter((id) => id !== 'pubic-hair'), 'vagina'],
         };
       case 'body-hair-scent-sweat':
@@ -19,8 +19,8 @@ export function applyManualTaxonomyReview(
           ...subcategory,
           en: 'Body hair, scent & sweat',
           es: 'Vello corporal, olor y sudor',
-          descriptionEn: 'Body-hair preferences including pubic hair, plus natural body scent, armpits and sweat.',
-          descriptionEs: 'Preferencias de vello corporal, incluido el vello púbico, además del olor corporal natural, axilas y sudor.',
+          descriptionEn: "Natural scent, sweat, underarms and body hair, including pubic hair, as distinct interests.",
+          descriptionEs: "Olor natural, sudor, axilas y vello corporal, incluido el púbico, como intereses distintos.",
           practiceIds: ['pubic-hair', ...subcategory.practiceIds.filter((id) => id !== 'pubic-hair')],
         };
       case 'exhibitionism-watching-visibility':
@@ -63,8 +63,8 @@ export function applyManualTaxonomyReview(
       case 'power-ownership-symbols':
         return {
           ...subcategory,
-          descriptionEn: 'Consensual ownership-style dynamics expressed through collaring, leash control, personal tokens, temporary marks or an assigned submissive name.',
-          descriptionEs: 'Dinámicas consensuadas de pertenencia expresadas mediante collaring, correa, símbolos personales, marcas temporales o un nombre asignado de sumisión.',
+          descriptionEn: "Collaring, leashes, names and personal symbols that express agreed symbolic belonging.",
+          descriptionEs: "Collaring, correas, nombres y símbolos personales que expresan una pertenencia simbólica acordada.",
           practiceIds: [
             ...subcategory.practiceIds,
             'ownership-token',
@@ -108,8 +108,8 @@ export function applyManualTaxonomyReview(
       categoryId: 'edge',
       en: 'Ordeal & extreme helplessness',
       es: 'Prueba e indefensión extrema',
-      descriptionEn: 'High-intensity consensual fantasies where endurance, being tested or an extreme loss-of-control feeling is the central theme rather than one particular technique.',
-      descriptionEs: 'Fantasías consensuadas de alta intensidad donde la resistencia, ser puesto/a a prueba o una sensación extrema de pérdida de control son el tema central, y no una técnica concreta.',
+      descriptionEn: "Agreed high-intensity fantasies centred on endurance, ordeal or extreme helplessness.",
+      descriptionEs: "Fantasías acordadas de alta intensidad centradas en la resistencia, la prueba o la indefensión extrema.",
       order: 4,
       practiceIds: ['ordeal-scene', 'extreme-helplessness-fantasy'],
     },

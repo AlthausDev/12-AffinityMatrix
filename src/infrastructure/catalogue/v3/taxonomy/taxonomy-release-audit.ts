@@ -15,8 +15,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
       case 'exhibitionism-watching-visibility':
         return {
           ...subcategory,
-          descriptionEn: 'Watching and being seen, from openly observed moments to unannounced watching that was explicitly agreed beforehand.',
-          descriptionEs: 'Mirar y ser visto, desde momentos de observación abierta hasta observación sin aviso acordada expresamente de antemano.',
+          descriptionEn: "Watching or being watched, openly or without notice when expressly agreed beforehand.",
+          descriptionEs: "Mirar o dejarse ver, de forma abierta o sin aviso cuando se ha acordado expresamente antes.",
         };
       case 'places-away-secluded':
         return {
@@ -35,8 +35,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
           ...subcategory,
           en: 'Service, care & fetish attendance',
           es: 'Servicio, cuidado y atención fetichista',
-          descriptionEn: 'Sexual, domestic, personal-care and fetish-oriented service ranging from attentive pleasure to more intense service-role fantasies.',
-          descriptionEs: 'Servicio sexual, doméstico, de cuidado y fetichista, desde atención orientada al placer hasta fantasías de servicio más intensas.',
+          descriptionEn: "Agreed service roles: sexual, domestic, personal-care, attentive and fetish-oriented forms.",
+          descriptionEs: "Roles de servicio acordados: sexuales, domésticos, de cuidado, atención y carácter fetichista.",
           practiceIds: [
             ...subcategory.practiceIds,
             'oral-service',
@@ -52,8 +52,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
           ...subcategory,
           en: 'Sweat, oil & messy substances',
           es: 'Sudor, aceites y sustancias pringosas',
-          descriptionEn: 'Sweat, oil and mud where licking, texture, coating or deliberate messiness shapes the experience.',
-          descriptionEs: 'Sudor, aceite y barro cuando lamer, la textura, el recubrimiento o ensuciarse deliberadamente dan forma a la experiencia.',
+          descriptionEn: "Sweat, oil and mud as distinct themes of bodily contact, texture and coating.",
+          descriptionEs: "Sudor, aceite y barro como temáticas diferenciadas de contacto corporal, textura y recubrimiento.",
           order: 6,
           practiceIds: ['sweat-play', 'sweat-licking', 'oil-body-play', 'mud-body-play'],
         };
@@ -62,8 +62,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
           ...subcategory,
           en: 'Genital torture & intense chest pain',
           es: 'Tortura genital y dolor intenso de pecho',
-          descriptionEn: 'High-intensity pain focused on external genitals, the vaginal canal, urethra, penis/testicles, chest or nipples.',
-          descriptionEs: 'Dolor de alta intensidad centrado en genitales externos, canal vaginal, uretra, pene/testículos, pecho o pezones.',
+          descriptionEn: "High-intensity pain involving genitals, vaginal canal, urethra, chest or nipples.",
+          descriptionEs: "Dolor de alta intensidad en genitales, canal vaginal, uretra, pecho o pezones.",
           practiceIds: [
             'pussy-torture',
             'vaginal-torture',
@@ -102,8 +102,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
       categoryId: 'orgasm-control',
       en: 'Permission, cues & orgasm goals',
       es: 'Permiso, señales y objetivos de orgasmo',
-      descriptionEn: 'Structured orgasm control based on permission, a partner’s cue or a chosen number of orgasms.',
-      descriptionEs: 'Control estructurado del orgasmo basado en permiso, una señal de la pareja o un número elegido de orgasmos.',
+      descriptionEn: "Agreed orgasm control involving permission, cues or a chosen number of orgasms.",
+      descriptionEs: "Control acordado del orgasmo mediante permisos, señales o un número de orgasmos establecido.",
       order: 3,
       practiceIds: ['orgasm-on-command', 'orgasm-permission', 'orgasm-count-control'],
     },
@@ -112,8 +112,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
       categoryId: 'groups',
       en: 'Shared activities & group focus',
       es: 'Actividades compartidas y foco grupal',
-      descriptionEn: 'Group scenes defined by a shared activity or by several participants focusing erotic attention on one person.',
-      descriptionEs: 'Escenas grupales definidas por una actividad compartida o por varias personas concentrando atención erótica en una.',
+      descriptionEn: "Group encounters organised around a shared activity or attention focused on one person.",
+      descriptionEs: "Encuentros grupales definidos por una actividad compartida o la atención centrada en una persona.",
       order: 4,
       practiceIds: [
         'group-oral-focus',
@@ -127,8 +127,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
       categoryId: 'places-settings',
       en: 'Water & private atmospheric spaces',
       es: 'Agua y espacios privados con atmósfera',
-      descriptionEn: 'Private water, elevated or unusual spaces where the physical atmosphere of the place is central.',
-      descriptionEs: 'Espacios privados acuáticos, elevados o inusuales donde la atmósfera física del lugar es central.',
+      descriptionEn: "Water, elevated settings and unusual private spaces where atmosphere is central.",
+      descriptionEs: "Agua, espacios elevados y lugares privados poco habituales donde importa la atmósfera.",
       order: 3,
       practiceIds: [
         'sex-private-pool-hot-tub',
@@ -142,8 +142,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
       categoryId: 'places-settings',
       en: 'Controlled unusual spaces',
       es: 'Espacios inusuales controlados',
-      descriptionEn: 'Unusual private or after-hours environments where novelty or mild transgression matters without involving unaware bystanders.',
-      descriptionEs: 'Entornos privados o fuera de horario donde importan la novedad o una transgresión leve sin implicar a terceros ajenos.',
+      descriptionEn: "Unusual private or controlled settings, without involving unaware bystanders.",
+      descriptionEs: "Entornos privados o controlados poco habituales, sin implicar a terceros ajenos.",
       order: 4,
       practiceIds: [
         'sex-in-changing-room-controlled',
@@ -156,8 +156,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
       categoryId: 'surrealism',
       en: 'Impossible biology & altered reality',
       es: 'Biología imposible y realidad alterada',
-      descriptionEn: 'Fictional transformations, duplication, possession and impossible organisms or biological processes.',
-      descriptionEs: 'Transformaciones ficticias, duplicación, posesión y organismos o procesos biológicos imposibles.',
+      descriptionEn: "Fictional duplication, possession, transformation and impossible biological processes.",
+      descriptionEs: "Duplicación, posesión, transformaciones y procesos biológicos imposibles dentro de la ficción.",
       order: 2,
       practiceIds: [
         'clone-duplication-fantasy',
@@ -173,8 +173,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
       categoryId: 'sexual-accessories',
       en: 'Everyday & improvised objects',
       es: 'Objetos cotidianos e improvisados',
-      descriptionEn: 'Ordinary objects used erotically because they are not purpose-made sex toys, with penetration separated by body site.',
-      descriptionEs: 'Objetos cotidianos usados eróticamente precisamente sin ser juguetes sexuales especializados, separando la penetración por zona corporal.',
+      descriptionEn: "Everyday objects rather than purpose-made toys, with penetration distinguished by site.",
+      descriptionEs: "Objetos cotidianos no diseñados como juguetes sexuales, diferenciando la penetración por zona.",
       order: 3,
       practiceIds: [
         'everyday-object-play',
@@ -187,8 +187,8 @@ export function applyCatalogueTaxonomyReleaseAudit(
       categoryId: 'fluids',
       en: 'Food & edible play',
       es: 'Alimentos y juego comestible',
-      descriptionEn: 'Food used on the body, offered or eaten erotically, plus vaginal and anal penetration when food itself is the penetrative element.',
-      descriptionEs: 'Alimentos sobre el cuerpo, ofrecidos o consumidos eróticamente, además de penetración vaginal y anal cuando el propio alimento es el elemento penetrativo.',
+      descriptionEn: "Food on the body, offered or consumed, with distinct preferences for penetration involving food.",
+      descriptionEs: "Alimentos sobre el cuerpo, ofrecidos o consumidos, y preferencias diferenciadas de penetración con alimentos.",
       order: 5,
       practiceIds: [
         'food-body-play',

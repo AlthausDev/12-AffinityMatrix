@@ -47,8 +47,8 @@ export function applyCatalogueTaxonomyQuestionnaireFollowup(
   const context = {
     id: 'sexual-style-relational-context', categoryId: 'sexual-style',
     en: 'Relationship context', es: 'Contexto relacional',
-    descriptionEn: 'Preferences about familiarity and agreed exclusivity, distinct from affection or activity.',
-    descriptionEs: 'Preferencias sobre familiaridad y exclusividad acordada, distintas del afecto o la práctica.',
+    descriptionEn: "Familiarity and agreed exclusivity: the relationship context, distinct from the activity itself.",
+    descriptionEs: "Familiaridad y exclusividad acordada: el contexto de la relación, distinto de la propia práctica.",
     order: 3, practiceIds: [...RELATIONAL_CONTEXT_IDS],
   };
   const contextual = reviewed.some(s => s.id === context.id) ? reviewed : [...reviewed, context];
@@ -61,8 +61,8 @@ export function applyCatalogueTaxonomyQuestionnaireFollowup(
       categoryId: 'sexual-accessories',
       en: 'Chastity devices',
       es: 'Dispositivos de castidad',
-      descriptionEn: 'Wearable belts, cages and related devices used for erotic access control, denial or keyholder dynamics.',
-      descriptionEs: 'Cinturones, jaulas y dispositivos llevables usados para control erótico del acceso, negación o dinámicas de keyholder.',
+      descriptionEn: "Wearable chastity devices and agreed access-control, denial or keyholder dynamics.",
+      descriptionEs: "Dispositivos de castidad llevables y dinámicas acordadas de control del acceso, negación o keyholder.",
       order: 3,
       practiceIds: [QUESTIONNAIRE_FOLLOWUP_CHASTITY_ID],
     },
