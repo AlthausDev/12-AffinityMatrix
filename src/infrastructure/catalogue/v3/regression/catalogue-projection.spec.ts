@@ -18,6 +18,8 @@ describe('complete Catalogue V3 projection', () => {
     // Original pre-refactor baseline: 824644:298226e6f748707a (6bde98c).
     // Editorial-only category/practice changes: observed in CI 49171051423 at 86647c9.
     // Subcategory descriptions are a separate presentation projection.
-    expect(fingerprint).toBe('825453:04c66294687cc84c');
+    // Previous accepted baseline: 825453:04c66294687cc84c.
+    // Individual practice editorial changes verified by CI 49173989817 at ee846b6.
+    expect(fingerprint).toBe('814733:d9743c0ec66e01a6');
   });
 });

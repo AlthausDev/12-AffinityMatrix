@@ -75,3 +75,7 @@ CI 49173441965 reported 26 remaining generic-template descriptions in each local
 ### Practice editorial review, fourth pass
 
 CI 49173823777 verified zero remaining descriptions matching the old generic templates in both locales. Added that result as a regression assertion. Reauthored 25 body-focus descriptions in the existing individual copy map, distinguishing anatomical features, sensory interests and profile appearance ratings. The two other body-focus entries (chest-general and vagina) already have dedicated editorial definitions; their existing descriptions are retained. The final projection regression checks that every new body-focus text is effective. No changes to practice IDs, roles, grouping or numeric metadata. The previous observed full fingerprint was 809710:10f26dfa26b93f23; the new fingerprint awaits CI evidence.
+
+### Editorial fingerprint reconciliation
+
+CI 49173989817 at ee846b6 reported 814733:d9743c0ec66e01a6 and no other failing assertions. Updated the full projection baseline to this observed value, retaining the previous and historical fingerprints in the regression. The earlier CI 49173823777 confirmed zero matches for the old generic templates; the new assertion also passed in the body-focus run.
