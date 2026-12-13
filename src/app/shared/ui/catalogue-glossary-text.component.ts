@@ -9,6 +9,8 @@ import {
   signal,
   computed,
   ViewChild,
+  effect,
+  untracked,
 } from '@angular/core';
 import { UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { splitFinalCatalogueGlossaryText } from '../../i18n/glossary/complete-glossary';
@@ -18,9 +20,11 @@ interface GlossaryPopupPlacement {
   readonly left: number;
   readonly top: number;
   readonly above: boolean;
+  readonly maxHeight: number;
 }
 
 let glossaryPopupSequence = 0;
+let activeGlossary: CatalogueGlossaryTextComponent | undefined;
 
 @Component({
   selector: 'app-catalogue-glossary-text',
@@ -29,19 +33,19 @@ let glossaryPopupSequence = 0;
       {{ text() }}
     } @else {
       @for (segment of segments(); track $index) {
-        @if (segment.termId && shouldLinkTerm(segment.text); as linked) {
+        @if (segment.termId && shouldLinkTerm(segment.text)) {
           <button
             type="button"
             class="glossary-term"
-            [attr.aria-expanded]="isVisible(segment.termId!)"
-            [attr.aria-describedby]="isVisible(segment.termId!) ? popupId : null"
-            (mouseenter)="showHover(segment.termId!, segment.definition ?? '', $event)"
-            (mouseleave)="clearHover(segment.termId!)"
-            (focus)="showHover(segment.termId!, segment.definition ?? '', $event)"
-            (blur)="clearHover(segment.termId!)"
-            (click)="togglePinned(segment.termId!, segment.definition ?? '', $event)"
+            [attr.aria-expanded]="isVisible($index)"
+            [attr.aria-describedby]="isVisible($index) ? popupId : null"
+            (pointerenter)="showHover($index, segment.definition ?? '', $event)"
+            (pointerleave)="clearHover($index)"
+            (focus)="showFocus($index, segment.definition ?? '', $event)"
+            (blur)="clearFocus($index)"
+            (click)="togglePinned($index, segment.definition ?? '', $event)"
             (keydown.escape)="closeOnEscape($event)"
-            (pointerdown)="startLongPress(segment.termId!, segment.definition ?? '', $event)"
+            (pointerdown)="startLongPress($index, segment.definition ?? '', $event)"
             (pointerup)="cancelLongPress()"
             (pointercancel)="cancelLongPress()"
             (pointerleave)="cancelLongPress()"
@@ -59,6 +63,9 @@ let glossaryPopupSequence = 0;
         role="tooltip"
         [class.is-above]="placement().above"
         [class.fallback-open]="fallbackOpen()"
+        (pointerenter)="enterPopup($event)"
+        (pointerleave)="leavePopup()"
+        [style.max-height.px]="placement().maxHeight"
         [style.left.px]="placement().left"
         [style.top.px]="placement().top"
       >{{ activeDefinition() }}</span>
@@ -71,7 +78,8 @@ let glossaryPopupSequence = 0;
       margin: 0;
       padding: 0;
       border: 0;
-      border-bottom: 1px dotted color-mix(in srgb, var(--neon-cyan) 58%, currentColor);
+      min-block-size: 0;
+      min-inline-size: 0;
       background: transparent;
       color: inherit;
       cursor: help;
@@ -79,18 +87,21 @@ let glossaryPopupSequence = 0;
       font-weight: inherit;
       line-height: inherit;
       text-align: inherit;
-      text-decoration: none;
+      text-decoration-line: underline;
+      text-decoration-style: dotted;
+      text-decoration-color: color-mix(in srgb, var(--neon-cyan) 58%, currentColor);
+      text-decoration-thickness: 1px;
       text-underline-offset: 0.16em;
     }
     .glossary-term:hover,
     .glossary-term:focus-visible,
     .glossary-term[aria-expanded='true'] {
       color: color-mix(in srgb, currentColor 78%, var(--neon-cyan));
-      border-bottom-color: color-mix(in srgb, var(--neon-cyan) 82%, white);
-      outline: none;
+      text-decoration-color: color-mix(in srgb, var(--neon-cyan) 82%, white);
     }
     .glossary-popup {
       position: fixed;
+      inset: auto;
       z-index: 1000;
       display: none;
       width: max-content;
@@ -102,7 +113,7 @@ let glossaryPopupSequence = 0;
       overflow: auto;
       border: 1px solid color-mix(in srgb, var(--border-strong) 58%, var(--neon-cyan));
       border-radius: 0.58rem;
-      background: color-mix(in srgb, var(--surface-elevated) 97%, #0f2444 3%);
+      background: linear-gradient(var(--surface-elevated), var(--surface-elevated)), #16233d;
       box-shadow: 0 0.7rem 1.8rem rgba(0, 0, 0, 0.42);
       color: var(--text-primary);
       font-size: 0.82rem;
@@ -131,90 +142,124 @@ export class CatalogueGlossaryTextComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private longPressTimer: ReturnType<typeof setTimeout> | undefined;
+  private leaveTimer: ReturnType<typeof setTimeout> | undefined;
   private longPressTriggered = false;
+  private anchor: HTMLElement | null = null;
+  private pointerOnTerm = false;
+  private pointerOnPopup = false;
+  private keyboardFocus = false;
+  private pinned = false;
+  private readonly closeFromScroll = () => this.close();
+  private readonly closeFromOutside = (event: PointerEvent) => {
+    const target = event.target;
+    if (target instanceof Node && !this.anchor?.contains(target) && !this.popup?.nativeElement.contains(target)) {
+      this.close();
+    }
+  };
+  private readonly escapeFromDocument = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') this.closeOnEscape(event);
+  };
 
   @ViewChild('popup', { static: false }) private popup?: ElementRef<HTMLElement>;
 
   readonly popupId = `catalogue-glossary-popup-${++glossaryPopupSequence}`;
   readonly text = input.required<string>();
-  readonly hoveredTerm = signal<string | null>(null);
-  readonly pinnedTerm = signal<string | null>(null);
+  /** Raw question title, never DOM text containing a transient definition. */
+  readonly questionTitle = input('');
+  readonly activeIndex = signal<number | null>(null);
   readonly activeDefinition = signal('');
   readonly fallbackOpen = signal(false);
-  readonly placement = signal<GlossaryPopupPlacement>({ left: 0, top: 0, above: true });
+  readonly placement = signal<GlossaryPopupPlacement>({ left: 0, top: 0, above: true, maxHeight: 240 });
   readonly segments = computed(() => splitFinalCatalogueGlossaryText(this.text(), this.i18n.locale()));
 
   constructor() {
-    this.destroyRef.onDestroy(() => {
-      this.cancelLongPress();
-      this.hidePopup();
+    effect(() => {
+      this.text();
+      this.questionTitle();
+      this.i18n.locale();
+      this.preferences.showGlossaryHints();
+      untracked(() => this.close());
     });
+    this.destroyRef.onDestroy(() => this.close());
   }
 
-  /**
-   * If a specialised term is already explained from the question title, do not underline the
-   * same literal term again in that question's description. The description remains plain text.
-   */
   shouldLinkTerm(termText: string): boolean {
-    const host = this.host.nativeElement;
-    if (!host.closest('p')) return true;
-    const card = host.closest('.question-card');
-    const heading = card?.querySelector('.question-card-header h2, .question-card-header h3');
-    if (!heading?.textContent) return true;
-    return !heading.textContent.toLocaleLowerCase().includes(termText.toLocaleLowerCase());
+    return !this.questionTitle().toLocaleLowerCase().includes(termText.toLocaleLowerCase());
   }
 
-  isVisible(termId: string): boolean {
-    return this.hoveredTerm() === termId || this.pinnedTerm() === termId;
+  isVisible(index: number): boolean {
+    return this.activeIndex() === index;
   }
 
-  showHover(termId: string, definition: string, event: Event): void {
-    if (this.pinnedTerm() && this.pinnedTerm() !== termId) return;
-    this.hoveredTerm.set(termId);
-    this.openPopup(definition, event.currentTarget);
+  showHover(index: number, definition: string, event: PointerEvent): void {
+    if (event.pointerType === 'touch' || (this.pinned && !this.isVisible(index))) return;
+    if (!this.activate(index, definition, event.currentTarget)) return;
+    this.pointerOnTerm = true;
+    this.cancelLeave();
   }
 
-  clearHover(termId: string): void {
-    if (this.hoveredTerm() === termId) this.hoveredTerm.set(null);
-    if (!this.pinnedTerm()) this.hidePopup();
+  clearHover(index: number): void {
+    if (!this.isVisible(index)) return;
+    this.pointerOnTerm = false;
+    this.scheduleLeave();
   }
 
-  togglePinned(termId: string, definition: string, event: Event): void {
+  showFocus(index: number, definition: string, event: Event): void {
+    const target = event.currentTarget;
+    if (!(target instanceof HTMLElement) || !target.matches(':focus-visible')) return;
+    if (!this.activate(index, definition, target)) return;
+    this.keyboardFocus = true;
+    this.cancelLeave();
+  }
+
+  clearFocus(index: number): void {
+    if (!this.isVisible(index)) return;
+    this.keyboardFocus = false;
+    this.scheduleLeave();
+  }
+
+  enterPopup(event: PointerEvent): void {
+    if (event.pointerType === 'touch' || this.activeIndex() === null) return;
+    this.pointerOnPopup = true;
+    this.cancelLeave();
+  }
+
+  leavePopup(): void {
+    this.pointerOnPopup = false;
+    this.scheduleLeave();
+  }
+
+  togglePinned(index: number, definition: string, event: Event): void {
     this.cancelLongPress();
     if (this.longPressTriggered) {
       this.longPressTriggered = false;
       return;
     }
-
-    if (this.pinnedTerm() === termId) {
-      this.pinnedTerm.set(null);
-      if (!this.hoveredTerm()) this.hidePopup();
+    if (this.isVisible(index) && this.pinned) {
+      this.close();
       return;
     }
-
-    this.pinnedTerm.set(termId);
-    this.openPopup(definition, event.currentTarget);
+    if (this.activate(index, definition, event.currentTarget)) this.pinned = true;
   }
 
   closeOnEscape(event: Event): void {
-    if (!this.hoveredTerm() && !this.pinnedTerm()) return;
+    if (this.activeIndex() === null) return;
     event.preventDefault();
     event.stopPropagation();
-    this.hoveredTerm.set(null);
-    this.pinnedTerm.set(null);
-    this.hidePopup();
+    this.close();
   }
 
-  startLongPress(termId: string, definition: string, event: PointerEvent): void {
+  startLongPress(index: number, definition: string, event: PointerEvent): void {
+    this.longPressTriggered = false;
     if (event.pointerType !== 'touch') return;
     this.cancelLongPress();
-    this.longPressTriggered = false;
     const target = event.currentTarget;
     this.longPressTimer = setTimeout(() => {
       this.longPressTimer = undefined;
-      this.longPressTriggered = true;
-      this.pinnedTerm.set(termId);
-      this.openPopup(definition, target);
+      if (this.activate(index, definition, target)) {
+        this.longPressTriggered = true;
+        this.pinned = true;
+      }
     }, 450);
   }
 
@@ -225,46 +270,79 @@ export class CatalogueGlossaryTextComponent {
   }
 
   @HostListener('window:resize')
-  @HostListener('window:scroll')
+  @HostListener('window:blur')
   closeOnViewportChange(): void {
-    this.hoveredTerm.set(null);
-    this.pinnedTerm.set(null);
-    this.hidePopup();
+    this.close();
   }
 
-  private openPopup(definition: string, target: EventTarget | null): void {
+  private cancelLeave(): void {
+    if (this.leaveTimer === undefined) return;
+    clearTimeout(this.leaveTimer);
+    this.leaveTimer = undefined;
+  }
+
+  private scheduleLeave(): void {
+    this.cancelLeave();
+    if (this.pinned || this.keyboardFocus || this.pointerOnTerm || this.pointerOnPopup) return;
+    // Brief grace period lets the pointer cross the gap to the tooltip for accessibility.
+    this.leaveTimer = setTimeout(() => {
+      this.leaveTimer = undefined;
+      if (!this.pinned && !this.keyboardFocus && !this.pointerOnTerm && !this.pointerOnPopup) this.close();
+    }, 120);
+  }
+
+  private activate(index: number, definition: string, target: EventTarget | null): boolean {
     const anchor = target instanceof HTMLElement ? target : null;
     const popup = this.popup?.nativeElement;
-    if (!anchor || !popup || !definition) return;
-
+    if (!anchor || !popup || !definition || !anchor.isConnected) return false;
+    if (this.isVisible(index) && this.anchor === anchor) return true;
+    this.close();
+    activeGlossary?.close();
+    activeGlossary = this;
+    this.anchor = anchor;
+    this.activeIndex.set(index);
     this.activeDefinition.set(definition);
     this.placement.set(positionPopup(anchor));
+    const doc = this.host.nativeElement.ownerDocument;
+    doc.addEventListener('scroll', this.closeFromScroll, true);
+    doc.addEventListener('pointerdown', this.closeFromOutside, true);
+    doc.addEventListener('keydown', this.escapeFromDocument);
 
-    const popover = popup as HTMLElement & { showPopover?: () => void; hidePopover?: () => void };
+    const popover = popup as HTMLElement & { showPopover?: () => void };
     if (popover.showPopover) {
-      closeOtherGlossaryPopovers(popup);
       try {
         if (!popup.matches(':popover-open')) popover.showPopover();
         this.fallbackOpen.set(false);
+        return true;
       } catch {
-        this.fallbackOpen.set(true);
+        // The fallback works in browsers without a functioning Popover API.
       }
-      return;
     }
     this.fallbackOpen.set(true);
+    return true;
   }
 
-  private hidePopup(): void {
+  private close(): void {
+    this.cancelLongPress();
+    this.cancelLeave();
+    this.pointerOnTerm = this.pointerOnPopup = this.keyboardFocus = this.pinned = false;
+    this.anchor = null;
+    if (activeGlossary === this) activeGlossary = undefined;
+    const doc = this.host.nativeElement.ownerDocument;
+    doc.removeEventListener('scroll', this.closeFromScroll, true);
+    doc.removeEventListener('pointerdown', this.closeFromOutside, true);
+    doc.removeEventListener('keydown', this.escapeFromDocument);
     const popup = this.popup?.nativeElement;
-    if (!popup) return;
-    const popover = popup as HTMLElement & { hidePopover?: () => void };
-    if (popover.hidePopover) {
+    if (popup) {
+      const popover = popup as HTMLElement & { hidePopover?: () => void };
       try {
-        if (popup.matches(':popover-open')) popover.hidePopover();
+        if (popover.hidePopover && popup.matches(':popover-open')) popover.hidePopover();
       } catch {
-        // Older DOM implementations may not understand :popover-open; the fallback class is enough.
+        // The fallback class is cleared regardless of native popover support.
       }
     }
+    this.activeIndex.set(null);
+    this.activeDefinition.set('');
     this.fallbackOpen.set(false);
   }
 }
@@ -278,22 +356,10 @@ function positionPopup(anchor: HTMLElement): GlossaryPopupPlacement {
   const margin = 8;
   const center = rect.left + rect.width / 2;
   const left = Math.min(viewportWidth - half - margin, Math.max(half + margin, center));
-  const above = rect.top > Math.min(190, viewportHeight * 0.38);
+  const spaceAbove = rect.top - 2 * margin;
+  const spaceBelow = viewportHeight - rect.bottom - 2 * margin;
+  const above = spaceAbove >= 240 || spaceAbove > spaceBelow;
   const top = above ? Math.max(margin, rect.top - margin) : Math.min(viewportHeight - margin, rect.bottom + margin);
-  return { left, top, above };
-}
-
-function closeOtherGlossaryPopovers(current: HTMLElement): void {
-  if (typeof document === 'undefined') return;
-  let open: NodeListOf<HTMLElement>;
-  try {
-    open = document.querySelectorAll<HTMLElement>('.glossary-popup:popover-open');
-  } catch {
-    return;
-  }
-  for (const popup of open) {
-    if (popup === current) continue;
-    const hide = (popup as HTMLElement & { hidePopover?: () => void }).hidePopover;
-    if (hide) hide.call(popup);
-  }
+  const maxHeight = Math.max(32, Math.min(240, above ? spaceAbove : spaceBelow));
+  return { left, top, above, maxHeight };
 }

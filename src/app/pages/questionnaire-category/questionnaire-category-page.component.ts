@@ -104,7 +104,7 @@ import {
                               <header class="question-card-header">
                                 <h3><app-catalogue-glossary-text [text]="catalogueText.practiceLabel(item.practice, profile()?.metadata.sex)" /></h3>
                                 @if (catalogueText.practiceDescription(item.practice); as practiceDescription) {
-                                  <p class="muted"><app-catalogue-glossary-text [text]="practiceDescription" /></p>
+                                  <p class="muted"><app-catalogue-glossary-text [text]="practiceDescription" [questionTitle]="catalogueText.practiceLabel(item.practice, profile()?.metadata.sex)" /></p>
                                 }
                               </header>
                               @for (roleView of item.roles; track roleView.answerKey) {
@@ -135,7 +135,7 @@ import {
                   <header class="question-card-header">
                     <h2><app-catalogue-glossary-text [text]="catalogueText.practiceLabel(item.practice, profile()?.metadata.sex)" /></h2>
                     @if (catalogueText.practiceDescription(item.practice); as practiceDescription) {
-                      <p class="muted"><app-catalogue-glossary-text [text]="practiceDescription" /></p>
+                      <p class="muted"><app-catalogue-glossary-text [text]="practiceDescription" [questionTitle]="catalogueText.practiceLabel(item.practice, profile()?.metadata.sex)" /></p>
                     }
                   </header>
                   @for (roleView of item.roles; track roleView.answerKey) {
