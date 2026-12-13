@@ -6,6 +6,9 @@ import { refineSemanticWeights, explicitContrasts } from './semantic-vector-cali
 import { STYLE_WEIGHTS, APPEARANCE_WEIGHTS } from './semantic-vectors-style';
 import { GROUP_WEIGHTS, refineGroupRole } from './semantic-vectors-groups';
 import { FLUID_EDITORIAL, refineFluidRole } from './semantic-vectors-fluids';
+import { VISIBILITY_WEIGHTS, SETTING_WEIGHTS, refineVisibilityRole } from './semantic-vectors-visibility';
+import { EQUIPMENT_WEIGHTS, EQUIPMENT_TAGS, refineEquipmentRole } from './semantic-vectors-equipment';
+import { BODY_WEIGHTS } from './semantic-vectors-body';
 
 type Practice = (typeof CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices)[number];
 type Role = Practice['roles'][number];
@@ -39,7 +42,8 @@ function roleDirection(role: Role): number {
 }
 
 export function explicitPracticeWeights(practiceId: string): SemanticRoleDefinition['weights'] | undefined {
-  return AFFECTION.get(practiceId)?.weights ?? STYLE_WEIGHTS[practiceId] ?? APPEARANCE_WEIGHTS[practiceId] ?? GROUP_WEIGHTS[practiceId] ?? FLUID_EDITORIAL[practiceId]?.weights;
+  return AFFECTION.get(practiceId)?.weights ?? STYLE_WEIGHTS[practiceId] ?? APPEARANCE_WEIGHTS[practiceId] ?? GROUP_WEIGHTS[practiceId] ?? FLUID_EDITORIAL[practiceId]?.weights
+    ?? VISIBILITY_WEIGHTS[practiceId] ?? SETTING_WEIGHTS[practiceId] ?? EQUIPMENT_WEIGHTS[practiceId] ?? BODY_WEIGHTS[practiceId];
 }
 
 function deriveWeights(practice: Practice, role: Role, signals: Signals): Weights {
@@ -48,6 +52,8 @@ function deriveWeights(practice: Practice, role: Role, signals: Signals): Weight
     const weights: Weights = { ...explicit };
     if (practice.categoryId === 'groups') refineGroupRole(practice.id, role.id, weights);
     if (practice.categoryId === 'fluids') refineFluidRole(practice.id, role.id, weights);
+    if (practice.categoryId === 'exhibitionism') refineVisibilityRole(practice.id, role.id, weights);
+    if (practice.categoryId === 'toys' || practice.categoryId === 'sexual-accessories') refineEquipmentRole(practice.id, role.id, weights);
     // Preserve the distinction between an explicitly absent feature and an unknown feature.
     if (practice.categoryId === 'affection-intimacy') { weights.control = 0; weights.hierarchy = 0; }
     return weights;
@@ -189,7 +195,7 @@ function sharedTags(practice: Practice): readonly string[] {
   const id = practice.id;
   const explicitFluid = FLUID_EDITORIAL[id];
   if (explicitFluid) return explicitFluid.tags;
-  const tags = new Set(AFFECTION.get(id)?.tags ?? []);
+  const tags = new Set([...(AFFECTION.get(id)?.tags ?? []), ...(EQUIPMENT_TAGS[id] ?? [])]);
   const groups: readonly [RegExp, string][] = [
     [/semen|swallowing|creampie|snowballing/, 'semen'],
     [/sexual-fluids-in-food-drink/, 'sexual-fluids'],
@@ -210,9 +216,8 @@ const REQUIRED_GENERAL_PRACTICES: Readonly<Record<string, string>> = {
   'bullet-vibrator': 'vibrator',
   'rabbit-vibrator': 'vibrator',
   'wearable-vibrator': 'vibrator',
-  'realistic-dildo': 'dildo',
-  'glass-dildo': 'dildo',
-  'metal-dildo': 'dildo',
+  'special-material-dildo': 'dildo',
+  'fantasy-shaped-dildo': 'dildo',
   'vibrating-anal-plug': 'anal-plug',
   'butt-plug-tail': 'anal-plug',
   'vibrating-cock-ring': 'cock-ring',

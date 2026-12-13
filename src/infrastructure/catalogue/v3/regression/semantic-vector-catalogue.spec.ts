@@ -9,9 +9,11 @@ import { CATALOGUE_V3_SEMANTIC_DEFINITIONS, CATALOGUE_V3_VECTOR_SOURCE, explicit
 
 describe('complete vector catalogue and live analysis', () => {
   it('replaces legacy signals for the explicitly calibrated categories', () => {
-    const categories = new Set(['affection-intimacy', 'sexual-style', 'clothing-appearance', 'groups', 'fluids']);
+    const categories = new Set(['affection-intimacy', 'sexual-style', 'clothing-appearance', 'groups', 'fluids',
+      'exhibitionism', 'places-settings', 'toys', 'sexual-accessories', 'body-fetishes']);
     const practices = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.filter(p => categories.has(p.categoryId));
     const reviewed = practices.filter(p => explicitPracticeWeights(p.id) !== undefined);
+    expect(practices.filter(p => !explicitPracticeWeights(p.id)).map(p => p.id)).toEqual([]);
     expect(reviewed.length).toBe(practices.length);
     for (const practice of practices.filter(p => p.categoryId === 'affection-intimacy' || p.categoryId === 'sexual-style')) {
       expect(explicitPracticeWeights(practice.id), practice.id).toBeDefined();
@@ -64,12 +66,12 @@ describe('complete vector catalogue and live analysis', () => {
     const analysis = new VectorProfileAnalysis(CATALOGUE_V3_VECTOR_SOURCE);
     const blank = createProfile({ id: 'synthetic', now: '2026-12-13T00:00:00Z' });
     const initial = analysis.prepare(CURRENT_CATALOGUE_SNAPSHOT, blank);
-    const variant = initial.questions.find(q => q.practiceId === 'glass-dildo' && q.roleId === 'use-on-self'
-      && q.scope?.targetSite === 'anal');
-    const general = initial.questions.find(q => q.practiceId === 'dildo' && q.roleId === 'use-on-self'
-      && q.scope?.targetSite === 'anal');
-    const other = initial.questions.find(q => q.practiceId === 'dildo' && q.roleId === 'use-on-self'
-      && q.scope?.targetSite === 'mouth');
+    const variant = initial.questions.find(q => q.practiceId === 'wand-vibrator' && q.roleId === 'use-on-self'
+      && q.scope?.targetSite === 'external-genitals');
+    const general = initial.questions.find(q => q.practiceId === 'vibrator' && q.roleId === 'use-on-self'
+      && q.scope?.targetSite === 'external-genitals');
+    const other = initial.questions.find(q => q.practiceId === 'vibrator' && q.roleId === 'use-on-self'
+      && q.scope?.targetSite === 'nipples');
     if (!variant || !general || !other) throw new Error('Missing specialization test rows');
     expect(variant.requires).toContain(general.key);
     const profile = { ...blank, answers: {
@@ -81,6 +83,18 @@ describe('complete vector catalogue and live analysis', () => {
     expect(result.evidence.find(e => e.question.key === general.key)?.effectivePreference).toBe('depends');
     expect(result.evidence.find(e => e.question.key === other.key)?.effectivePreference).toBe('not-interested');
     expect(profile.answers[general.key]?.preference).toBe('not-interested');
+  });
+
+  it('separates observation, privacy, equipment and body focus', () => {
+    const defs = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
+    expect(defs.find(d => d.practiceId === 'voyeurism' && d.roleId === 'watch')?.weights.exposure).toBe(-1);
+    expect(defs.find(d => d.practiceId === 'voyeurism' && d.roleId === 'be-watched')?.weights.exposure).toBe(1);
+    expect(defs.find(d => d.practiceId === 'private-recording')?.weights).toEqual({ audiovisual: 1, privacy: 1 });
+    expect(defs.find(d => d.practiceId === 'vibrator' && d.roleId === 'use-on-self')?.weights)
+      .toMatchObject({ instrumentality: 1, 'self-exploration': 0.5 });
+    expect(defs.find(d => d.practiceId === 'vibrator' && d.roleId === 'use-on-partner')?.weights.control).toBeUndefined();
+    expect(defs.find(d => d.practiceId === 'feet')?.weights).toEqual({ focus: 1 });
+    expect(defs.find(d => d.practiceId === 'sex-in-hotel')?.weights.publicity).toBeUndefined();
   });
 
   it('distinguishes service, authority, initiative and compersion by actual role', () => {
