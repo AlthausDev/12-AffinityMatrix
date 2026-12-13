@@ -127,7 +127,7 @@ app-settings-page .local-note {
   }
 
   .profile-dashboard .dashboard-category-heading > strong,
-  .profile-dashboard .dashboard-category-copy .dashboard-category-value,
+  .profile-dashboard .dashboard-category-footer .dashboard-category-value,
   .profile-dashboard .dashboard-subcategory-copy span { font-size: 0.9rem; }
 
   .profile-dashboard .dashboard-category-copy strong { font-size: 1rem; line-height: 1.28; }
@@ -239,9 +239,7 @@ app-settings-page .local-note {
     overflow-wrap: anywhere;
   }
 
-  .profile-dashboard .dashboard-category-copy .dashboard-category-value {
-    grid-column: 1 / -1;
-    grid-row: 2;
+  .profile-dashboard .dashboard-category-footer .dashboard-category-value {
     font-size: 0.74rem;
     line-height: 1.2;
     white-space: normal;

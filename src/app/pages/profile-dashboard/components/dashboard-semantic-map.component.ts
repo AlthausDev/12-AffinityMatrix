@@ -23,50 +23,6 @@ import {
       </header>
 
       @if (hasEvidence()) {
-        <section class="semantic-theme-panel" [attr.aria-label]="i18n.t('dashboard.semantic.themes')">
-          <div class="semantic-panel-kicker semantic-dimension-heading">
-            <div>
-              <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.themes') }}</p>
-            </div>
-          </div>
-
-          <div class="semantic-theme-list">
-            @for (entry of themes(); track entry.theme.id) {
-              <div
-                class="semantic-theme"
-                [class.semantic-theme-empty]="entry.evidenceCount === 0"
-                [attr.data-theme]="entry.theme.id"
-              >
-                <div class="semantic-theme-heading">
-                  <div>
-                    <strong>{{ themeLabel(entry) }}</strong>
-                    <small>{{ themeDescription(entry) }}</small>
-                  </div>
-                  @if (entry.evidenceCount > 0) {
-                    <span>{{ entry.score }}% · {{ dimensionAffinityLabel(entry.score) }}</span>
-                  } @else {
-                    <span class="semantic-no-score">{{ text('Sin datos', 'No data') }}</span>
-                  }
-                </div>
-
-                <div class="semantic-spectrum-endpoints" aria-hidden="true">
-                  <span><b>0%</b> {{ text('Sin afinidad', 'No affinity') }}</span>
-                  <span><b>100%</b> {{ text('Afinidad máxima', 'Maximum affinity') }}</span>
-                </div>
-                <div class="semantic-spectrum" role="img" [attr.aria-label]="themeAriaLabel(entry)">
-                  @if (entry.evidenceCount > 0) {
-                    <span class="semantic-spectrum-marker" [style.left.%]="scorePosition(entry.score)" aria-hidden="true"></span>
-                  }
-                </div>
-
-                <div class="semantic-theme-footer">
-                  <small>{{ entry.evidenceCount > 0 ? evidenceLabel(entry.evidenceCount) : text('Sin prácticas respondidas', 'No answered practices') }}</small>
-                </div>
-              </div>
-            }
-          </div>
-        </section>
-
         @if (coordinateMaps().length > 0) {
           <section class="semantic-relative-section" [attr.aria-label]="i18n.t('dashboard.semantic.coordinates')">
             <header class="semantic-relative-heading">
@@ -123,6 +79,101 @@ import {
           </section>
 
         }
+
+        <section class="semantic-highlight-panel" [attr.aria-label]="i18n.t('dashboard.semantic.highlights')">
+          <div class="semantic-panel-kicker semantic-highlight-heading">
+            <div>
+              <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.highlights') }}</p>
+            </div>
+          </div>
+
+          @if (dimensionHighlights().length > 0) {
+            <div class="semantic-highlight-grid">
+              @for (entry of dimensionHighlights(); track entry.dimension; let i = $index) {
+                <article class="semantic-highlight" appPointerGlow [style.--dimension-index]="i">
+                  <div class="semantic-highlight-topline">
+                    <strong>{{ coordinateLabel(entry) }}</strong>
+                    <span>{{ coordinateScore(entry) }}</span>
+                  </div>
+                  <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
+                  <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
+                  <footer class="semantic-highlight-footer">
+                    <small>{{ evidenceLabel(entry.practiceCount) }}</small>
+                    <small>{{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
+                  </footer>
+                </article>
+              }
+            </div>
+          } @else {
+            <p class="semantic-highlight-empty">{{ text('Todavía no hay tendencias destacadas.', 'No highlighted tendencies yet.') }}</p>
+          }
+          @if (otherDimensions().length > 0) {
+            <details class="semantic-dimension-details">
+              <summary>{{ text('Consultar las demás dimensiones', 'View remaining dimensions') }} ({{ otherDimensions().length }})</summary>
+              <p>{{ text('El signo indica qué dirección predomina. Un 0% en estas dimensiones no implica rechazo.', 'The sign indicates which direction predominates. A net 0% in these dimensions does not imply rejection.') }}</p>
+              <div class="semantic-highlight-grid">
+                @for (entry of otherDimensions(); track entry.dimension; let i = $index) {
+                  <article class="semantic-highlight" appPointerGlow [style.--dimension-index]="dimensionHighlights().length + i">
+                    <div class="semantic-highlight-topline">
+                      <strong>{{ coordinateLabel(entry) }}</strong>
+                      <span>{{ coordinateScore(entry) }}</span>
+                    </div>
+                    <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
+                    <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
+                    <footer class="semantic-highlight-footer">
+                      <small>{{ evidenceLabel(entry.practiceCount) }}</small>
+                      <small>{{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
+                    </footer>
+                  </article>
+                }
+              </div>
+            </details>
+          }
+        </section>
+
+        <section class="semantic-theme-panel" [attr.aria-label]="i18n.t('dashboard.semantic.themes')">
+          <div class="semantic-panel-kicker semantic-dimension-heading">
+            <div>
+              <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.themes') }}</p>
+            </div>
+          </div>
+
+          <div class="semantic-theme-list">
+            @for (entry of themes(); track entry.theme.id) {
+              <div
+                class="semantic-theme"
+                [class.semantic-theme-empty]="entry.evidenceCount === 0"
+                [attr.data-theme]="entry.theme.id"
+              >
+                <div class="semantic-theme-heading">
+                  <div>
+                    <strong>{{ themeLabel(entry) }}</strong>
+                    <small>{{ themeDescription(entry) }}</small>
+                  </div>
+                  @if (entry.evidenceCount > 0) {
+                    <span>{{ entry.score }}% · {{ dimensionAffinityLabel(entry.score) }}</span>
+                  } @else {
+                    <span class="semantic-no-score">{{ text('Sin datos', 'No data') }}</span>
+                  }
+                </div>
+
+                <div class="semantic-spectrum-endpoints" aria-hidden="true">
+                  <span><b>0%</b> {{ text('Sin afinidad', 'No affinity') }}</span>
+                  <span><b>100%</b> {{ text('Afinidad máxima', 'Maximum affinity') }}</span>
+                </div>
+                <div class="semantic-spectrum" role="img" [attr.aria-label]="themeAriaLabel(entry)">
+                  @if (entry.evidenceCount > 0) {
+                    <span class="semantic-spectrum-marker" [style.left.%]="scorePosition(entry.score)" aria-hidden="true"></span>
+                  }
+                </div>
+
+                <div class="semantic-theme-footer">
+                  <small>{{ entry.evidenceCount > 0 ? evidenceLabel(entry.evidenceCount) : text('Sin prácticas respondidas', 'No answered practices') }}</small>
+                </div>
+              </div>
+            }
+          </div>
+        </section>
 
         @if (metricPoints().length > 0) {
           <section class="semantic-coordinate-section" [attr.aria-label]="text('Mapa de preferencias', 'Preference map')">
@@ -183,57 +234,6 @@ import {
             }
           </section>
         }
-
-        <section class="semantic-highlight-panel" [attr.aria-label]="i18n.t('dashboard.semantic.highlights')">
-          <div class="semantic-panel-kicker semantic-highlight-heading">
-            <div>
-              <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.highlights') }}</p>
-            </div>
-          </div>
-
-          @if (dimensionHighlights().length > 0) {
-            <div class="semantic-highlight-grid">
-              @for (entry of dimensionHighlights(); track entry.dimension; let i = $index) {
-                <article class="semantic-highlight" appPointerGlow [style.--dimension-index]="i">
-                  <div class="semantic-highlight-topline">
-                    <strong>{{ coordinateLabel(entry) }}</strong>
-                    <span>{{ coordinateScore(entry) }}</span>
-                  </div>
-                  <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
-                  <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
-                  <footer class="semantic-highlight-footer">
-                    <small>{{ evidenceLabel(entry.practiceCount) }}</small>
-                    <small>{{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
-                  </footer>
-                </article>
-              }
-            </div>
-          } @else {
-            <p class="semantic-highlight-empty">{{ text('Todavía no hay tendencias destacadas.', 'No highlighted tendencies yet.') }}</p>
-          }
-          @if (otherDimensions().length > 0) {
-            <details class="semantic-dimension-details">
-              <summary>{{ text('Consultar las demás dimensiones', 'View remaining dimensions') }} ({{ otherDimensions().length }})</summary>
-              <p>{{ text('El signo indica qué dirección predomina. Un 0% en estas dimensiones no implica rechazo.', 'The sign indicates which direction predominates. A net 0% in these dimensions does not imply rejection.') }}</p>
-              <div class="semantic-highlight-grid">
-                @for (entry of otherDimensions(); track entry.dimension; let i = $index) {
-                  <article class="semantic-highlight" appPointerGlow [style.--dimension-index]="dimensionHighlights().length + i">
-                    <div class="semantic-highlight-topline">
-                      <strong>{{ coordinateLabel(entry) }}</strong>
-                      <span>{{ coordinateScore(entry) }}</span>
-                    </div>
-                    <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
-                    <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
-                    <footer class="semantic-highlight-footer">
-                      <small>{{ evidenceLabel(entry.practiceCount) }}</small>
-                      <small>{{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
-                    </footer>
-                  </article>
-                }
-              </div>
-            </details>
-          }
-        </section>
 
       } @else {
         <div class="dashboard-chart-empty semantic-empty">

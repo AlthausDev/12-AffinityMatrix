@@ -62,6 +62,8 @@ export const ES_DASHBOARD_UX_TRANSLATIONS = {
   'dashboard.status.catalogueUnavailable': 'No se ha podido calcular el progreso por categorías.',
   'dashboard.status.noVisibleQuestions': 'No hay preguntas visibles con los ajustes actuales. Puedes revisarlas en Ajustes.',
   'dashboard.status.categoryValue': '{answered}/{total} · {percentage}%',
+  'dashboard.status.categoryAnswered': 'Prácticas respondidas: {answered}/{total}',
+  'dashboard.status.categoryCoverage': 'Cobertura: {percentage}%',
   'dashboard.status.internalVersion': 'Formato local',
 
   'settings.backProfile': '← Perfil',
@@ -178,6 +180,8 @@ export const EN_DASHBOARD_UX_TRANSLATIONS: Readonly<Record<DashboardUxTranslatio
   'dashboard.status.catalogueUnavailable': 'Category progress could not be calculated.',
   'dashboard.status.noVisibleQuestions': 'There are no visible questions with the current settings. You can review them in Settings.',
   'dashboard.status.categoryValue': '{answered}/{total} · {percentage}%',
+  'dashboard.status.categoryAnswered': 'Answered practices: {answered}/{total}',
+  'dashboard.status.categoryCoverage': 'Coverage: {percentage}%',
   'dashboard.status.internalVersion': 'Local format',
 
   'settings.backProfile': '← Profile',

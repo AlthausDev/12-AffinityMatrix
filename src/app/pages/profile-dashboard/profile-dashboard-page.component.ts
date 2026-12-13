@@ -263,9 +263,10 @@ import {
 
             @if (categorySummaries().length > 0) {
               <div class="dashboard-category-bars">
-                @for (summary of categorySummaries(); track summary.category.id) {
+                @for (summary of categorySummaries(); track summary.category.id; let i = $index) {
                   <div
                     class="dashboard-category-row"
+                    [style.--category-index]="i"
                     [attr.data-category-id]="summary.category.id"
                     [class.dashboard-category-row-expanded]="isCategoryExpanded(summary.category.id)"
                     (keydown.escape)="closeCategoryAndReturnFocus($event)"
@@ -273,6 +274,7 @@ import {
                   >
                     <button
                       class="dashboard-category-toggle"
+                      appPointerGlow
                       type="button"
                       [id]="'dashboard-category-toggle-' + summary.category.id"
                       [attr.aria-expanded]="isCategoryExpanded(summary.category.id)"
@@ -281,10 +283,13 @@ import {
                     >
                       <div class="dashboard-category-copy">
                         <strong [title]="catalogueText.categoryLabel(summary.category)">{{ catalogueText.categoryLabel(summary.category) }}</strong>
-                        <span class="dashboard-category-value">{{ i18n.t('dashboard.status.categoryValue', { answered: summary.answered, total: summary.total, percentage: summary.completionPercentage }) }}</span>
                         <span class="dashboard-category-chevron" aria-hidden="true">⌄</span>
                       </div>
-                      <app-completion-progress [value]="summary.completionPercentage" />
+                      <div class="dashboard-category-footer">
+                        <span class="dashboard-category-value">{{ i18n.t('dashboard.status.categoryAnswered', { answered: summary.answered, total: summary.total }) }}</span>
+                        <span class="dashboard-category-value">{{ i18n.t('dashboard.status.categoryCoverage', { percentage: summary.completionPercentage }) }}</span>
+                        <app-completion-progress [value]="summary.completionPercentage" />
+                      </div>
                     </button>
 
                     @if (isCategoryExpanded(summary.category.id)) {

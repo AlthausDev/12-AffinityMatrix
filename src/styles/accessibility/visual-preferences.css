@@ -23,6 +23,7 @@ html[data-visual-effects='reduced'] .profile-row {
 html[data-visual-effects='reduced'] .dashboard-hero::before,
 html[data-visual-effects='reduced'] .dashboard-action::before,
 html[data-visual-effects='reduced'] .semantic-highlight::before,
+html[data-visual-effects='reduced'] .dashboard-category-toggle::before,
 html[data-visual-effects='reduced'] .profile-card::before {
   opacity: 0 !important;
 }
@@ -60,6 +61,7 @@ html[data-visual-effects='reduced'] .button:hover {
   .dashboard-hero::before,
   .dashboard-action::before,
   .semantic-highlight::before,
+  .dashboard-category-toggle::before,
   .profile-card::before {
     opacity: 0 !important;
   }

@@ -19,31 +19,23 @@
 }
 
 .profile-dashboard .dashboard-category-row {
-  --category-accent: #65dfff;
+  --category-accent: hsl(calc(190 + var(--category-index, 0) * 17) 68% 73%);
+  --rank-accent: var(--category-accent);
   position: relative;
   overflow: visible;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--neon-cyan) 24%, var(--border-subtle));
-  border-radius: 0.65rem;
-  background: linear-gradient(145deg, rgba(12, 28, 59, 0.78), rgba(31, 20, 62, 0.78));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 0.55rem 1.35rem rgba(2, 6, 22, 0.16);
+  border: 1px solid color-mix(in srgb, var(--category-accent) 66%, var(--border-subtle));
+  border-radius: 0.62rem;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--category-accent) 7%, rgba(15, 27, 54, 0.72)), rgba(12, 23, 46, 0.58));
   transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
 
-.profile-dashboard .dashboard-category-row:nth-child(6n + 2) { --category-accent: #ad7cff; }
-.profile-dashboard .dashboard-category-row:nth-child(6n + 3) { --category-accent: #ff789f; }
-.profile-dashboard .dashboard-category-row:nth-child(6n + 4) { --category-accent: #ffb563; }
-.profile-dashboard .dashboard-category-row:nth-child(6n + 5) { --category-accent: #56dfbd; }
-.profile-dashboard .dashboard-category-row:nth-child(6n) { --category-accent: #ded76c; }
-
 .profile-dashboard .dashboard-category-row:hover,
+.profile-dashboard .dashboard-category-row:focus-within,
 .profile-dashboard .dashboard-category-row.dashboard-category-row-expanded {
-  border-color: color-mix(in srgb, var(--neon-violet) 46%, var(--neon-cyan));
-  background: linear-gradient(145deg, rgba(18, 45, 85, 0.84), rgba(47, 25, 82, 0.84));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.11),
-    0 0 0.7rem rgba(54, 186, 255, 0.12),
-    0 0 1.1rem rgba(140, 92, 255, 0.09);
+  border-color: var(--category-accent);
+  box-shadow: inset 0 0 0.8rem color-mix(in srgb, var(--category-accent) 9%, transparent),
+    0 0 0.8rem color-mix(in srgb, var(--category-accent) 19%, transparent);
 }
 
 .profile-dashboard .dashboard-category-row.dashboard-category-row-expanded {
@@ -51,11 +43,15 @@
 }
 
 .profile-dashboard .dashboard-category-toggle {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  position: relative;
+  isolation: isolate;
   display: grid;
   width: 100%;
-  grid-template-rows: 1fr auto;
-  gap: 0.48rem;
-  padding: 0.68rem 0.74rem;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  padding: 0.85rem;
   border: 0;
   border-radius: inherit;
   background: transparent;
@@ -65,10 +61,6 @@
   cursor: pointer;
 }
 
-.profile-dashboard .dashboard-category-toggle:hover {
-  background: color-mix(in srgb, var(--category-accent) 5%, rgba(64, 82, 145, 0.08));
-}
-
 .profile-dashboard .dashboard-category-toggle:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--category-accent) 72%, white);
   outline-offset: -2px;
@@ -76,10 +68,9 @@
 
 .profile-dashboard .dashboard-category-copy {
   display: grid;
-  height: 100%;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: 1fr auto;
-  align-items: center;
+  align-items: start;
+  align-self: start;
   gap: 0.25rem 0.5rem;
 }
 
@@ -100,13 +91,24 @@
   color: color-mix(in srgb, var(--text-primary) 88%, var(--category-accent));
 }
 
-.profile-dashboard .dashboard-category-copy .dashboard-category-value {
-  grid-column: 1 / -1;
-  grid-row: 2;
+.profile-dashboard .dashboard-category-footer {
+  display: grid;
+  align-self: end;
+  gap: 0.16rem;
+  min-width: 0;
+}
+
+.profile-dashboard .dashboard-category-footer .dashboard-category-value {
+  display: block;
   color: var(--text-secondary);
   font-size: 0.7rem;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+}
+
+.profile-dashboard .dashboard-category-footer app-completion-progress {
+  margin-top: 0.24rem;
 }
 
 .profile-dashboard .dashboard-category-chevron {
@@ -143,7 +145,7 @@
   overscroll-behavior: contain;
   box-sizing: border-box;
   padding: 0.36rem;
-  border: 1px solid color-mix(in srgb, var(--neon-violet) 38%, var(--border-subtle));
+  border: 1px solid color-mix(in srgb, var(--category-accent) 66%, var(--border-subtle));
   border-radius: 0.62rem;
   background: rgba(7, 15, 37, 0.98);
   box-shadow: 0 0.8rem 2rem rgba(1, 4, 16, 0.42), 0 0 1rem rgba(140, 92, 255, 0.12);
@@ -229,6 +231,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .profile-dashboard .dashboard-category-row,
   .profile-dashboard .dashboard-subcategory-row {
     transition: none;
   }

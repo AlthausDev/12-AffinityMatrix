@@ -40,19 +40,20 @@
 }
 
 .profile-dashboard .dashboard-semantic-card > .semantic-highlight-panel {
-  order: 1;
+  order: 2;
   margin-top: 0;
   background:
     linear-gradient(145deg, rgba(18, 38, 76, 0.56), rgba(48, 24, 70, 0.48));
 }
 
 .profile-dashboard .dashboard-semantic-card > .semantic-theme-panel {
-  order: 2;
+  order: 3;
   margin-top: 0.78rem;
 }
 
 .profile-dashboard .dashboard-semantic-card > .semantic-relative-section {
-  order: 3;
+  order: 1;
+  margin-top: 0;
 }
 
 .profile-dashboard .dashboard-semantic-card > .semantic-coordinate-section {
