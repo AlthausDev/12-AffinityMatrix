@@ -1,10 +1,10 @@
 .profile-dashboard {
   /* Shared visual contract for dimension and category cards. */
-  --dashboard-accent-card-radius: 0.62rem;
-  --dashboard-accent-card-border-strength: 66%;
-  --dashboard-accent-card-surface-strength: 7%;
-  --dashboard-accent-card-surface-start: rgba(15, 27, 54, 0.72);
-  --dashboard-accent-card-surface-end: rgba(12, 23, 46, 0.58);
+  --dashboard-accent-card-radius: var(--accent-card-radius);
+  --dashboard-accent-card-border-strength: var(--accent-card-border-strength);
+  --dashboard-accent-card-surface-strength: var(--accent-card-surface-strength);
+  --dashboard-accent-card-surface-start: var(--accent-card-surface-start);
+  --dashboard-accent-card-surface-end: var(--accent-card-surface-end);
   position: relative;
   isolation: isolate;
   width: min(100% - 2rem, 68rem);

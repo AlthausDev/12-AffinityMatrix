@@ -35,3 +35,7 @@ Revisited all 152 unipolar band entries and 22 directional entries in both local
 ### Subtle directional readings
 
 Replaced the repetitive generic signed readings below absolute 60% with 66 individually written bilingual entries (11 dimensions, two poles, three bands). The weakest band explicitly reflects the small net difference without implying strong affinity, balanced underlying preferences or evidence sufficiency. Existing zero, missing, high and very-high states, score bands and calculation semantics are unchanged. Regressions cover all entries and the reported exposure, familiarity, purpose and exclusivity examples.
+
+### Catalogue and relative-trend presentation
+
+Removed redundant center labels from relative axes; retained center marks, summary, evidence and accessible descriptions. Streamlined the category header and kept full consent, unanswered-question and historical-answer information in an accessible native disclosure, with actual errors and version warnings visible. Category cards use shared accent-surface tokens, the existing pointer-glow directive, keyboard focus and reduced-motion/forced-colors behavior. Removed the old global important surface override only for category cards; subcategory and hidden-state styling remain unchanged. Extracted category-page CSS to its component-owned file. Category descriptions and analytical behavior are unchanged.

@@ -1,4 +1,10 @@
 :root {
+  /* Shared accent surfaces for dashboard and questionnaire cards. */
+  --accent-card-radius: 0.62rem;
+  --accent-card-border-strength: 66%;
+  --accent-card-surface-strength: 7%;
+  --accent-card-surface-start: rgba(15, 27, 54, 0.72);
+  --accent-card-surface-end: rgba(12, 23, 46, 0.58);
   color-scheme: dark;
   --surface-page: #070b1c;
   --surface-page-gradient:

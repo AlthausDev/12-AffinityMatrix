@@ -46,7 +46,6 @@ import {
                     <div class="semantic-relative-axis">
                       <div class="semantic-relative-labels" aria-hidden="true">
                         <strong>{{ axisLabel(entry.map.x, 'low') }}</strong>
-                        <span>{{ i18n.t('dashboard.semantic.coordinatesCenter') }}</span>
                         <strong>{{ axisLabel(entry.map.x, 'high') }}</strong>
                       </div>
                       <div class="semantic-relative-rail" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.x, entry.map.x, canCompare(entry.map.x, entry.xHasAffinity))">
@@ -61,7 +60,6 @@ import {
                     <div class="semantic-relative-axis">
                       <div class="semantic-relative-labels" aria-hidden="true">
                         <strong>{{ axisLabel(entry.map.y, 'low') }}</strong>
-                        <span>{{ i18n.t('dashboard.semantic.coordinatesCenter') }}</span>
                         <strong>{{ axisLabel(entry.map.y, 'high') }}</strong>
                       </div>
                       <div class="semantic-relative-rail semantic-relative-rail-secondary" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.y, entry.map.y, canCompare(entry.map.y, entry.yHasAffinity))">

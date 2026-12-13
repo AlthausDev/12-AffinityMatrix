@@ -75,7 +75,6 @@ html[data-font-scale='extra-large'] .profile-dashboard {
 .profile-dashboard .semantic-scale-anchors small,
 .profile-dashboard .semantic-scale-formula,
 .profile-dashboard .semantic-relative-labels strong,
-.profile-dashboard .semantic-relative-labels span,
 .profile-dashboard .semantic-highlight-diagnosis {
   font-size: var(--a11y-dashboard-micro);
 }

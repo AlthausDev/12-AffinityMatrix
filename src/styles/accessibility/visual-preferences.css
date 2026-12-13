@@ -23,6 +23,7 @@ html[data-visual-effects='reduced'] .profile-row {
 html[data-visual-effects='reduced'] .dashboard-hero::before,
 html[data-visual-effects='reduced'] .dashboard-action::before,
 html[data-visual-effects='reduced'] .semantic-highlight::before,
+html[data-visual-effects='reduced'] .categories-page .category-card::before,
 html[data-visual-effects='reduced'] .dashboard-category-toggle::before,
 html[data-visual-effects='reduced'] .dashboard-subcategory-row::before,
 html[data-visual-effects='reduced'] .profile-card::before {

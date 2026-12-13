@@ -70,7 +70,7 @@
 
 .profile-dashboard .semantic-relative-labels {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.25rem;
   align-items: end;
   min-width: 0;
@@ -82,11 +82,6 @@
   overflow-wrap: anywhere;
 }
 
-.profile-dashboard .semantic-relative-labels span {
-  color: var(--text-secondary);
-  font-size: 0.5rem;
-  text-align: center;
-}
 
 .profile-dashboard .semantic-relative-labels strong:last-child {
   text-align: right;
