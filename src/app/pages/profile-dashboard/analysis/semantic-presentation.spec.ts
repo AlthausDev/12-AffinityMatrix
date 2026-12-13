@@ -76,12 +76,18 @@ describe('semantic presentation', () => {
     expect(resolveMetricPoint([], null)).toBeNull();
   });
 
-  it('limits the map to eight dimensions and orders them independently of input order', () => {
-    const entries = (['affectivity', 'sensuality', 'exploration', 'fantasy', 'setting',
-      'reciprocity', 'play', 'focus', 'food', 'privacy'] as const).map((id, i) => dimension(id, 90 - i));
+  it('limits the map to twelve dimensions, preserving conceptual diversity and deterministic order', () => {
+    const ids = ['affectivity', 'sensuality', 'exploration', 'fantasy', 'setting',
+      'reciprocity', 'play', 'focus', 'food', 'privacy', 'hierarchy', 'plurality',
+      'vulnerability', 'intimacy', 'physicality'] as const;
+    const entries = ids.map((id, i) => dimension(id, 90 - i));
     const points = selectMetricMapPoints(entries);
-    expect(points).toHaveLength(8);
+    expect(points).toHaveLength(12);
+    expect(points.map(point => point.dimension)).toEqual(ids.slice(0, 12));
+    expect(new Set(points.map(point => point.dimension)).size).toBe(12);
     expect(selectMetricMapPoints([...entries].reverse())).toEqual(points);
+    expect(selectDimensionHighlights(entries)).toHaveLength(10);
+    expect(selectMetricMapPoints(entries.slice(0, 3))).toHaveLength(3);
   });
 
   it('shows vector-only results and distinguishes measured zero from missing data', () => {

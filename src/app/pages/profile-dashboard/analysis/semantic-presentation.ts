@@ -129,7 +129,7 @@ function highlightRelevance(entry: DimensionResult): number {
   return (Math.abs(entry.score ?? 0) + 0.15 * (entry.selectivity ?? 0)) * support;
 }
 
-export function selectDimensionHighlights(dimensions: readonly DimensionResult[]): readonly DimensionResult[] {
+export function selectDimensionHighlights(dimensions: readonly DimensionResult[], limit = 10): readonly DimensionResult[] {
   const ranked = dimensions.filter(d => d.score !== null && Math.abs(d.score) >= 0.5)
     .sort((a, b) => highlightRelevance(b) - highlightRelevance(a) || a.dimension.localeCompare(b.dimension));
   const selected: DimensionResult[] = [];
@@ -144,7 +144,7 @@ export function selectDimensionHighlights(dimensions: readonly DimensionResult[]
     }
   }
   // With sparse profiles, fill the remaining slots rather than hiding actual results.
-  return [...selected, ...deferred].slice(0, 10);
+  return [...selected, ...deferred].slice(0, limit);
 }
 
 /** A relative comparison is meaningful only if both families have answered evidence. */
@@ -171,11 +171,12 @@ export function selectMetricMapPoints(dimensions: readonly DimensionResult[]): r
   const eligible = dimensions.filter(d => !DIMENSION_COPY[d.dimension].poles
     && d.score !== null && d.amplitude !== null && d.selectivity !== null
     && [d.score, d.amplitude, d.selectivity].every(v => v !== null && Number.isFinite(v) && v >= 0 && v <= 100 + 1e-8));
-  const ranked = selectDimensionHighlights(eligible);
+  const limit = 12;
+  const ranked = selectDimensionHighlights(eligible, limit);
   const selected = new Set(ranked.map(d => d.dimension));
   const remaining = eligible.filter(d => !selected.has(d.dimension))
     .sort((a, b) => b.practiceCount - a.practiceCount || a.dimension.localeCompare(b.dimension));
-  return [...ranked, ...remaining].slice(0, 8).map(d => ({
+  return [...ranked, ...remaining].slice(0, limit).map(d => ({
     dimension: d.dimension,
     affinity: d.score ?? 0, amplitude: d.amplitude ?? 0, selectivity: d.selectivity ?? 0,
   }));

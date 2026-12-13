@@ -438,6 +438,10 @@
 .profile-dashboard [data-metric-index='6'] { --metric-color: #8baeff; }
 .profile-dashboard [data-metric-index='7'] { --metric-color: #ffa27d; }
 .profile-dashboard [data-metric-index='8'] { --metric-color: #e58bdb; }
+.profile-dashboard [data-metric-index='9'] { --metric-color: #c8e879; }
+.profile-dashboard [data-metric-index='10'] { --metric-color: #ff7777; }
+.profile-dashboard [data-metric-index='11'] { --metric-color: #46c5b2; }
+.profile-dashboard [data-metric-index='12'] { --metric-color: #e6c6ab; }
 
 .profile-dashboard .semantic-metric-chip[aria-pressed='true'] {
   color: var(--text-primary);
@@ -449,14 +453,16 @@
 .profile-dashboard .semantic-metric-point {
   display: grid;
   place-items: center;
-  min-width: 1.15rem;
-  min-height: 1.15rem;
+  box-sizing: border-box;
+  min-width: 1.35rem;
+  min-height: 1.35rem;
+  border: 1px solid var(--metric-color, #c1a0ff);
   border-radius: 0.24rem;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 750;
   font-variant-numeric: tabular-nums;
-  background: var(--metric-color, #c1a0ff);
-  color: #10152c;
+  background: color-mix(in srgb, var(--metric-color, #c1a0ff) 9%, transparent);
+  color: var(--metric-color, #c1a0ff);
 }
 
 .profile-dashboard .semantic-metric-card {
@@ -514,18 +520,19 @@
 .profile-dashboard .semantic-metric-point {
   position: absolute;
   transform: translate(-50%, 50%);
-  width: 1.25rem;
-  height: 1.25rem;
+  width: 1.4rem;
+  height: 1.4rem;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--metric-color, #c1a0ff) 70%, white);
-  opacity: 0.86;
+  border: 1px solid var(--metric-color, #c1a0ff);
+  opacity: 0.95;
   cursor: pointer;
 }
 .profile-dashboard .semantic-metric-point.is-selected {
   z-index: 2;
   opacity: 1;
-  border-color: #fff;
-  box-shadow: 0 0 0 2px var(--metric-color, #c1a0ff), 0 0 0.8rem var(--metric-color, #c1a0ff);
+  border-color: var(--metric-color, #c1a0ff);
+  background: color-mix(in srgb, var(--metric-color, #c1a0ff) 18%, transparent);
+  box-shadow: 0 0 0 1px var(--metric-color, #c1a0ff), 0 0 0.65rem color-mix(in srgb, var(--metric-color, #c1a0ff) 60%, transparent);
 }
 .profile-dashboard .semantic-metric-point:hover,
 .profile-dashboard .semantic-metric-point:focus-visible { z-index: 3; opacity: 1; outline: 2px solid white; outline-offset: 2px; }
@@ -589,6 +596,7 @@
 }
 
 @media (forced-colors: active) {
+  .profile-dashboard .semantic-metric-index,
   .profile-dashboard .semantic-metric-point { border-color: CanvasText; background: Canvas; color: CanvasText; opacity: 1; }
   .profile-dashboard .semantic-metric-point.is-selected { border-color: Highlight; background: Highlight; color: HighlightText; forced-color-adjust: none; }
 }
