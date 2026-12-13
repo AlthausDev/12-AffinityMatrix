@@ -20,10 +20,14 @@ export const BIPOLAR_DIMENSIONS: ReadonlySet<SemanticDimension> = new Set([
 
 export const SEMANTIC_MODEL_VERSION = 1;
 
+const DIMENSION_INDEX: ReadonlyMap<SemanticDimension, number> = new Map(
+  SEMANTIC_DIMENSIONS.map((dimension, index) => [dimension, index]),
+);
+
 /** A sparse editorial definition must be reviewed before its omitted coordinates mean zero. */
 export function createSemanticVector(weights: SemanticWeights): SemanticVector {
   for (const id of Object.keys(weights)) {
-    if (!SEMANTIC_DIMENSIONS.some(dimension => dimension === id)) {
+    if (!DIMENSION_INDEX.has(id as SemanticDimension)) {
       throw new Error('Unknown semantic dimension: ' + id);
     }
   }
@@ -33,7 +37,8 @@ export function createSemanticVector(weights: SemanticWeights): SemanticVector {
 }
 
 export function semanticWeight(vector: SemanticVector, dimension: SemanticDimension): number {
-  const value = vector[SEMANTIC_DIMENSIONS.indexOf(dimension)];
+  const index = DIMENSION_INDEX.get(dimension);
+  const value = index === undefined ? undefined : vector[index];
   if (value === undefined) throw new Error('Missing semantic coordinate: ' + dimension);
   return value;
 }

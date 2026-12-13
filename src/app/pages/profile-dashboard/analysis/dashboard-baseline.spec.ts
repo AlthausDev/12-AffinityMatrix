@@ -95,5 +95,5 @@ describe('0.4 synthetic calculation baseline', () => {
       }));
     }
     expect(Object.keys(full.answers).length).toBe(index);
-  });
+  }, 30_000); // Informational benchmark also runs under coverage instrumentation.
 });

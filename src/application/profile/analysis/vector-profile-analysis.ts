@@ -1,5 +1,5 @@
 import { CatalogueSnapshot } from '../../../domain/catalogue/models/catalogue-snapshot';
-import { SEMANTIC_DIMENSIONS, createSemanticVector } from '../../../domain/catalogue/models/semantic-vector';
+import { SEMANTIC_DIMENSIONS, SemanticVector, createSemanticVector } from '../../../domain/catalogue/models/semantic-vector';
 import { Profile } from '../../../domain/profile/models/profile';
 import { AnswerKey, AnswerScope, EXPERIENCE_CONTEXT_VALUES, ExperienceContext, createAnswerKey } from '../../../domain/profile/models/profile-answer';
 import { SemanticRoleDefinition, SemanticVectorSource } from '../../catalogue/semantic-vector-source';
@@ -28,6 +28,11 @@ export interface DimensionMaterialization {
   readonly result: WeightedResult;
 }
 
+interface CompiledDefinition {
+  readonly definition: SemanticRoleDefinition;
+  readonly vector: SemanticVector;
+}
+
 export class VectorProfileAnalysis {
   constructor(
     private readonly source: SemanticVectorSource,
@@ -44,16 +49,17 @@ export class VectorProfileAnalysis {
         for (const item of practice.roles) {
           // Explicitly answered soft-filtered variants remain evidence; hidden unanswered variants do not.
           if (item.filtered && !item.answer) continue;
-          const definition = definitions.get(createAnswerKey(practice.practice.id, item.role.id))
+          const compiled = definitions.get(createAnswerKey(practice.practice.id, item.role.id))
             ?? definitions.get(practice.practice.id);
-          if (!definition) {
+          if (!compiled) {
             unreviewedKeys.push(item.answerKey);
             continue;
           }
+          const { definition, vector } = compiled;
           questions.push({
             key: item.answerKey, practiceId: practice.practice.id, roleId: item.role.id,
             ...(item.scope ? { scope: item.scope } : {}),
-            vector: createSemanticVector(definition.weights), tags: definition.tags,
+            vector, tags: definition.tags,
             ...(definition.contrasts ? { contrasts: definition.contrasts } : {}),
             ...(definition.risk !== undefined ? { risk: definition.risk } : {}),
             ...(definition.extremity !== undefined ? { extremity: definition.extremity } : {}),
@@ -67,8 +73,8 @@ export class VectorProfileAnalysis {
     return { questions, unreviewedKeys, evidence: resolveSemanticEvidence(questions, profile.answers) };
   }
 
-  private indexDefinitions(snapshot: CatalogueSnapshot): ReadonlyMap<string, SemanticRoleDefinition> {
-    const index = new Map<string, SemanticRoleDefinition>();
+  private indexDefinitions(snapshot: CatalogueSnapshot): ReadonlyMap<string, CompiledDefinition> {
+    const index = new Map<string, CompiledDefinition>();
     const practices = new Map(snapshot.catalogue.practices.map(practice => [practice.id, practice]));
     for (const definition of this.source.getDefinitions()) {
       const practice = practices.get(definition.practiceId);
@@ -77,13 +83,13 @@ export class VectorProfileAnalysis {
       }
       const key = definition.roleId === undefined ? definition.practiceId : createAnswerKey(definition.practiceId, definition.roleId);
       if (index.has(key)) throw new Error('Duplicate semantic definition: ' + key);
-      createSemanticVector(definition.weights);
+      const vector = createSemanticVector(definition.weights);
       for (const requirement of definition.requires ?? []) {
         if (!practices.get(requirement.practiceId)?.roles.some(role => role.id === requirement.roleId)) {
           throw new Error('Orphan semantic requirement: ' + requirement.practiceId);
         }
       }
-      index.set(key, definition);
+      index.set(key, { definition, vector });
     }
     return index;
   }
