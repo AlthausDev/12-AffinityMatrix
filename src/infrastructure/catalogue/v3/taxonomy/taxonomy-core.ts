@@ -31,71 +31,71 @@ const subcategory = (
 export const CATALOGUE_V3_SUBCATEGORIES: readonly CatalogueSubcategorySeed[] = [
   subcategory(
     'affectionate-contact', 'affection-intimacy', 'Affection & closeness', 'Afecto y cercanía',
-    'Everyday affection, tender contact and ways of feeling physically close.',
-    'Afecto cotidiano, contacto tierno y formas de sentirse físicamente cerca.', 0,
+    "Small affectionate gestures, tender touch and the warmth of feeling close.",
+    "Pequeños gestos de cariño, caricias tiernas y la calidez de sentirse cerca.", 0,
     ['kissing', 'making-out', 'verbal-affection', 'holding-hands', 'hair-stroking', 'face-caressing', 'back-rubs', 'skin-to-skin-contact', 'cuddling', 'spooning'],
   ),
   subcategory(
     'shared-intimacy', 'affection-intimacy', 'Shared intimacy', 'Intimidad compartida',
-    'Relaxed situations and activities centred on sharing private physical closeness.',
-    'Situaciones y actividades relajadas centradas en compartir cercanía física e intimidad.', 1,
+    "Quiet moments of closeness, shared comfort and private time together.",
+    "Momentos de calma, cercanía y comodidad compartidos en la intimidad.", 1,
     ['sleeping-naked-together', 'showering-together', 'bathing-together', 'sensual-massage'],
   ),
 
   subcategory(
     'sexual-tone-atmosphere', 'sexual-style', 'Tone & atmosphere', 'Tono y ambiente',
-    'The emotional energy, mood and interpersonal tone that shape a sexual encounter.',
-    'La energía emocional, el ambiente y el tono interpersonal que dan forma al encuentro sexual.', 0,
+    "Romance, humour, passion and the emotional tone of an encounter.",
+    "Romanticismo, humor, pasión y el tono emocional que da carácter al encuentro.", 0,
     ['romantic-sex', 'passionate-sex', 'playful-sex', 'competitive-sex', 'eye-contact'],
   ),
   subcategory(
     'sexual-rhythm-timing', 'sexual-style', 'Rhythm & timing', 'Ritmo y momento',
-    'Preferences about pace, duration, foreplay and when sex fits into the moment.',
-    'Preferencias sobre velocidad, duración, preliminares y el momento en que surge el sexo.', 1,
+    "Taking your time or preferring a shorter encounter, including duration, foreplay and timing.",
+    "Ir sin prisas o preferir un encuentro breve: duración, preliminares y el momento elegido.", 1,
     ['slow-sex', 'quickies', 'extended-foreplay', 'morning-sex', 'sleepy-sex'],
   ),
 
   subcategory(
     'clothing-nudity', 'clothing-appearance', 'Clothing & nudity', 'Vestimenta y desnudez',
-    'How much clothing remains on and how nudity itself contributes to the sexual presentation.',
-    'Cuánta ropa permanece puesta y cómo la propia desnudez forma parte de la presentación sexual.', 0,
+    "Preferences about remaining clothed, partial nudity and full nudity.",
+    "Preferencias por mantener la ropa puesta, la desnudez parcial o la completa.", 0,
     ['clothed-sex', 'partial-nudity', 'full-nudity'],
   ),
   subcategory(
     'lingerie-intimate-styling', 'clothing-appearance', 'Lingerie & intimate styling', 'Lencería y estilismo íntimo',
-    'Lingerie and fitted garments chosen to shape a deliberately intimate or seductive look.',
-    'Lencería y prendas ajustadas elegidas para crear una estética deliberadamente íntima o seductora.', 1,
+    "The appearance of lingerie and fitted garments, from delicate fabrics to carefully chosen details.",
+    "La estética de la lencería y las prendas ajustadas, desde los tejidos delicados hasta los detalles más cuidados.", 1,
     ['lingerie', 'stockings', 'thigh-highs', 'garter-belts', 'corsets', 'bodysuits', 'lace-clothing', 'silk-satin'],
   ),
   subcategory(
     'fetish-materials-accessories', 'clothing-appearance', 'Fetish materials & accessories', 'Materiales y accesorios fetichistas',
-    'Distinctive materials, footwear and accessories whose texture or visual language is part of the attraction.',
-    'Materiales, calzado y accesorios distintivos cuya textura o lenguaje visual forma parte del atractivo.', 2,
+    "Distinctive textures, materials, footwear and accessories with their own visual character.",
+    "Texturas, materiales, calzado y accesorios con una estética propia.", 2,
     ['high-heels', 'boots', 'leather-clothing', 'latex-clothing', 'pvc-clothing', 'harnesses-fashion', 'chokers', 'collars-fashion', 'masks', 'gloves'],
   ),
   subcategory(
     'looks-roles-expression', 'clothing-appearance', 'Looks, roles & expression', 'Estética, roles y expresión',
-    'Outfits and body presentation used to evoke a persona, archetype, style or deliberately different appearance.',
-    'Conjuntos y presentación corporal usados para evocar una personalidad, arquetipo, estilo o apariencia deliberadamente distinta.', 3,
+    "Different looks and outfits that express a style, role or imagined identity.",
+    "Distintas apariencias y conjuntos que expresan un estilo, un papel o una identidad imaginada.", 3,
     ['suits', 'uniforms', 'sportswear', 'cosplay', 'cross-dressing', 'body-paint'],
   ),
 
   subcategory(
     'masturbation-modes', 'manual-masturbation', 'Solo & shared masturbation', 'Masturbación individual y compartida',
-    'Ways of masturbating alone, alongside a partner or while watching and being watched.',
-    'Formas de masturbarse a solas, junto a la pareja o dentro de una dinámica de mirar y ser observado/a.', 0,
+    "Masturbation alone or with a partner, including watching and being watched by agreement.",
+    "Masturbación a solas o en compañía, incluida la observación acordada.", 0,
     ['solo-masturbation', 'hands-free-masturbation', 'masturbating-together', 'watch-partner-masturbate'],
   ),
   subcategory(
     'touch-guidance', 'manual-masturbation', 'Touch & guidance', 'Tacto y guía',
-    'Partnered touch where clothing, gradual access or actively guiding the other person shapes the interaction.',
-    'Tacto en pareja donde la ropa, el acceso gradual o guiar activamente a la otra persona forman parte de la interacción.', 1,
+    "Preferences around touch over or under clothing, and guiding a partner's touch.",
+    "Preferencias sobre el contacto por encima o debajo de la ropa y la guía de las caricias de la pareja.", 1,
     ['guided-touch', 'touching-over-clothes', 'touching-under-clothes'],
   ),
   subcategory(
     'manual-genital-anal-stimulation', 'manual-masturbation', 'Genital & anal manual stimulation', 'Estimulación manual genital y anal',
-    'Hands and fingers used directly for genital or anal sexual stimulation, including mutual manual stimulation.',
-    'Uso directo de manos y dedos para la estimulación sexual genital o anal, incluida la estimulación manual mutua.', 2,
+    "Manual genital or anal stimulation, including mutual forms.",
+    "Estimulación manual genital o anal, incluidas las formas mutuas.", 2,
     ['mutual-handjobs', 'handjob', 'vulva-hand-stimulation', 'clitoral-stimulation', 'fingering-vaginal', 'fingering-anal'],
   ),
   subcategory(
@@ -145,8 +145,8 @@ export const CATALOGUE_V3_SUBCATEGORIES: readonly CatalogueSubcategorySeed[] = [
 
   subcategory(
     'positions-face-to-face-close', 'sexual-positions', 'Face-to-face & close contact', 'Cara a cara y cercanía',
-    'Positions built around facing each other, close torso contact or compact seated and lying arrangements.',
-    'Posturas centradas en estar cara a cara, mantener contacto cercano del torso o colocarse de forma compacta sentados o tumbados.', 0,
+    "Face-to-face positions and those characterised by physical closeness.",
+    "Posturas cara a cara y aquellas en las que destaca la cercanía física.", 0,
     ['missionary', 'side-by-side-face-to-face', 'kneeling-face-to-face', 'seated-penetration', 'lotus-position'],
   ),
   subcategory(
@@ -256,8 +256,8 @@ export const CATALOGUE_V3_SUBCATEGORIES: readonly CatalogueSubcategorySeed[] = [
   ),
   subcategory(
     'body-hair-scent-sweat', 'body-fetishes', 'Body hair, scent & sweat', 'Vello corporal, olor y sudor',
-    'Body-focused attraction where natural hair, armpits, scent or sweat are meaningful parts of the sensory appeal.',
-    'Atracción corporal donde el vello natural, las axilas, el olor o el sudor forman una parte significativa del atractivo sensorial.', 4,
+    "Natural body hair, scent and sweat as distinct sensory interests.",
+    "Vello corporal, olor natural y sudor como intereses sensoriales diferenciados.", 4,
     ['body-hair', 'armpits', 'body-scent', 'sweat'],
   ),
   subcategory(
@@ -344,14 +344,14 @@ export const CATALOGUE_V3_SUBCATEGORIES: readonly CatalogueSubcategorySeed[] = [
 
   subcategory(
     'places-home-everyday', 'places-settings', 'Home & everyday spaces', 'Espacios cotidianos del hogar',
-    'Familiar domestic settings where the room, surface or water changes the physical context of sex without making social exposure central.',
-    'Entornos domésticos familiares donde la estancia, la superficie o el agua cambian el contexto físico del sexo sin convertir la exposición social en el elemento central.', 0,
+    "Familiar spaces at home and their role in intimate preferences.",
+    "Los espacios familiares del hogar y su papel en las preferencias íntimas.", 0,
     ['sex-in-shower', 'sex-in-bath', 'sex-in-kitchen', 'sex-on-sofa', 'sex-on-floor'],
   ),
   subcategory(
     'places-away-secluded', 'places-settings', 'Away from home & secluded settings', 'Fuera de casa y entornos apartados',
-    'Private or secluded settings away from the usual domestic space, where novelty, improvisation or a change of environment matters.',
-    'Entornos privados o apartados fuera del espacio doméstico habitual, donde importan la novedad, la improvisación o el cambio de ambiente.', 1,
+    "Settings away from home, including secluded or private places.",
+    "Escenarios fuera de casa, incluidos los lugares apartados o reservados.", 1,
     ['sex-in-car', 'sex-in-hotel', 'sex-outdoors-private'],
   ),
   subcategory(

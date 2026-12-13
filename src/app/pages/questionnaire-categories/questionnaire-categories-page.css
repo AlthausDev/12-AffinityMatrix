@@ -77,7 +77,7 @@
   border: 1px solid transparent;
   border-radius: var(--accent-card-radius);
   background:
-    linear-gradient(155deg, color-mix(in srgb, var(--surface-page) 45%, #263954), color-mix(in srgb, var(--surface-page) 54%, #302744)) padding-box,
+    linear-gradient(155deg, #223451, #292741) padding-box,
     var(--primary-action-border-gradient) border-box;
   transition: border-color 180ms ease, box-shadow 220ms ease;
 }

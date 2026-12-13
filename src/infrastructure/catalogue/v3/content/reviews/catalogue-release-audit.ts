@@ -365,20 +365,20 @@ const CATEGORY_COPY: Readonly<Record<string, Partial<CatalogueCategorySeed>>> = 
   toys: {
     en: 'Sex toys',
     es: 'Juguetes sexuales',
-    descriptionEn: 'Vibrators, dildos, anal toys, strap-ons and other purpose-made sexual toys.',
-    descriptionEs: 'Vibradores, dildos, juguetes anales, strap-ons y otros juguetes diseñados para uso sexual.',
+    descriptionEn: 'Vibrators, dildos, anal toys and strap-ons: explore the different types of purpose-made sex toys.',
+    descriptionEs: 'Vibradores, dildos, juguetes anales y strap-ons: explora los distintos tipos de juguetes sexuales.',
   },
   'sexual-accessories': {
     en: 'Accessories, objects & equipment',
     es: 'Accesorios, objetos y equipamiento',
-    descriptionEn: 'Masturbators, pumps, sensation tools, machines, positioning equipment and improvised objects.',
-    descriptionEs: 'Masturbadores, bombas, accesorios de sensación, máquinas, apoyos y objetos improvisados.',
+    descriptionEn: 'Accessories and equipment, from masturbators and pumps to positioning aids, machines and everyday objects.',
+    descriptionEs: 'Accesorios y equipamiento, desde masturbadores y bombas hasta apoyos, máquinas y objetos cotidianos.',
   },
   fluids: {
     en: 'Fluids, food & substances',
     es: 'Fluidos, alimentos y sustancias',
-    descriptionEn: 'Saliva, sexual fluids, food, oils and other substances used as part of erotic play.',
-    descriptionEs: 'Saliva, fluidos sexuales, alimentos, aceites y otras sustancias dentro del juego erótico.',
+    descriptionEn: 'Saliva, sexual fluids, food, oils and other substances, with each type of interest rated separately.',
+    descriptionEs: 'Saliva, fluidos sexuales, alimentos, aceites y otras sustancias, con cada tipo de interés valorado por separado.',
   },
 };
 
