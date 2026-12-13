@@ -357,3 +357,35 @@ describe('0.4.7 mathematical validation', () => {
     }
   }, 30_000);
 });
+
+describe('0.4.9 diagnostic computation benchmark', () => {
+  it('records warm full-analysis timing for empty, partial and complete synthetic profiles', () => {
+    const questions = analysis.prepare(snapshot, blank).questions;
+    const cases: readonly [string, Scenario][] = [
+      ['empty', () => undefined],
+      ['partial', (q, index) => index % 4 === 0 ? preferences[seeded(q.key, 490) % preferences.length] : undefined],
+      ['complete', q => preferences[seeded(q.key, 491) % preferences.length]],
+    ];
+    for (const [name, scenario] of cases) {
+      const answers = answersFor(questions, scenario);
+      const profile = { ...blank, answers };
+      const expected = service.analyze(profile);
+      service.analyze(profile);
+      const timings: number[] = [];
+      for (let iteration = 0; iteration < 7; iteration++) {
+        const start = performance.now();
+        const actual = service.analyze(profile);
+        timings.push(performance.now() - start);
+        expect(actual.dimensions).toEqual(expected.dimensions);
+        expect(actual.complexes).toEqual(expected.complexes);
+        expect(actual.vectorProfile?.evidence.length).toBe(Object.keys(answers).length);
+      }
+      timings.sort((a, b) => a - b);
+      console.log('SEMANTIC_PERFORMANCE_049 ' + JSON.stringify({
+        name, answered: Object.keys(answers).length, iterations: timings.length,
+        medianMs: timings[3], maximumMs: timings[6],
+      }));
+    }
+    // Timings are diagnostic measurements, not a hardware-dependent pass/fail budget.
+  }, 30_000);
+});
