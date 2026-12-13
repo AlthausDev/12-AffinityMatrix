@@ -20,8 +20,9 @@ import { findRouteParam } from '../../shared/navigation/route-param';
     <main class="questionnaire-modal-page categories-page">
       @if (profile()) {
         @if (snapshot()) {
-          <header class="categories-header">
+          <header class="page-header categories-header">
             <div class="categories-intro">
+              <p class="eyebrow">{{ i18n.t('questionnaire.category.eyebrow', { answered: totalAnswered(), total: totalQuestions() }) }}</p>
               <h1 class="categories-title">
                 <app-brand-mark />
                 <span>{{ i18n.t('questionnaire.categories.title') }}</span>

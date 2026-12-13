@@ -365,20 +365,20 @@ const CATEGORY_COPY: Readonly<Record<string, Partial<CatalogueCategorySeed>>> = 
   toys: {
     en: 'Sex toys',
     es: 'Juguetes sexuales',
-    descriptionEn: 'Vibrators, dildos, anal toys and strap-ons: explore the different types of purpose-made sex toys.',
-    descriptionEs: 'Vibradores, dildos, juguetes anales y strap-ons: explora los distintos tipos de juguetes sexuales.',
+    descriptionEn: "Vibrators, dildos, anal toys and strap-ons, each with its own range of uses.",
+    descriptionEs: "Vibradores, dildos, juguetes anales y strap-ons: distintas formas de explorar preferencias.",
   },
   'sexual-accessories': {
     en: 'Accessories, objects & equipment',
     es: 'Accesorios, objetos y equipamiento',
-    descriptionEn: 'Accessories and equipment, from masturbators and pumps to positioning aids, machines and everyday objects.',
-    descriptionEs: 'Accesorios y equipamiento, desde masturbadores y bombas hasta apoyos, máquinas y objetos cotidianos.',
+    descriptionEn: "Masturbators, pumps, machines, supports and everyday objects as accessories.",
+    descriptionEs: "Masturbadores, bombas, máquinas, apoyos y objetos cotidianos como accesorios.",
   },
   fluids: {
     en: 'Fluids, food & substances',
     es: 'Fluidos, alimentos y sustancias',
-    descriptionEn: 'Saliva, sexual fluids, food, oils and other substances, with each type of interest rated separately.',
-    descriptionEs: 'Saliva, fluidos sexuales, alimentos, aceites y otras sustancias, con cada tipo de interés valorado por separado.',
+    descriptionEn: "Saliva, sexual fluids, food, oils and other substances, each rated separately.",
+    descriptionEs: "Saliva, fluidos sexuales, alimentos, aceites y otras sustancias, valorados por separado.",
   },
 };
 

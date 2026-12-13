@@ -44,8 +44,8 @@ export function extractPhysicalPreferencesFromCatalogue(
       ...category,
       en: 'Body fetishes & sensory attraction',
       es: 'Fetiches corporales y sensoriales',
-      descriptionEn: 'Body areas and sensory preferences, including natural scent, sweat, body hair and worn personal items.',
-      descriptionEs: 'Atracción por zonas del cuerpo y detalles sensoriales: olor natural, sudor, vello y prendas personales usadas.',
+      descriptionEn: 'Body areas, natural scent, sweat, body hair and the appeal of worn personal items.',
+      descriptionEs: 'Zonas del cuerpo y detalles sensoriales: olor natural, sudor, vello y prendas usadas.',
       practices: category.practices.filter((practice) => !PROFILE_PHYSICAL_PREFERENCE_PRACTICE_IDS.has(practice.id)),
     };
   });

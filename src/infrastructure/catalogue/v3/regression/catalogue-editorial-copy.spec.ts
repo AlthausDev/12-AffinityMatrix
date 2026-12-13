@@ -9,11 +9,11 @@ describe('0.4.6 catalogue editorial copy', () => {
     for (const category of CATALOGUE_V3_CONTENT) {
       for (const copy of [category.descriptionEs, category.descriptionEn]) {
         expect(copy.trim().length, category.id).toBeGreaterThan(15);
-        expect(copy.length, category.id).toBeLessThan(260);
+        expect(copy.length, category.id).toBeLessThanOrEqual(95);
       }
     }
-    expect(cataloguePresentation.getCategoryText('affection-intimacy')?.description.es).toBe("La calidez de un beso, la ternura de una caricia y el encanto de compartir la intimidad.");
-    expect(cataloguePresentation.getCategoryText('sexual-style')?.description.es).toBe("Cada encuentro tiene su propio ritmo y ambiente. Descubre qué estilos y momentos te atraen.");
+    expect(cataloguePresentation.getCategoryText('affection-intimacy')?.description.es).toBe("Una caricia, una sonrisa compartida, un beso: la calidez de sentirse cerca.");
+    expect(cataloguePresentation.getCategoryText('sexual-style')?.description.es).toBe("Cada encuentro tiene su pulso: ritmo, ambiente, estilo y contexto de la relación.");
     expect(CATALOGUE_V3_SUBCATEGORIES.find(entry => entry.id === 'affectionate-contact')?.descriptionEs).toBe("Pequeños gestos de cariño, caricias tiernas y la calidez de sentirse cerca.");
   });
 });
