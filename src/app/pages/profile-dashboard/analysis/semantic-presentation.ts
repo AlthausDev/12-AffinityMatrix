@@ -1,7 +1,8 @@
-import { BIPOLAR_DIMENSIONS, SemanticDimension } from '../../../../domain/catalogue/models/semantic-vector';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
 import { SemanticAxisDefinition, SemanticInsightEntry, SemanticThemeEntry } from '../../../../application/profile/analysis/semantic-analysis';
 import { affinityBand } from '../../../../application/profile/analysis/semantic-complex';
+
+type SemanticDimension = DimensionResult['dimension'];
 
 type Copy = readonly [es: string, en: string];
 interface DimensionCopy {
@@ -92,7 +93,7 @@ export function dimensionDescription(entry: DimensionResult, es: boolean): strin
 export function dimensionScoreLabel(entry: DimensionResult, es: boolean): string {
   if (entry.score === null) return es ? 'Sin datos' : 'No data';
   const rounded = Math.round(entry.score);
-  const bipolar = BIPOLAR_DIMENSIONS.has(entry.dimension);
+  const bipolar = !!DIMENSION_COPY[entry.dimension].poles;
   if (!bipolar) return rounded + '%';
   return (rounded > 0 ? '+' : '') + rounded + '%';
 }
