@@ -99,6 +99,7 @@ describe('rendered catalogue glossary and editorial inventory', () => {
         return counts;
       });
       expect(ids.size).toBe(510);
+      expect(report.reduce((sum, category) => sum + category.genericDescriptions, 0)).toBe(0);
       for (const group of CATALOGUE_V3_SUBCATEGORIES) {
         const projected = cataloguePresentation.getSubcategories(group.categoryId).find(entry => entry.id === group.id)!;
         expect(projected.description[locale].trim().length, group.id).toBeGreaterThan(0);

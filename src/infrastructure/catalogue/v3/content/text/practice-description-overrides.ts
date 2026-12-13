@@ -5,6 +5,107 @@ export interface CataloguePracticeDescription {
 
 /** Definitions for jargon or labels whose meaning is not obvious from the name alone. */
 export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePracticeDescription>> = {
+  // Individual body-focus descriptions, distinct from profile appearance ratings.
+  "feet": {
+    en: "The appearance of feet or the sensations associated with contact with them, distinct from individual toes.",
+    es: "La forma de los pies o las sensaciones asociadas al contacto con ellos, independientemente de los dedos.",
+  },
+  "toes": {
+    en: "Toes as a particular visual or tactile focus, rather than the foot as a whole.",
+    es: "Los dedos de los pies como detalle visual o táctil, más allá del pie en su conjunto.",
+  },
+  "hands": {
+    en: "The appearance, shape or touch of a partner’s hands, apart from any particular manual practice.",
+    es: "La forma, la apariencia o el tacto de las manos de la pareja, sin asociarlos a una práctica manual concreta.",
+  },
+  "fingers": {
+    en: "Fingers as a specific physical detail, distinguished from the hands as a whole or particular acts of manual stimulation.",
+    es: "Los dedos como detalle corporal, diferenciados de las manos en conjunto y de las prácticas de estimulación manual.",
+  },
+  "legs": {
+    en: "The lines, shape and appearance of a partner’s legs, distinct from a preference for a particular posture or garment.",
+    es: "Las líneas, la forma y el aspecto de las piernas de la pareja, independientemente de una postura o prenda concreta.",
+  },
+  "thighs": {
+    en: "The thighs as a particular area of interest, distinct from the legs as a whole.",
+    es: "Los muslos como zona de interés particular, más allá de las piernas en su conjunto.",
+  },
+  "buttocks": {
+    en: "The shape or appearance of the buttocks as a physical preference, without specifying size or a particular activity.",
+    es: "La forma o apariencia de los glúteos como preferencia corporal, sin determinar un tamaño o práctica concreta.",
+  },
+  "nipples": {
+    en: "Nipples as a specific anatomical focus, distinguished from attraction to the chest as a whole.",
+    es: "Los pezones como foco anatómico concreto, distinto del interés por el pecho en su conjunto.",
+  },
+  "penis": {
+    en: "Interest in the penis itself as an anatomical feature, independent of size, stimulation method or a specific practice.",
+    es: "Interés por el pene como rasgo anatómico, independientemente de su tamaño o de una práctica concreta.",
+  },
+  "vulva": {
+    en: "The external genital structures of a partner as an anatomical focus, distinct from the internal vagina.",
+    es: "La vulva como foco anatómico de atracción, diferenciada de la vagina, que es el canal interno.",
+  },
+  "testicles": {
+    en: "The testicles as a distinct anatomical focus, separate from preferences about genital stimulation or intensity.",
+    es: "Los testículos como foco anatómico propio, separado de las preferencias sobre estimulación genital o intensidad.",
+  },
+  "pubic-hair": {
+    en: "Pubic hair as a visual or tactile detail, independent of an interest in other body hair.",
+    es: "El vello púbico como detalle visual o táctil, independientemente del interés por el vello de otras zonas.",
+  },
+  "body-hair": {
+    en: "Body hair as a visual or tactile feature, apart from pubic hair and general appearance ratings.",
+    es: "El vello corporal por su aspecto o tacto, aparte del vello púbico y de las valoraciones generales de apariencia.",
+  },
+  "armpits": {
+    en: "The underarms as a specific bodily focus, distinct from a general preference for natural scent or sweat.",
+    es: "Las axilas como zona corporal de interés propio, diferenciada de la preferencia general por el olor natural o el sudor.",
+  },
+  "neck": {
+    en: "The appearance of the neck or its role in affectionate contact, distinct from preferences about restraint or pressure.",
+    es: "La apariencia del cuello o su papel en el contacto afectuoso, sin implicar preferencias por la presión o la restricción.",
+  },
+  "ears": {
+    en: "The ears as a particular visual or tactile detail, rather than hearing or a specific form of stimulation.",
+    es: "Las orejas como detalle visual o táctil, independientemente de la audición o de una forma concreta de estimulación.",
+  },
+  "lips": {
+    en: "The shape and appearance of the lips as a particular focus, separate from preferences for kissing.",
+    es: "La forma y apariencia de los labios como detalle propio, aparte de las preferencias por los besos.",
+  },
+  "tongue": {
+    en: "The tongue as a specific anatomical feature, separate from preferences about kissing or oral stimulation.",
+    es: "La lengua como rasgo anatómico concreto, separado de las preferencias por los besos o la estimulación oral.",
+  },
+  "hair": {
+    en: "A partner’s hair as a visual or tactile feature, without specifying a preferred length, colour or hairstyle.",
+    es: "El pelo de la pareja por su aspecto o tacto, sin determinar una longitud, color o peinado preferidos.",
+  },
+  "bellies": {
+    en: "The abdomen as a physical feature, independent of general body build or a particular body shape.",
+    es: "El vientre como rasgo corporal, independientemente de la complexión general o de una silueta concreta.",
+  },
+  "navel": {
+    en: "The navel as a distinct detail of the abdomen, rather than the abdominal area as a whole.",
+    es: "El ombligo como pequeño detalle del abdomen, diferenciado de la zona abdominal en su conjunto.",
+  },
+  "body-scent": {
+    en: "The natural scent of a partner’s body, distinct from perfume, added fragrances and sweat as a separate focus.",
+    es: "El olor natural del cuerpo de la pareja, distinto del perfume, las fragancias añadidas y el sudor como interés específico.",
+  },
+  "sweat": {
+    en: "Sweat as a specific sensory interest, separate from a partner’s natural body scent or other bodily fluids.",
+    es: "El sudor como interés sensorial concreto, diferenciado del olor natural de la pareja y de otros fluidos corporales.",
+  },
+  "underwear": {
+    en: "Underwear as a garment of interest in itself, distinct from the personal associations of previously worn underwear.",
+    es: "La ropa interior por la propia prenda, diferenciada de las asociaciones personales de la ropa interior ya usada.",
+  },
+  "worn-underwear": {
+    en: "Previously worn underwear, where its association with a person and its sensory characteristics are the distinct focus.",
+    es: "La ropa interior ya usada, donde se valora específicamente su vínculo con una persona y sus características sensoriales.",
+  },
   // Individually written descriptions for previously generic setting and sensation entries.
   "sex-in-car": {
     en: "A parked car in a private, lawful setting, considered for the enclosed space and change of scenery rather than the activity itself.",

@@ -1,5 +1,6 @@
 import { CATALOGUE_V3_CONTENT } from '../content/catalogue-content';
 import { cataloguePresentation } from '../catalogue-presentation';
+import { PRACTICE_DESCRIPTION_OVERRIDES } from '../content/text/practice-description-overrides';
 import { CATALOGUE_V3_SUBCATEGORIES } from '../taxonomy/taxonomy';
 
 describe('0.4.6 catalogue editorial copy', () => {
@@ -147,6 +148,21 @@ describe('individual descriptions for formerly generic practices', () => {
       expect(entry, id).toBeDefined();
       expect(entry?.description.en, id).toBe(en);
       expect(entry?.description.es, id).toBe(es);
+    }
+  });
+});
+
+
+describe('body-focus editorial copy', () => {
+  it('projects specific bilingual descriptions for every revised physical or sensory focus', () => {
+    const ids = ["feet","toes","hands","fingers","legs","thighs","buttocks","nipples","penis","vulva","testicles","pubic-hair","body-hair","armpits","neck","ears","lips","tongue","hair","bellies","navel","body-scent","sweat","underwear","worn-underwear"];
+    const category = CATALOGUE_V3_CONTENT.find(entry => entry.id === 'body-fetishes')!;
+    expect(category.practices).toHaveLength(27);
+    for (const id of ids) {
+      expect(category.practices.some(practice => practice.id === id), id).toBe(true);
+      const entry = cataloguePresentation.getPracticeText(id);
+      expect(entry?.description.en, id).toBe(PRACTICE_DESCRIPTION_OVERRIDES[id].en);
+      expect(entry?.description.es, id).toBe(PRACTICE_DESCRIPTION_OVERRIDES[id].es);
     }
   });
 });

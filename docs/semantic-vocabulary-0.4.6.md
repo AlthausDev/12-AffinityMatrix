@@ -71,3 +71,7 @@ Rewrote 39 individual bilingual source entries across affection, encounter style
 ### Practice editorial review, third pass
 
 CI 49173441965 reported 26 remaining generic-template descriptions in each locale: seven settings and 19 sensation entries. This pass supplies 26 individual bilingual descriptions in the existing description map, with an exact final-projection regression. Also restored the sexual-style length and meaning contract for slow sex without weakening the assertion. Explicit or potentially injurious topics retain factual, non-operational language and do not infer real consent or tolerance. No changes to practice IDs, roles, grouping or numerical metadata. The previous observed editorial fingerprint was 809142:5d57393c5cc93589; the new full fingerprint remains subject to CI evidence.
+
+### Practice editorial review, fourth pass
+
+CI 49173823777 verified zero remaining descriptions matching the old generic templates in both locales. Added that result as a regression assertion. Reauthored 25 body-focus descriptions in the existing individual copy map, distinguishing anatomical features, sensory interests and profile appearance ratings. The two other body-focus entries (chest-general and vagina) already have dedicated editorial definitions; their existing descriptions are retained. The final projection regression checks that every new body-focus text is effective. No changes to practice IDs, roles, grouping or numeric metadata. The previous observed full fingerprint was 809710:10f26dfa26b93f23; the new fingerprint awaits CI evidence.
