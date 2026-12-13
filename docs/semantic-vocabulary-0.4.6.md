@@ -87,3 +87,7 @@ The ordinary practice descriptions, role labels, contextual fallbacks and legacy
 ### Concise action labels
 
 Use a direct action verb when the recipient is implicit in the practice and its counterpart selectors. Prefer short labels such as Besar, Acariciar el pelo and Besarse intensamente, and independent receptive forms. Preserve ownership and self-versus-other distinctions, mutuality, relevant agreement qualifiers and relationship-defined meanings. Restored the compersion relationship wording flagged by CI. Updated specific wording regressions without altering role IDs, applicability or matching semantics.
+
+## Closing review
+
+The user accepted the visual and editorial result. The final catalogue-wide possessive wording regression checks all 510 practices, their projected labels and descriptions, category and subcategory copy, and runtime role labels. The actual CI and coverage runs at 89a0a16 (49177193848, 49177193851) failed only on the previously accepted editorial fingerprint; both independently observed 814778:a02d5add02ac971b. Reconciled that value without removing the fingerprint assertion. The next increment is 0.4.7.0 (scoring, aggregation, normalization and evidence). Remaining optional editorial polish is not a release blocker; a complete manual rewrite of every individual description is not claimed. Integration requires successful CI and quality audit on the final commit.
