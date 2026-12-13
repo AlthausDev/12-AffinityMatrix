@@ -333,14 +333,16 @@
 
 .profile-dashboard .semantic-relative-labels {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.35rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.25rem;
   align-items: end;
+  min-width: 0;
 }
 
 .profile-dashboard .semantic-relative-labels strong {
   font-size: 0.58rem;
   line-height: 1.22;
+  overflow-wrap: anywhere;
 }
 
 .profile-dashboard .semantic-relative-labels span {
@@ -407,7 +409,17 @@
   min-width: 0;
 }
 
+.profile-dashboard .semantic-coordinate-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 3fr) minmax(0, 1fr);
+  grid-template-areas: ". top ." "left plot right" ". bottom .";
+  gap: 0.4rem;
+  align-items: center;
+  min-width: 0;
+}
+
 .profile-dashboard .semantic-coordinate-plane {
+  grid-area: plot;
   position: relative;
   min-height: 12.5rem;
   overflow: hidden;
@@ -424,24 +436,29 @@
   background: color-mix(in srgb, var(--neon-violet) 40%, var(--border-strong));
 }
 
-.profile-dashboard .axis-x { left: 8%; right: 8%; top: 50%; height: 1px; }
-.profile-dashboard .axis-y { top: 10%; bottom: 10%; left: 50%; width: 1px; }
+.profile-dashboard .axis-x { left: 5%; right: 5%; top: 50%; height: 1px; }
+.profile-dashboard .axis-y { top: 5%; bottom: 5%; left: 50%; width: 1px; }
 
 .profile-dashboard .coordinate-label {
-  position: absolute;
-  z-index: 1;
-  padding: 0.12rem 0.24rem;
-  background: rgba(8, 16, 36, 0.78);
+  min-width: 0;
   color: color-mix(in srgb, var(--text-secondary) 88%, white);
-  font-size: 0.52rem;
+  font-size: 0.65rem;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.profile-dashboard .label-left { left: 0.25rem; top: 50%; transform: translateY(-50%); }
-.profile-dashboard .label-right { right: 0.25rem; top: 50%; transform: translateY(-50%); text-align: right; }
-.profile-dashboard .label-top { top: 0.25rem; left: 50%; transform: translateX(-50%); text-align: center; }
-.profile-dashboard .label-bottom { bottom: 0.25rem; left: 50%; transform: translateX(-50%); text-align: center; }
+.profile-dashboard .label-left { grid-area: left; text-align: right; }
+.profile-dashboard .label-right { grid-area: right; text-align: left; }
+.profile-dashboard .label-top { grid-area: top; text-align: center; }
+.profile-dashboard .label-bottom { grid-area: bottom; text-align: center; }
+
+.profile-dashboard .semantic-coordinate-summary {
+  display: grid;
+  gap: 0.25rem;
+  padding-top: 0.35rem;
+}
 
 .profile-dashboard .semantic-coordinate-marker {
   --semantic-accent: var(--neon-violet);
@@ -514,6 +531,23 @@
 
 .profile-dashboard .semantic-empty {
   min-height: 9rem;
+}
+
+/* All four desktop comparisons share the same label, rail and reading rows.
+   The fallback reserves two lines for labels; subgrid adapts to larger fonts. */
+@media (min-width: 981px) {
+  .profile-dashboard .semantic-relative-labels { min-block-size: 2.6em; }
+  @supports (grid-template-rows: subgrid) {
+    .profile-dashboard .semantic-relative-group {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+    .profile-dashboard .semantic-relative-grid,
+    .profile-dashboard .semantic-relative-axis {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+  }
 }
 
 @media (max-width: 980px) {

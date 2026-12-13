@@ -135,19 +135,18 @@ import {
                     <small>{{ evidenceLabel(entry.evidenceCount) }}</small>
                   </header>
                   @if (canCompare(entry.map.x, entry.xHasAffinity) && canCompare(entry.map.y, entry.yHasAffinity)) {
-                  <div class="semantic-coordinate-plane" aria-hidden="true">
-                    <span class="semantic-coordinate-axis axis-x" aria-hidden="true"></span>
-                    <span class="semantic-coordinate-axis axis-y" aria-hidden="true"></span>
+                  <div class="semantic-coordinate-frame" aria-hidden="true">
                     <span class="coordinate-label label-left">{{ axisLabel(entry.map.x, 'low') }}</span>
                     <span class="coordinate-label label-right">{{ axisLabel(entry.map.x, 'high') }}</span>
                     <span class="coordinate-label label-top">{{ axisLabel(entry.map.y, 'high') }}</span>
                     <span class="coordinate-label label-bottom">{{ axisLabel(entry.map.y, 'low') }}</span>
-                    <span
-                      class="semantic-coordinate-marker"
-                      [style.left.%]="coordinateLeft(entry.x)"
-                      [style.top.%]="coordinateTop(entry.y)"
-                      aria-hidden="true"
-                    ></span>
+                    <div class="semantic-coordinate-plane">
+                      <span class="semantic-coordinate-axis axis-x"></span>
+                      <span class="semantic-coordinate-axis axis-y"></span>
+                      <span class="semantic-coordinate-marker"
+                        [style.left.%]="coordinateLeft(entry.x)"
+                        [style.top.%]="coordinateTop(entry.y)"></span>
+                    </div>
                   </div>
                   }
                   <div class="semantic-coordinate-summary">
