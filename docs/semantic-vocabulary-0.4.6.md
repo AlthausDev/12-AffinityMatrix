@@ -31,3 +31,7 @@ Reauthored the 38 unipolar dimensions at four affinity bands (152 bilingual entr
 ### Natural voice pass
 
 Revisited all 152 unipolar band entries and 22 directional entries in both locales. Prefer direct second-person phrasing, concrete non-explicit imagery where appropriate, shorter clauses, and fewer report-like references to answers. Sensitive concepts remain descriptive rather than romanticized; no inferred limits, consent, real-world intent or score changes. Existing unique-text and length regressions remain in place.
+
+### Subtle directional readings
+
+Replaced the repetitive generic signed readings below absolute 60% with 66 individually written bilingual entries (11 dimensions, two poles, three bands). The weakest band explicitly reflects the small net difference without implying strong affinity, balanced underlying preferences or evidence sufficiency. Existing zero, missing, high and very-high states, score bands and calculation semantics are unchanged. Regressions cover all entries and the reported exposure, familiarity, purpose and exclusivity examples.

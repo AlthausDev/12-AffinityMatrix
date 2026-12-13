@@ -1,6 +1,6 @@
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS } from '../../../../domain/catalogue/models/semantic-vector';
 import { DIMENSION_INTEREST_LABELS } from './semantic-dimension-labels';
-import { DIRECTION_TONE } from './semantic-dimension-direction-tone';
+import { DIRECTION_TONE, SUBTLE_DIRECTION_TONE } from './semantic-dimension-direction-tone';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
 import { affinityLabel, DIMENSION_COPY, dimensionDescription, orderDimensionsBySimilarity, remainingDimensions, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, resolveMetricPoint } from './semantic-presentation';
 
@@ -198,5 +198,22 @@ describe('editorial voice regression', () => {
         expect(dimensionDescription(dimension(id, -70), es)).not.toBe(dimensionDescription(dimension(id, 70), es));
       }
     }
+  });
+});
+
+
+describe('subtle signed readings', () => {
+  it('uses individually authored bilingual readings for each signed pole and lower band', () => {
+    expect(Object.keys(SUBTLE_DIRECTION_TONE).sort()).toEqual([...BIPOLAR_DIMENSIONS].sort());
+    for (const es of [true, false]) {
+      const readings = [...BIPOLAR_DIMENSIONS].flatMap(id =>
+        [-50, -30, -10, 10, 30, 50].map(score => dimensionDescription(dimension(id, score), es)));
+      expect(new Set(readings).size).toBe(66);
+      expect(readings.every(reading => reading.length > 10 && reading.length <= 280 && !/\\basoma\\b/i.test(reading))).toBe(true);
+    }
+    expect(dimensionDescription(dimension('exposure', -4), true)).toBe("Observar parece atraerte un poquito más que ser observado, aunque apenas hay diferencia.");
+    expect(dimensionDescription(dimension('familiarity', 13), true)).toBe("Compartir el momento con alguien que ya conoces parece gustarte un poquito más.");
+    expect(dimensionDescription(dimension('purpose', -15), true)).toBe("Parece gustarte un poquito más disfrutar del momento por sí mismo, aunque la diferencia es pequeña.");
+    expect(dimensionDescription(dimension('exclusivity', -39), true)).toBe("La idea de una relación con cierta apertura acordada parece atraerte algo más.");
   });
 });

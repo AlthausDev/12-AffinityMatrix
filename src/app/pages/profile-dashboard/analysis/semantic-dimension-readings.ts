@@ -1,7 +1,7 @@
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
 import { affinityBand } from '../../../../application/profile/analysis/semantic-complex';
 import { DIMENSION_TONE } from './semantic-dimension-tone';
-import { DIRECTION_TONE } from './semantic-dimension-direction-tone';
+import { DIRECTION_TONE, SUBTLE_DIRECTION_TONE } from './semantic-dimension-direction-tone';
 
 type Copy = readonly [es: string, en: string];
 type Dimension = DimensionResult['dimension'];
@@ -78,13 +78,15 @@ export function describeDimensionPreference(
     if (score === 0) return es
       ? 'Tus respuestas no muestran un predominio neto entre ' + negative + ' y ' + positive + '.'
       : 'Your answers show no net predominance between ' + negative + ' and ' + positive + '.';
-    const direction = score < 0 ? negative : positive;
+    const pole = score < 0 ? 0 : 1;
     const magnitude = Math.abs(score);
-    if (magnitude < 20) return es ? 'Asoma apenas una inclinación hacia ' + direction + '.' : 'A faint lean toward ' + direction + ' emerges.';
-    if (magnitude < 40) return es ? 'Hay una ligera preferencia por ' + direction + '.' : 'There is a slight preference for ' + direction + '.';
-    const authored = DIRECTION_TONE[entry.dimension]?.[score < 0 ? 0 : 1]?.[language];
+    const subtle = SUBTLE_DIRECTION_TONE[entry.dimension]?.[pole];
+    if (magnitude < 60 && subtle) {
+      const band = magnitude < 20 ? 0 : magnitude < 40 ? 1 : 2;
+      return subtle[band][language];
+    }
+    const authored = DIRECTION_TONE[entry.dimension]?.[pole]?.[language];
     if (!authored) return definition[language];
-    if (magnitude < 60) return es ? 'Entre las dos opciones, parece atraerte algo más ' + direction + '.' : 'Of the two possibilities, you seem to favour ' + direction + '.';
     if (magnitude < 80) return authored;
     return authored + (es ? ' Es una de las inclinaciones más claras de este eje.' : ' The preference is particularly pronounced on this axis.');
   }
