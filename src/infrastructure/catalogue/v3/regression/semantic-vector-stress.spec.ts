@@ -219,7 +219,8 @@ describe('full-catalogue semantic stress and independent oracle', () => {
     expect(score('relational-private', 'intimacy')).toBeGreaterThan(score('relational-private', 'plurality'));
     expect(score('creative-fantasy', 'unreality')).toBeGreaterThan(score('relational-private', 'unreality'));
     expect(score('physical-direct', 'physicality')).toBeGreaterThan(score('creative-fantasy', 'physicality'));
-    expect(results.get('creative-fantasy')?.complexes?.find(c => c.id === 'specialized')?.score).toBeLessThan(20);
+    expect(results.get('creative-fantasy')?.complexes?.find(c => c.id === 'specialized')?.score).toBe(0);
+    expect(results.get('contextual-mixed')?.complexes?.find(c => c.id === 'specialized')?.score).toBe(0);
   }, 30_000);
 
   it('reconstructs signed totals from disjoint counterpart projections', () => {

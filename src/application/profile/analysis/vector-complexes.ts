@@ -1,5 +1,6 @@
 import { analyzeComplex, affinityBand, AffinityBand } from './semantic-complex';
-import { VectorProjection, projectVectorProfile } from './vector-profile-analysis';
+import { ProjectedSemanticQuestion, VectorProjection } from './vector-profile-analysis';
+import { SemanticEvidence } from './semantic-evidence';
 import { Coordinate, analyzeDimension, analyzeInteraction, coordinateWeight } from './vector-statistics';
 
 interface Component {
@@ -48,6 +49,8 @@ export interface VectorComplex {
   readonly provisional: boolean;
   /** The comparable category backing a specialization result, when available. */
   readonly scopeCategoryId?: string;
+  readonly scopeRoleId?: string;
+  readonly scope?: ProjectedSemanticQuestion['scope'];
 }
 
 export function buildVectorComplexes(projection: VectorProjection): readonly VectorComplex[] {
@@ -87,22 +90,44 @@ function analyzeDefinition(definition: Definition, projection: VectorProjection)
       evidenceCount: practices.size, coreEvidenceCount: corePractices.size, coreCoverage, provisional };
 }
 
-/** Compare preferences inside coherent catalogue categories, never against unrelated dislikes.
- * At least three distinct practices must be answered in a category to classify it.
- * Choose the strongest supported category; keep its actual coverage and identity. */
+/** Compare only like-for-like categories, roles and scopes. A counterpart preference
+ * cannot masquerade as specialization. Group once instead of filtering the full
+ * profile for each context. */
 function analyzeSpecialization(definition: Definition, projection: VectorProjection): VectorComplex {
-  const categories = [...new Set(projection.questions.map(q => q.categoryId))];
-  const candidates = categories.map(categoryId => {
-    const result = analyzeDefinition(definition, projectVectorProfile(projection, q => q.categoryId === categoryId));
+  interface Group {
+    readonly representative: ProjectedSemanticQuestion;
+    readonly questions: ProjectedSemanticQuestion[];
+    readonly evidence: SemanticEvidence[];
+  }
+  const groups = new Map<string, Group>();
+  const byQuestion = new Map<string, Group>();
+  for (const q of projection.questions) {
+    // Only focus-bearing questions can contribute to either specialization measure.
+    if (coordinateWeight(q, { dimension: 'focus' }) === 0) continue;
+    const key = JSON.stringify([q.categoryId ?? '', q.roleId, q.scope?.counterpartSex ?? '', q.scope?.targetSite ?? '']);
+    let group = groups.get(key);
+    if (!group) {
+      group = { representative: q, questions: [], evidence: [] };
+      groups.set(key, group);
+    }
+    group.questions.push(q);
+    byQuestion.set(q.key, group);
+  }
+  for (const entry of projection.evidence) byQuestion.get(entry.question.key)?.evidence.push(entry);
+  const candidates = [...groups.entries()].map(([key, group]) => {
+    const result = analyzeDefinition(definition, group);
+    const q = group.representative;
     const provisional = result.provisional || result.coreEvidenceCount < 3;
-    return { ...result, ...(categoryId === undefined ? {} : { scopeCategoryId: categoryId }),
-      provisional, band: provisional ? null : result.band };
-  }).filter(result => result.score !== null);
-  const supported = candidates.filter(result => !result.provisional);
+    return { key, result: { ...result, ...(q.categoryId === undefined ? {} : { scopeCategoryId: q.categoryId }),
+      scopeRoleId: q.roleId, ...(q.scope ? { scope: q.scope } : {}),
+      provisional, band: provisional ? null : result.band } };
+  }).filter(candidate => candidate.result.score !== null);
+  const supported = candidates.filter(candidate => !candidate.result.provisional);
   const best = (supported.length ? supported : candidates).sort((a, b) =>
-    (b.score ?? 0) - (a.score ?? 0) || (b.coreCoverage ?? 0) - (a.coreCoverage ?? 0)
-    || b.coreEvidenceCount - a.coreEvidenceCount || (a.scopeCategoryId ?? '').localeCompare(b.scopeCategoryId ?? ''))[0];
-  return best ?? analyzeDefinition(definition, projection);
+    (b.result.score ?? 0) - (a.result.score ?? 0)
+    || (b.result.coreCoverage ?? 0) - (a.result.coreCoverage ?? 0)
+    || b.result.coreEvidenceCount - a.result.coreEvidenceCount || a.key.localeCompare(b.key))[0];
+  return best?.result ?? analyzeDefinition(definition, projection);
 }
 
 /** Breadth corroborates affinity; it cannot inflate uniform moderate interest. */
