@@ -1,5 +1,18 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
+/** Shared palette for completion bars and their numeric labels. */
+export function completionTone(value: number): 'danger' | 'low' | 'mid' | 'high' | 'complete' {
+  if (value < 20) return 'danger';
+  if (value < 40) return 'low';
+  if (value < 60) return 'mid';
+  if (value < 80) return 'high';
+  return 'complete';
+}
+
+export function completionColor(value: number): string {
+  return `var(--completion-${completionTone(value)})`;
+}
+
 @Component({
   selector: 'app-completion-progress',
   template: `
@@ -73,12 +86,5 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 export class CompletionProgressComponent {
   readonly value = input(0);
   readonly normalized = computed(() => Math.min(100, Math.max(0, this.value())));
-  readonly toneClass = computed(() => {
-    const value = this.normalized();
-    if (value < 20) return 'progress-danger';
-    if (value < 40) return 'progress-low';
-    if (value < 60) return 'progress-mid';
-    if (value < 80) return 'progress-high';
-    return 'progress-complete';
-  });
+  readonly toneClass = computed(() => `progress-${completionTone(this.normalized())}`);
 }

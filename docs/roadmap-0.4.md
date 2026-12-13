@@ -23,7 +23,7 @@ Baseline: stable 0.3.1.0 (6ac1aa83e9bc469ae4d94a7e433bd94972d7a8de), 2026-12-12.
 | --- | --- |
 | 0.4.0.0 | Inventory, reproducible baseline, architectural audit, semantic audit and prioritized decisions |
 | 0.4.1.0 | Domain invariants, policies, contracts, characterization tests and source organization (accepted 2026-12-12) |
-| 0.4.2.0 | Application use cases, dependency boundaries, reusable analysis services |
+| 0.4.2.0 | Application use cases, dependency boundaries, reusable analysis services; vector model and dashboard adjustments explicitly accepted 2026-12-13, final integration verification pending |
 | 0.4.3.0 | Infrastructure, catalogue composition, persistence and portability |
 | 0.4.4.0 | Angular presentation, state, reusable components and directives |
 | 0.4.5.0 | Design tokens, CSS ownership and visual regression |

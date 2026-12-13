@@ -10,7 +10,7 @@ import { UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { CatalogueTaxonomyService } from '../../i18n/catalogue/catalogue-taxonomy.service';
 import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
-import { CompletionProgressComponent } from '../../shared/ui/completion-progress.component';
+import { CompletionProgressComponent, completionColor } from '../../shared/ui/completion-progress.component';
 import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
 import { DashboardRoleProfileComponent } from './components/dashboard-role-profile.component';
 import { DashboardSemanticMapComponent } from './components/dashboard-semantic-map.component';
@@ -315,7 +315,7 @@ import {
                             <div class="dashboard-subcategory-copy">
                               <strong [title]="detail.description">{{ detail.label }}</strong>
                               <div class="dashboard-subcategory-metrics">
-                                <b class="dashboard-subcategory-percentage">{{ detail.completionPercentage }}%</b>
+                                <b class="dashboard-subcategory-percentage" [style.color]="completionColor(detail.completionPercentage)">{{ detail.completionPercentage }}%</b>
                                 <span class="dashboard-subcategory-count">{{ detail.answered }}/{{ detail.total }}</span>
                               </div>
                             </div>
@@ -369,6 +369,7 @@ export class ProfileDashboardPageComponent {
   readonly profile = computed(() => this.profileStore.findById(this.profileId));
   readonly savedAnswerCount = computed(() => Object.keys(this.profile()?.answers ?? {}).length);
   readonly hiddenCategoryIds = computed(() => this.preferences.hiddenCategoryIds(this.profileId));
+  readonly completionColor = completionColor;
   readonly expandedCategoryId = signal<string | null>(null);
   readonly categoryMenuPlacement = signal<CategoryMenuPlacement | null>(null);
   readonly categorySummaries = computed(() => {

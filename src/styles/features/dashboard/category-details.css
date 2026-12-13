@@ -251,7 +251,6 @@
 }
 
 .profile-dashboard .dashboard-subcategory-percentage {
-  color: var(--category-accent);
   font-size: 1.05em;
   font-weight: 780;
 }
