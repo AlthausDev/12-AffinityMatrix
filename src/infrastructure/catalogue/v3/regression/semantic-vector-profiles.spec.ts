@@ -71,6 +71,8 @@ describe('independent semantic calibration profiles', () => {
       expect(d.amplitude).toBe(100);
       expect(d.dispersion).toBeCloseTo(0);
     }
+    expect(complex(curious, 'experimental').score).toBeCloseTo(50);
+    expect(complex(rejected, 'specialized').score).toBe(0);
     summary('uniform-curiosity', curious, ['intimacy', 'control', 'exploration'], ['romantic', 'experimental']);
   });
 
@@ -86,6 +88,9 @@ describe('independent semantic calibration profiles', () => {
     expect(dimension(strict, 'intimacy').necessityProvisional).toBe(false);
     expect(dimension(strict, 'plurality').score).toBe(0);
     expect(dimension(flexible, 'plurality').score).toBe(100);
+    // Enjoying a negative pole is not evidence against the same preferred pole.
+    expect(dimension(flexible, 'familiarity').necessity).toBe(100);
+    expect(dimension(flexible, 'familiarity').necessityProvisional).toBe(true);
     summary('intimacy-required', strict, ['intimacy', 'affectivity', 'plurality'], ['romantic', 'intimate']);
     summary('intimacy-flexible', flexible, ['intimacy', 'affectivity', 'plurality'], ['romantic', 'intimate']);
   });
@@ -123,7 +128,7 @@ describe('independent semantic calibration profiles', () => {
   it('distinguishes liking fantasy from its materialization', () => {
     const result = run(q => categories.get(q.practiceId) === 'surrealism'
       ? { preference: 'favorite', details: { context: 'fantasy-only' } }
-      : q.practiceId === 'roleplay-general' ? { preference: 'not-interested', details: { context: 'current' } } : undefined);
+      : q.practiceId === 'roleplay-general' ? { preference: 'like', details: { context: 'current' } } : undefined);
     const projection = result.vectorProfile;
     if (!projection) throw new Error('Missing projection');
     const contexts = dimensionMaterialization(projection, { dimension: 'unreality' });
@@ -141,6 +146,7 @@ describe('independent semantic calibration profiles', () => {
     expect(complex(result, 'devotional').band).toBeNull();
     expect(complex(result, 'romantic').coreEvidenceCount).toBe(1);
     expect(complex(result, 'romantic').band).toBeNull();
+    expect(complex(result, 'romantic').coreCoverage).toBeLessThan(10);
     summary('sparse-affection', result, ['intimacy', 'affectivity'], ['romantic', 'devotional']);
   });
 
@@ -162,6 +168,10 @@ describe('independent semantic calibration profiles', () => {
     expect(dimension(focused, 'focus').amplitude).toBeLessThan(dimension(broad, 'focus').amplitude ?? 0);
     expect(dimension(focused, 'focus').dispersion).toBeGreaterThan(dimension(broad, 'focus').dispersion ?? 1);
     expect(dimension(focused, 'focus').selectivity).toBeGreaterThan(0);
+    expect(complex(focused, 'specialized').score).toBeGreaterThan(60);
+    expect(complex(focused, 'specialized').score).toBeGreaterThan(complex(broad, 'specialized').score ?? 100);
+    const rejected = run(q => categories.get(q.practiceId) === 'body-fetishes' ? 'not-interested' : undefined);
+    expect(complex(rejected, 'specialized').score).toBe(0);
     summary('focused-body', focused, ['focus', 'aesthetics'], ['specialized']);
     summary('broad-body', broad, ['focus', 'aesthetics'], ['specialized']);
   });
