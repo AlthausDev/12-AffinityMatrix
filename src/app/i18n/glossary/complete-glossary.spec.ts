@@ -53,3 +53,17 @@ describe('final catalogue glossary', () => {
     expect(definition).toContain('observación sin aviso');
   });
 });
+
+it('includes the expanded bilingual catalogue vocabulary with distinct definitions', () => {
+  const ids = ["consent","boundaries","roleplay","sensory-overload","temperature-contrast","latex","corsets","blindfold"];
+  for (const locale of ['es', 'en'] as const) {
+    const glossary = localizedFinalCatalogueGlossary(locale);
+    expect(new Set(glossary.map(entry => entry.id)).size).toBe(glossary.length);
+    for (const id of ids) {
+      const entry = glossary.find(candidate => candidate.id === id);
+      expect(entry, id).toBeDefined();
+      expect(entry!.definition.length).toBeGreaterThan(35);
+      expect(splitFinalCatalogueGlossaryText(entry!.title, locale).some(segment => segment.termId === id), id).toBe(true);
+    }
+  }
+});

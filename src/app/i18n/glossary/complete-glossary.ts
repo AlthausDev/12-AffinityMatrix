@@ -6,7 +6,7 @@ import {
 } from './base-glossary';
 import { Locale } from '../locale';
 
-export type FinalCatalogueGlossaryCategory = CatalogueGlossaryCategory | 'places-settings';
+export type FinalCatalogueGlossaryCategory = CatalogueGlossaryCategory | 'places-settings' | 'consent-communication' | 'appearance';
 
 export interface FinalCatalogueGlossaryEntry extends Omit<CatalogueGlossaryEntry, 'category'> {
   readonly category: FinalCatalogueGlossaryCategory;
@@ -35,6 +35,15 @@ const EXCLUDED_BASE_IDS = new Set([
 ]);
 
 const CLOSING_GLOSSARY_ENTRIES: readonly FinalCatalogueGlossaryEntry[] = [
+  term("consent-communication", "consent", "Consent", "Consentimiento", [], "A voluntary, informed and specific agreement that can be withdrawn at any time. A questionnaire answer or a previous agreement does not replace present consent.", "Acuerdo libre, informado y específico que puede retirarse en cualquier momento. Una respuesta del cuestionario o un acuerdo anterior no sustituyen el consentimiento presente."),
+  term("consent-communication", "boundaries", "Boundaries", "Límites", [], "Personal limits on what someone is willing to consider or take part in. They may change and do not have to be justified.", "Límites personales de lo que alguien está dispuesto a considerar o compartir. Pueden cambiar y no necesitan justificación."),
+  term("roleplay-fantasy", "roleplay", "Roleplay", "Roleplay", ["role play","juego de rol"], "An agreed fictional scenario in which adults adopt characters, roles or situations. The fictional premise does not change real-world consent or boundaries.", "Escenario ficticio acordado en el que personas adultas interpretan personajes, papeles o situaciones. La ficción no modifica el consentimiento ni los límites reales."),
+  term("sensation", "sensory-overload", "Sensory overload", "Sobrecarga sensorial", [], "A situation in which the amount or intensity of sensory input is particularly high. It is distinct from sensory deprivation and does not establish a person's tolerance.", "Situación en la que la cantidad o intensidad de los estímulos sensoriales es especialmente elevada. Se distingue de la privación sensorial y no determina la tolerancia de una persona."),
+  term("sensation", "temperature-contrast", "Temperature contrast", "Contraste de temperatura", [], "A sensory preference associated with differences between warm and cool sensations. It describes the contrast, not a safe temperature or tolerance threshold.", "Preferencia sensorial asociada al contraste entre sensaciones cálidas y frías. Describe la diferencia, no una temperatura segura ni un umbral de tolerancia."),
+  term("appearance", "latex", "Latex", "Látex", ["latex clothing","ropa de látex"], "An elastic rubber material used in some clothing. Its appearance, texture and fit can be appreciated independently of any particular role.", "Material elástico de caucho utilizado en algunas prendas. Su aspecto, textura y ajuste pueden apreciarse con independencia de cualquier rol concreto."),
+  term("appearance", "corsets", "Corsets", "Corsés", ["corset","corsé"], "Structured garments that shape or support the torso. In the catalogue, interest in their appearance is distinct from interest in physical restriction.", "Prendas estructuradas que dan forma o soporte al torso. En el catálogo, el interés por su apariencia se distingue del interés por la restricción física."),
+  term("restraint", "blindfold", "Blindfold", "Venda en los ojos", [], "A covering that reduces or blocks vision. Its meaning here is sensory restriction, not a grant of consent or control over another person.", "Elemento que reduce o bloquea la visión. Aquí se refiere a la limitación sensorial, no a conceder consentimiento ni control sobre otra persona."),
+
   term(
     'groups-non-monogamy', 'cuckold', 'Cuckold', 'Cuckold', ['cuckold'],
     'A framing where a man’s role as the partner of someone having sex with other people is itself part of the erotic interest. Jealousy, exclusion, submission or humiliation may appear, but are not required.',

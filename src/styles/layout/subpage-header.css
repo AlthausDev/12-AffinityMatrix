@@ -6,8 +6,7 @@
 :is(
   .profile-entry-page .profile-entry-header > .eyebrow,
   .page-header > .eyebrow,
-  app-profile-comparison-page .page-header > div > .eyebrow,
-  app-catalogue-glossary-page .glossary-header .eyebrow
+  app-profile-comparison-page .page-header > div > .eyebrow
 ) {
   width: auto;
   justify-self: start;
@@ -17,8 +16,7 @@
 :is(
   .page-header:has(> .subpage-title-row) > .muted,
   .profile-entry-page .profile-entry-header > .muted,
-  app-profile-comparison-page .page-header .lead,
-  app-catalogue-glossary-page .glossary-header .lead
+  app-profile-comparison-page .page-header .lead
 ) {
   width: auto;
   max-width: 100%;
@@ -30,8 +28,7 @@
 app-profile-comparison-page .page-header > div { width: 100%; text-align: left; }
 
 :is(
-  app-profile-comparison-page .page-header h1,
-  app-catalogue-glossary-page .glossary-header h1
+  app-profile-comparison-page .page-header h1
 ) {
   display: flex;
   width: 100%;
@@ -43,8 +40,7 @@ app-profile-comparison-page .page-header > div { width: 100%; text-align: left; 
 }
 
 :is(
-  app-profile-comparison-page .page-header h1,
-  app-catalogue-glossary-page .glossary-header h1
+  app-profile-comparison-page .page-header h1
 )::before {
   content: '';
   display: block;
@@ -63,12 +59,6 @@ app-profile-comparison-page .page-header > div { width: 100%; text-align: left; 
 app-catalogue-glossary-page .glossary-search {
   width: min(100%,24rem);
   justify-self: end;
-}
-
-@media (min-width: 721px) {
-  app-catalogue-glossary-page .glossary-header { position: relative; }
-  app-catalogue-glossary-page .glossary-header h1 { position: absolute; top: 1rem; left: 0; }
-  app-catalogue-glossary-page .glossary-header .lead { margin-top: 4rem; }
 }
 
 @media (min-width: 1200px) {
@@ -150,20 +140,17 @@ app-catalogue-glossary-page .glossary-search {
 @media (max-width: 720px) {
   :is(
     .subpage-title-row,
-    app-profile-comparison-page .page-header h1,
-    app-catalogue-glossary-page .glossary-header h1
+    app-profile-comparison-page .page-header h1
   ) { margin-left: 0; gap: .68rem; }
 
   :is(
     .page-header:has(> .subpage-title-row) > .muted,
     .profile-entry-page .profile-entry-header > .muted,
-    app-profile-comparison-page .page-header .lead,
-    app-catalogue-glossary-page .glossary-header .lead
+    app-profile-comparison-page .page-header .lead
   ) { max-width: 100%; margin-left: 0; }
 
   :is(
-    app-profile-comparison-page .page-header h1,
-    app-catalogue-glossary-page .glossary-header h1
+    app-profile-comparison-page .page-header h1
   )::before { width: 2.55rem; height: 2.55rem; flex-basis: 2.55rem; border-radius: .72rem; }
 
   app-catalogue-glossary-page .glossary-search { width: 100%; justify-self: stretch; }

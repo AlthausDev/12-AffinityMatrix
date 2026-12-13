@@ -45,11 +45,11 @@ export interface CatalogueGlossarySegment {
 export const CATALOGUE_GLOSSARY: readonly CatalogueGlossaryEntry[] = [
   // Anatomy
   term('anatomy', 'vulva', 'Vulva', 'Vulva', ['vulva'],
-    'The external female genital anatomy, including structures such as the labia and clitoris. It is not the same as the vagina.',
-    'Conjunto de genitales externos femeninos, como labios y clítoris. No es lo mismo que la vagina.'),
+    'External genital structures, including the labia and the visible portion of the clitoris. Distinct from the vagina.',
+    'Conjunto de estructuras genitales externas, entre ellas los labios y la parte visible del clítoris. No debe confundirse con la vagina.'),
   term('anatomy', 'vagina', 'Vagina', 'Vagina', ['vagina'],
     'The internal muscular canal that connects the vulvar opening with the cervix. DesireSync separates it from external vulvar attraction.',
-    'Canal muscular interno que comunica la abertura vulvar con el cuello uterino. DesireSync lo separa de la atracción por la vulva externa.'),
+    'Canal muscular interno que comunica la abertura vaginal con el cuello uterino. En DesireSync se distingue del interés por la anatomía vulvar externa.'),
   term('anatomy', 'prostate', 'Prostate', 'Próstata', ['prostate', 'próstata'],
     'A gland in male anatomy that can be an erotic focus through internal or external stimulation.',
     'Glándula de la anatomía masculina que puede ser un foco erótico mediante estimulación interna o externa.'),
