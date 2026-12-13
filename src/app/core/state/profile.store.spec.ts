@@ -143,4 +143,31 @@ describe('ProfileStore', () => {
     expect(store.error()).toBeNull();
     expect(store.saving()).toBe(false);
   });
+
+  it('retains the last confirmed profiles when a post-save read fails and retries on initialization', async () => {
+    const original = await store.create({ alias: 'Original' });
+    expect(original).toBeDefined();
+    const service = TestBed.inject(PROFILE_SERVICE);
+    vi.spyOn(service, 'findAll').mockRejectedValueOnce(new Error('Temporary read failure'));
+    const saved = await store.create({ alias: 'New' });
+    expect(saved).toBeDefined();
+    expect(store.profiles().map(profile => profile.metadata.alias)).toEqual(['Original']);
+    expect(store.error()).toBe('Temporary read failure');
+    expect(store.saving()).toBe(false);
+    await store.initialize();
+    expect(store.profiles().map(profile => profile.metadata.alias)).toEqual(['Original', 'New']);
+    expect(store.error()).toBeNull();
+  });
+
+  it('serializes a retrying initialization with a subsequent mutation', async () => {
+    const service = TestBed.inject(PROFILE_SERVICE);
+    vi.spyOn(service, 'findAll').mockRejectedValueOnce(new Error('Temporary read failure'));
+    await store.create({ alias: 'Original' });
+    const retry = store.initialize();
+    const created = store.create({ alias: 'New' });
+    await Promise.all([retry, created]);
+    expect(store.profiles().map(profile => profile.metadata.alias)).toEqual(['Original', 'New']);
+    expect(store.error()).toBeNull();
+    expect(store.loading()).toBe(false);
+  });
 });

@@ -115,6 +115,7 @@ jobs:
       - name: Resolve compatible security updates without executing package scripts
         run: |
           status=0
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund @angular/common@22 @angular/compiler@22 @angular/core@22 @angular/forms@22 @angular/platform-browser@22 @angular/router@22 @angular/build@22 @angular/cli@22 @angular/compiler-cli@22 vitest@4
           npm audit fix --package-lock-only --ignore-scripts --no-fund || status=$?
           echo "Candidate resolution exit: $status"
           node --input-type=module -e '

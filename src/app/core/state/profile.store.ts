@@ -16,6 +16,7 @@ export class ProfileStore {
   private readonly loadingState = signal(false);
   private readonly savingState = signal(false);
   private initialization?: Promise<void>;
+  private initialized = false;
   private mutationTail: Promise<void> = Promise.resolve();
   private pendingMutations = 0;
 
@@ -25,7 +26,14 @@ export class ProfileStore {
   readonly saving = this.savingState.asReadonly();
 
   initialize(): Promise<void> {
-    this.initialization ??= this.reload();
+    if (this.initialized) return Promise.resolve();
+    // Queue initial reads with writes so an older asynchronous read cannot overwrite
+    // a newer published mutation. Failed reads remain retryable.
+    if (!this.initialization) {
+      const task = this.mutationTail.then(() => this.reload());
+      this.initialization = task.finally(() => { this.initialization = undefined; });
+      this.mutationTail = this.initialization.then(() => undefined, () => undefined);
+    }
     return this.initialization;
   }
 
@@ -125,9 +133,12 @@ export class ProfileStore {
     this.loadingState.set(true);
     try {
       this.profilesState.set(await this.service.findAll());
+      this.initialized = true;
       this.errorState.set(null);
     } catch (error: unknown) {
-      this.profilesState.set([]);
+      // Preserve the last confirmed snapshot rather than presenting a read failure
+      // as deletion of every profile. A subsequent initialization can retry.
+      this.initialized = false;
       this.captureError(error);
     } finally {
       this.loadingState.set(false);

@@ -13,3 +13,15 @@ Status: opened from verified 0.4.8.0 integration (`12943cc`). CI 49179829488 and
 ## Exit evidence
 
 Document measured results, concrete fixes, deferred work and remaining risks. Require successful CI and quality audit before integration. Main remains untouched until explicit consolidation authorization.
+
+## Opening measurements (40392a5)
+
+CI 49180031509: 94 test files, 511 tests passed; 336 TypeScript files checked, 242 production files, 27,616 physical lines, 711 internal module edges, zero explicit any, zero cycles or unresolved imports, zero AST security candidates. Strict target architecture inventory: 59 grandfathered resolved imports; these are not zero debt. Coverage audit 49180031527: statements 76.93%, branches 76.78%, functions 82.40%, lines 81.90%. Duplication groups reported 6 production (excluding catalogue/i18n), 17 catalogue, 3 i18n and 14 standalone CSS clones. These counts are informational and not equivalent to unique bugs.
+
+Production initial bundle 503.77 kB raw / 110.97 kB estimated transfer, exceeding the warning threshold by 3.77 kB. Six component-style warning budgets were exceeded; no hard budgets failed. Lazy routes are already present. Do not raise warning budgets or split CSS merely to silence a metric.
+
+Security audit reported 2 high runtime dependency entries and 22 total entries (10 moderate, 8 high, 4 critical). A successful informational audit is not a clean dependency scan. First compatible npm audit fix candidate (read-only CI 49180715609) reduced the total to 7, but retained an Angular router SSR advisory and build-tool advisories. A second candidate resolves all existing Angular 22 packages together and Vitest 4, then applies compatible audit fixes, without force or lifecycle scripts. Neither candidate is an accepted dependency change until the generated lock is verified and the ordinary CI passes.
+
+## Persistence correction
+
+ProfileStore previously cleared all visible profiles when a reread failed, and cached the first failed initialization indefinitely. Retain the last confirmed read-only snapshot, make failed initialization retryable, and queue initial reads alongside mutations to prevent stale asynchronous publication. Successful persistence is not reported as failed merely because its subsequent read failed; the storage error remains visible. Added two synthetic regressions. Storage format, revision contract and export format are unchanged.
