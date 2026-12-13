@@ -608,19 +608,20 @@
 }
 
 .profile-dashboard .semantic-highlight {
-  --rank-accent: color-mix(in srgb, var(--neon-violet) 74%, var(--neon-cyan));
+  /* Adjacent cards progress around the hue wheel rather than repeating three colors.
+     The index is continuous across the highlighted and remaining lists. */
+  --rank-accent: hsl(calc(190 + var(--dimension-index, 0) * 17) 68% 73%);
   display: grid;
-  align-content: start;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  min-width: 0;
   gap: 0.48rem;
   min-height: 6.2rem;
   padding: 0.9rem 0.95rem;
   border: 1px solid color-mix(in srgb, var(--rank-accent) 30%, var(--border-subtle));
   border-radius: 0.62rem;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--rank-accent) 9%, rgba(15, 27, 54, 0.72)), rgba(12, 23, 46, 0.58));
+  background: linear-gradient(155deg, color-mix(in srgb, var(--rank-accent) 7%, rgba(15, 27, 54, 0.72)), rgba(12, 23, 46, 0.58));
 }
-
-.profile-dashboard .semantic-highlight:nth-child(3n + 2) { --rank-accent: #43dec8; }
-.profile-dashboard .semantic-highlight:nth-child(3n) { --rank-accent: #ff7ea8; }
 
 .profile-dashboard .semantic-highlight-topline {
   display: grid;
@@ -642,6 +643,10 @@
 
 .profile-dashboard .semantic-highlight-diagnosis {
   width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-self: start;
+  overflow-wrap: break-word;
   padding: 0.15rem 0.36rem;
   border: 1px solid color-mix(in srgb, var(--rank-accent) 30%, transparent);
   border-radius: 0.3rem;
@@ -652,8 +657,21 @@
   line-height: 1.2;
 }
 
-.profile-dashboard .semantic-highlight small {
-  margin-top: auto;
+.profile-dashboard .semantic-highlight-footer {
+  display: grid;
+  align-self: end;
+  gap: 0.16rem;
+  padding-top: 0.24rem;
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+.profile-dashboard .semantic-highlight-footer small {
+  display: block;
+  margin: 0;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
 }
 
 .profile-dashboard .semantic-highlight-empty {

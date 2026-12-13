@@ -191,15 +191,18 @@ import {
 
           @if (dimensionHighlights().length > 0) {
             <div class="semantic-highlight-grid">
-              @for (entry of dimensionHighlights(); track entry.dimension) {
-                <article class="semantic-highlight">
+              @for (entry of dimensionHighlights(); track entry.dimension; let i = $index) {
+                <article class="semantic-highlight" [style.--dimension-index]="i">
                   <div class="semantic-highlight-topline">
                     <strong>{{ coordinateLabel(entry) }}</strong>
                     <span>{{ coordinateScore(entry) }}</span>
                   </div>
                   <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
                   <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
-                  <small>{{ evidenceLabel(entry.practiceCount) }}</small>
+                  <footer class="semantic-highlight-footer">
+                    <small>{{ evidenceLabel(entry.practiceCount) }}</small>
+                    <small>{{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
+                  </footer>
                 </article>
               }
             </div>
@@ -211,15 +214,18 @@ import {
               <summary>{{ text('Consultar las demás dimensiones', 'View remaining dimensions') }} ({{ otherDimensions().length }})</summary>
               <p>{{ text('El signo indica qué dirección predomina. Un 0% en estas dimensiones no implica rechazo.', 'The sign indicates which direction predominates. A net 0% in these dimensions does not imply rejection.') }}</p>
               <div class="semantic-highlight-grid">
-                @for (entry of otherDimensions(); track entry.dimension) {
-                  <article class="semantic-highlight">
+                @for (entry of otherDimensions(); track entry.dimension; let i = $index) {
+                  <article class="semantic-highlight" [style.--dimension-index]="dimensionHighlights().length + i">
                     <div class="semantic-highlight-topline">
                       <strong>{{ coordinateLabel(entry) }}</strong>
                       <span>{{ coordinateScore(entry) }}</span>
                     </div>
                     <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
                     <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
-                    <small>{{ evidenceLabel(entry.practiceCount) }} · {{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
+                    <footer class="semantic-highlight-footer">
+                      <small>{{ evidenceLabel(entry.practiceCount) }}</small>
+                      <small>{{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
+                    </footer>
                   </article>
                 }
               </div>
