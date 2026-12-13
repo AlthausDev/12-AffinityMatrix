@@ -1,0 +1,17 @@
+.profile-dashboard .dashboard-progress-caption .dashboard-progress-categories {
+  margin-top: 0.14rem;
+  padding-top: 0.34rem;
+  border-top: 1px solid color-mix(in srgb, var(--border-subtle) 58%, transparent);
+  color: color-mix(in srgb, var(--text-secondary) 86%, var(--neon-cyan));
+  font-weight: 700;
+}
+
+.profile-dashboard .dashboard-progress-caption strong {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.profile-dashboard .completion-ring-danger {
+  --ring-color: color-mix(in srgb, var(--neon-violet) 72%, var(--neon-cyan));
+}
+

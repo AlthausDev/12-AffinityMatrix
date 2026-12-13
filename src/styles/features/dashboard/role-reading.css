@@ -1,0 +1,59 @@
+.profile-dashboard .dashboard-role-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-dashboard .dashboard-role-reading-note {
+  display: grid;
+  gap: 0.65rem;
+  margin: -0.1rem 0 0.78rem;
+  padding: 0.72rem;
+  border: 1px solid color-mix(in srgb, var(--neon-cyan) 20%, var(--border-subtle));
+  border-left: 3px solid color-mix(in srgb, var(--neon-cyan) 62%, var(--neon-violet));
+  border-radius: 0.58rem;
+  background: linear-gradient(145deg, rgba(17, 43, 78, 0.38), rgba(34, 25, 62, 0.3));
+}
+
+.profile-dashboard .dashboard-role-reading-heading {
+  display: grid;
+  gap: 0.16rem;
+}
+
+.profile-dashboard .dashboard-role-reading-heading > strong {
+  font-size: 0.74rem;
+}
+
+.profile-dashboard .dashboard-role-reading-heading > small {
+  color: var(--text-secondary);
+  font-size: 0.6rem;
+  line-height: 1.4;
+}
+
+.profile-dashboard .dashboard-role-reading-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.52rem;
+}
+
+.profile-dashboard .dashboard-role-reading-grid > div {
+  display: grid;
+  align-content: start;
+  gap: 0.22rem;
+  padding: 0.52rem 0.56rem;
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 55%, transparent);
+  border-radius: 0.46rem;
+  background: rgba(12, 28, 57, 0.35);
+}
+
+.profile-dashboard .dashboard-role-reading-grid strong {
+  color: color-mix(in srgb, var(--text-primary) 90%, var(--neon-cyan));
+  font-size: 0.63rem;
+}
+
+.profile-dashboard .dashboard-role-reading-grid p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.57rem;
+  line-height: 1.45;
+}
+

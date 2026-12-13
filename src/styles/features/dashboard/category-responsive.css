@@ -1,0 +1,25 @@
+@media (max-width: 480px) {
+  .profile-dashboard .dashboard-subcategory-copy {
+    gap: 0.45rem;
+  }
+
+  .profile-dashboard .dashboard-subcategory-row {
+    padding: 0.48rem 0.55rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .profile-dashboard .dashboard-category-bars { grid-auto-rows: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-dashboard .dashboard-subcategory-enter,
+  .profile-dashboard .dashboard-subcategory-leave {
+    animation: none;
+  }
+
+  .profile-dashboard .dashboard-category-row,
+  .profile-dashboard .dashboard-subcategory-row {
+    transition: none;
+  }
+}

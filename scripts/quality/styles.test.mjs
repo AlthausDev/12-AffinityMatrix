@@ -50,3 +50,36 @@ test('accent card defaults and pointer effects have shared owners', async () => 
   assert.ok(styles.indexOf(effectsPath) > styles.indexOf('src/styles/features/dashboard/semantic-dimension-cards.css'));
   assert.ok(styles.indexOf(effectsPath) < styles.indexOf('src/styles/accessibility/visual-preferences.css'));
 });
+
+test('dashboard feature styles keep their contiguous cascade order', () => {
+  const groups = [
+  [
+    "src/styles/features/dashboard/completion-caption.css",
+    "src/styles/features/dashboard/role-reading.css",
+    "src/styles/features/dashboard/role-profile.css",
+    "src/styles/features/dashboard/role-spectra.css",
+    "src/styles/features/dashboard/role-responsive.css"
+  ],
+  [
+    "src/styles/features/dashboard/category-details.css",
+    "src/styles/features/dashboard/subcategory-menu.css",
+    "src/styles/features/dashboard/category-responsive.css"
+  ]
+];
+  for (const group of groups) {
+    const start = styles.indexOf(group[0]);
+    assert.ok(start >= 0);
+    assert.deepEqual(styles.slice(start, start + group.length), group);
+  }
+});
+
+test('questionnaire shell styles are explicitly owned and ordered', async () => {
+  const dir = resolve(root, 'src/app/features/questionnaire');
+  const source = await readFile(resolve(dir, 'questionnaire-shell.component.ts'), 'utf8');
+  const declaration = source.match(/styleUrls:\s*\[([^\]]+)\]/);
+  assert.ok(declaration);
+  const names = [...declaration[1].matchAll(/'\.\/([^']+\.css)'/g)].map(match => match[1]);
+  assert.deepEqual(names, ["questionnaire-shell.css","questionnaire-docks.css","questionnaire-exit-dialog.css","questionnaire-shell-responsive.css","questionnaire-dialog-accessibility.css","questionnaire-progress.css"]);
+  const actual = (await readdir(dir)).filter(name => name.endsWith('.css')).sort();
+  assert.deepEqual([...names].sort(), actual);
+});

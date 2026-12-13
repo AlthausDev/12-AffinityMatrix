@@ -1,0 +1,20 @@
+.questionnaire-exit-backdrop {
+  position:fixed;
+  inset:0;
+  z-index:60;
+  display:grid;
+  place-items:center;
+  padding:1rem;
+  background:rgba(5,7,16,.86);
+}
+.questionnaire-exit-dialog {
+  width:min(100%,34rem);
+  padding:clamp(1.25rem,4vw,2rem);
+  border:2px solid transparent;
+  border-radius:10px;
+  background:linear-gradient(rgba(27,34,54,.99),rgba(30,27,49,.99)) padding-box,var(--window-border-gradient) border-box;
+  box-shadow:0 1.25rem 4rem rgba(0,0,0,.5);
+}
+.questionnaire-exit-dialog p { line-height:1.55; }
+.exit-preference { margin:1.25rem 0; background:rgba(39,49,74,.88); }
+

@@ -23,3 +23,7 @@ The first pass passed CI and quality audit. Category and dimension cards now con
 ## Local visual acceptance matrix
 
 Use synthetic profiles (empty, partial, complete), both languages, mobile widths 360/390/520 and desktop widths 981/1120/1480+, normal/large/extra-large fonts, high contrast and reduced effects. Review home ordering and menus, dashboard donut, role profile, relative trends, dimension expansion, category menu edges and halo exit/re-entry, questionnaire accordion/navigation, profile editor/import/export and settings. No real intimate profiles in screenshots or CI. Automated source equivalence and compilation are not a pixel comparison. Actual browser rendering remains to be accepted locally.
+
+## Third pass: narrower feature owners
+
+Category cards, subcategory floating menus and responsive/motion rules have contiguous global entries. Completion caption, role reading, role metrics, spectra and role responsive rules have separate owners. The questionnaire shell keeps Angular encapsulation with explicitly ordered shell, docks, exit dialog, responsive, dialog accessibility and progress CSS. All three original CSS files reconstruct byte-for-byte from their ordered pieces. Global entries increase from 43 to 49; no selectors, declarations, media queries or token values changed. Quality tests guard global and component stylesheet ordering. CI and actual browser acceptance must be verified separately.

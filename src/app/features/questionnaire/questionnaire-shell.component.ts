@@ -151,7 +151,14 @@ import { ModalFocusTrapDirective } from '../../shared/ui/modal-focus-trap.direct
       </div>
     }
   `,
-  styleUrls: ['./questionnaire-shell.css', './questionnaire-progress.css'],
+  styleUrls: [
+    './questionnaire-shell.css',
+    './questionnaire-docks.css',
+    './questionnaire-exit-dialog.css',
+    './questionnaire-shell-responsive.css',
+    './questionnaire-dialog-accessibility.css',
+    './questionnaire-progress.css',
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuestionnaireShellComponent {

@@ -1,0 +1,79 @@
+@media (min-width: 1120px) {
+  .profile-dashboard .dashboard-role-reading-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .profile-dashboard .dashboard-role-profile {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .profile-dashboard .dashboard-role-row {
+    align-content: start;
+  }
+
+  .profile-dashboard .dashboard-role-row-heading {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 0.24rem;
+  }
+
+  .profile-dashboard .dashboard-role-row-heading > span {
+    grid-column: 1;
+    grid-row: 3;
+    text-align: left;
+    font-size: 0.56rem;
+  }
+
+  .profile-dashboard .dashboard-role-metrics {
+    grid-template-columns: 1fr;
+    gap: 0.44rem;
+  }
+
+  .profile-dashboard .dashboard-role-spectra {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+}
+
+@media (max-width: 760px) {
+  .profile-dashboard .dashboard-role-reading-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-dashboard .dashboard-role-metrics {
+    grid-template-columns: 1fr;
+    gap: 0.44rem;
+  }
+
+  .profile-dashboard .dashboard-role-row-heading {
+    align-items: flex-start;
+  }
+
+  .profile-dashboard .dashboard-role-row-heading > span {
+    max-width: 6.4rem;
+    text-align: right;
+  }
+
+  .profile-dashboard .dashboard-role-spectrum-heading {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .profile-dashboard .dashboard-role-spectrum-heading > span {
+    max-width: none;
+    text-align: left;
+  }
+
+  .profile-dashboard .dashboard-role-spectrum-labels {
+    font-size: 0.52rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-dashboard .dashboard-role-fill {
+    transition: none;
+  }
+}
