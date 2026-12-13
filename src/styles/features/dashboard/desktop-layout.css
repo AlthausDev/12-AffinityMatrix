@@ -148,11 +148,6 @@
 
   .profile-dashboard .dashboard-category-toggle {
     gap: 0.55rem;
-    padding: 0.85rem;
-  }
-
-  .profile-dashboard .dashboard-category-copy {
-    gap: 0.25rem 0.5rem;
   }
 
   .profile-dashboard .dashboard-category-copy strong {
@@ -171,16 +166,6 @@
 
   .profile-dashboard .dashboard-category-row .completion-progress {
     height: 0.28rem;
-  }
-
-  .profile-dashboard .dashboard-subcategory-list {
-    gap: 0.3rem;
-    padding: 0.48rem;
-  }
-
-  .profile-dashboard .dashboard-subcategory-row {
-    gap: 0.42rem;
-    padding: 0.55rem 0.65rem;
   }
 
   .profile-dashboard .dashboard-subcategory-copy strong {

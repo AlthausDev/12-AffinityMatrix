@@ -1,0 +1,56 @@
+/* Reuse the shared pointer coordinates, but retain each card's own hue.
+   The light layer stays behind the content and never participates in layout. */
+@media (hover: hover) and (pointer: fine) {
+  .profile-dashboard .semantic-highlight {
+    transition: border-color 180ms ease, box-shadow 220ms ease;
+  }
+
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      12rem circle at var(--pointer-x) var(--pointer-y),
+      color-mix(in srgb, var(--rank-accent) 24%, transparent),
+      color-mix(in srgb, var(--rank-accent) 9%, transparent) 42%,
+      transparent 78%
+    );
+    transition: opacity 220ms ease;
+  }
+
+  .profile-dashboard .semantic-highlight:hover {
+    border-color: var(--rank-accent);
+    box-shadow: inset 0 0 0.8rem color-mix(in srgb, var(--rank-accent) 9%, transparent),
+      0 0 0.8rem color-mix(in srgb, var(--rank-accent) 19%, transparent);
+  }
+
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)[data-pointer-glow-active]::before {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-dashboard .semantic-highlight {
+    transition: none;
+  }
+
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)::before {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-row, .dashboard-subcategory-row) {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)::before {
+    display: none;
+  }
+}
+

@@ -46,6 +46,7 @@
               "src/styles/features/dashboard/semantic-relative-trends.css",
               "src/styles/features/dashboard/semantic-preference-map.css",
               "src/styles/features/dashboard/semantic-dimension-cards.css",
+              "src/styles/features/dashboard/card-interactions.css",
               "src/styles/features/dashboard/semantic-responsive.css",
               "src/styles/features/dashboard/desktop-layout.css",
               "src/styles/features/dashboard/insight-explanations.css",

@@ -33,3 +33,20 @@ test('dashboard base rules precede feature and accessibility overrides', () => {
   before('src/styles/features/profiles/hub-cards.css', 'src/styles/features/profiles/hub-reordering.css');
   before('src/styles/features/questionnaire/questionnaire.css', 'src/styles/accessibility/content-readability.css');
 });
+
+test('accent card defaults and pointer effects have shared owners', async () => {
+  const dashboard = await readFile(resolve(root, 'src/styles/features/dashboard/dashboard.css'), 'utf8');
+  const cards = await Promise.all(['category-details.css', 'semantic-dimension-cards.css'].map(name =>
+    readFile(resolve(root, 'src/styles/features/dashboard', name), 'utf8')));
+  for (const token of ['radius', 'border-strength', 'surface-strength', 'surface-start', 'surface-end']) {
+    assert.match(dashboard, new RegExp('--dashboard-accent-card-' + token + ':'));
+    for (const css of cards) assert.ok(css.includes('var(--dashboard-accent-card-' + token + ')'));
+  }
+  const effectsPath = 'src/styles/features/dashboard/card-interactions.css';
+  const effects = await readFile(resolve(root, effectsPath), 'utf8');
+  assert.match(effects, /data-pointer-glow-active/);
+  assert.match(effects, /prefers-reduced-motion/);
+  assert.match(effects, /forced-colors/);
+  assert.ok(styles.indexOf(effectsPath) > styles.indexOf('src/styles/features/dashboard/semantic-dimension-cards.css'));
+  assert.ok(styles.indexOf(effectsPath) < styles.indexOf('src/styles/accessibility/visual-preferences.css'));
+});

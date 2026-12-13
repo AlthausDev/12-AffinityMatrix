@@ -124,7 +124,6 @@
   width: 1.4rem;
   height: 1.4rem;
   padding: 0;
-  border: 1px solid var(--metric-color, #c1a0ff);
   opacity: 0.95;
   cursor: pointer;
 }

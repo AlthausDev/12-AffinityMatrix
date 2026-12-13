@@ -24,9 +24,9 @@
   position: relative;
   overflow: visible;
   padding: 0;
-  border: 1px solid color-mix(in srgb, var(--category-accent) 66%, var(--border-subtle));
-  border-radius: 0.62rem;
-  background: linear-gradient(155deg, color-mix(in srgb, var(--category-accent) 7%, rgba(15, 27, 54, 0.72)), rgba(12, 23, 46, 0.58));
+  border: 1px solid color-mix(in srgb, var(--category-accent) var(--dashboard-accent-card-border-strength), var(--border-subtle));
+  border-radius: var(--dashboard-accent-card-radius);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--category-accent) var(--dashboard-accent-card-surface-strength), var(--dashboard-accent-card-surface-start)), var(--dashboard-accent-card-surface-end));
   transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
 

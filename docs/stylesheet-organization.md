@@ -52,3 +52,5 @@ The remaining work is consolidation of overlapping selectors and historical over
 ## 0.4.5 organization pass
 
 The original load order is extended in-place by splitting contiguous, complete CSS blocks. Each split was reconstructed and checked against its original source byte-for-byte before commit. Design tokens have an explicit owner; dashboard actions, chart layout, category defaults, details, responsive rules, semantic themes, relative trends, preference maps, dimension cards, profile cards and drag reordering have named owners. Existing global overrides remain in their exact order. This is a source equivalence check, not a browser screenshot comparison.
+
+Shared dashboard card appearance is defined by scoped `--dashboard-accent-card-*` tokens; cursor effects belong to `features/dashboard/card-interactions.css`. Intentional responsive and accessibility overrides retain their original cascade position. Local visual acceptance matrix is documented in [0.4.5 review](styles-refactor-0.4.5.md).

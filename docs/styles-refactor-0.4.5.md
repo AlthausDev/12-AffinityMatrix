@@ -15,3 +15,11 @@ The global stylesheet manifest now explicitly identifies cohesive blocks, preser
 ## Verification
 
 CI checks stylesheet manifest integrity, architecture, tests and build. Actual desktop/mobile browser visual comparison is not yet performed; source equivalence is not a substitute. Retain the branch until user accepts local visuals. Further cascade cleanup must preserve the tested output.
+
+## Second pass: shared card contract
+
+The first pass passed CI and quality audit. Category and dimension cards now consume the same five scoped visual tokens with unchanged resolved values (substitution was checked against the prior declarations). The shared cursor halo and forced-color rules have an explicit owner, `card-interactions.css`, after the dimension rules and before accessibility overrides. Removed exact redundant desktop declarations and a repeated map-marker border; consolidated non-overlapping theme heading declarations. Kept historical responsive fallbacks and deliberate overrides rather than flattening them speculatively. Added a tooling test for token ownership, effects and ordering.
+
+## Local visual acceptance matrix
+
+Use synthetic profiles (empty, partial, complete), both languages, mobile widths 360/390/520 and desktop widths 981/1120/1480+, normal/large/extra-large fonts, high contrast and reduced effects. Review home ordering and menus, dashboard donut, role profile, relative trends, dimension expansion, category menu edges and halo exit/re-entry, questionnaire accordion/navigation, profile editor/import/export and settings. No real intimate profiles in screenshots or CI. Automated source equivalence and compilation are not a pixel comparison. Actual browser rendering remains to be accepted locally.
