@@ -27,3 +27,7 @@ Use synthetic profiles (empty, partial, complete), both languages, mobile widths
 ## Third pass: narrower feature owners
 
 Category cards, subcategory floating menus and responsive/motion rules have contiguous global entries. Completion caption, role reading, role metrics, spectra and role responsive rules have separate owners. The questionnaire shell keeps Angular encapsulation with explicitly ordered shell, docks, exit dialog, responsive, dialog accessibility and progress CSS. All three original CSS files reconstruct byte-for-byte from their ordered pieces. Global entries increase from 43 to 49; no selectors, declarations, media queries or token values changed. Quality tests guard global and component stylesheet ordering. CI and actual browser acceptance must be verified separately.
+
+## Acceptance
+
+2026-12-13: user accepted local visual result; CI 49161038188 and Quality audit 49161038077 both succeeded on `7b896ab68451293a2f93b4ad461d0616fa4c36d7`. Integrated by fast-forward into `develop_0.4.0.0` and preserved the increment branch. The local visual acceptance is user-reported, not an automated screenshot comparison.

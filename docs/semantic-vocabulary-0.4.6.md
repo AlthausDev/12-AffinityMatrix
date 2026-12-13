@@ -1,0 +1,21 @@
+# 0.4.6.0 — Semantic vocabulary and editorial evidence
+
+Base: integrated and CI-verified `7b896ab68451293a2f93b4ad461d0616fa4c36d7`.
+
+## Boundaries
+
+Keep question identity, role/scope applicability, persisted answers, portable formats, aggregation, normalization and presentation unchanged in this increment unless a separately reviewed semantic correction explicitly requires a change. Do not artificially equalize tag frequencies. No profile data is used for this audit.
+
+Three different concepts must stay distinct:
+
+- Legacy practice-level insight signals: weighted, positive editorial associations; the 0.4.0 inventory is historical, not the current projection.
+- Active semantic coordinates: role-specific signed or unsigned dimensions with an explicit scale and fixed coordinate order.
+- Active thematic tags: reusable subject/context membership, not weights, preferences or prerequisites. Some are explicitly assigned and some derive from identifier patterns. A common subject does not imply a common role or compatible preference.
+
+## First pass
+
+Add an executable inventory of the current role-vector projection. It checks exact role coverage, valid coordinates, unique canonical thematic tags, and records category coverage and positive/negative support separately by unique practice and by role. Report legacy signal vocabulary and active thematic vocabulary separately. The emitted evidence is editorial opportunity, not user score, confidence, or consent.
+
+## Remaining editorial work
+
+Review definition wording, thematic tag provenance and ambiguous pattern matches, low-support dimensions and role-specific asymmetries. Decide any vocabulary additions or corrections using explicit evidence; preserve stable ids. Review glossary terminology in both locales. Document accepted changes separately from observations. Scoring and normalization belong to 0.4.7; interpretation to 0.4.8.

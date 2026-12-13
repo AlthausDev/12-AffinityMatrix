@@ -17,9 +17,11 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 
 ## Current increment
 
-- [0.4.5 styles and visual regression](styles-refactor-0.4.5.md)
+- [0.4.6 semantic vocabulary and tagging audit](semantic-vocabulary-0.4.6.md)
 
 ## Versioned review evidence
+
+- [0.4.5 styles and visual regression](styles-refactor-0.4.5.md)
 
 - [0.4.3 infrastructure refactoring](infrastructure-refactor-0.4.3.md)
 - [0.4.4 Angular presentation refactoring](presentation-refactor-0.4.4.md)

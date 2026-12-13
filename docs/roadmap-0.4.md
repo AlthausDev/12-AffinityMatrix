@@ -26,8 +26,8 @@ Baseline: stable 0.3.1.0 (6ac1aa83e9bc469ae4d94a7e433bd94972d7a8de), 2026-12-12.
 | 0.4.2.0 | Application use cases, dependency boundaries, reusable analysis services; vector model and dashboard adjustments accepted and integrated 2026-12-13 |
 | 0.4.3.0 | Infrastructure, catalogue composition, persistence and portability (accepted and integrated 2026-12-13) |
 | 0.4.4.0 | Angular presentation and state consolidation (accepted and integrated 2026-12-13; further decomposition remains open) |
-| 0.4.5.0 | Design tokens, CSS ownership and visual regression (in progress) |
-| 0.4.6.0 | Semantic vocabulary, tagging consistency and editorial evidence |
+| 0.4.5.0 | Design tokens, CSS ownership and visual regression (accepted and integrated 2026-12-13) |
+| 0.4.6.0 | Semantic vocabulary, tagging consistency and editorial evidence (in progress) |
 | 0.4.7.0 | Scoring, aggregation, normalization and evidence |
 | 0.4.8.0 | Deterministic interpretations, charts and explanatory language |
 | 0.4.9.0 | Final performance, security, regression and documentation audit |
