@@ -173,6 +173,8 @@ describe('relationship-neutral practice wording', () => {
     expect(kissing.roleLabels?.['give']?.es).toBe('Besar');
     expect(kissing.roleLabels?.['give']?.en).toBe('Kiss');
     expect(cataloguePresentation.getPracticeText('making-out')?.roleLabels?.['participate']?.es).toBe('Besarse intensamente');
+    expect(cataloguePresentation.getPracticeText('hair-stroking')?.roleLabels?.['give']?.es).toBe('Acariciar el pelo');
+    expect(cataloguePresentation.getPracticeText('face-caressing')?.roleLabels?.['give']?.es).toBe('Acariciar el rostro');
     for (const id of ['kissing', 'making-out', 'hair-stroking', 'face-caressing', 'holding-hands']) {
       const entry = cataloguePresentation.getPracticeText(id)!;
       expect(entry.description.es, id).not.toMatch(/\\b(?:mi|tu|la) pareja\\b/i);

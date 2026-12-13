@@ -24,7 +24,7 @@ const ROLE_WORDING: Readonly<Record<string, CatalogueRoleLabelsSeed>> = {
 
   voyeurism: wording('Watch the other person erotically with their knowledge', 'Observar eróticamente a otra persona con su conocimiento', 'Be watched erotically by the other person', 'Ser observado/a eróticamente por la otra persona'),
   'taking-erotic-photos': wording('Take erotic photos', 'Hacer fotos eróticas', 'Have erotic photos taken of me', 'Que me hagan fotos eróticas'),
-  'webcam-performance-private': wording('Perform privately on webcam for the other person', 'Actuar en webcam de forma privada para la otra persona', 'Watch the other person’s private webcam performance', 'Ver la actuación privada de la otra persona por webcam'),
+  'webcam-performance-private': wording('Perform privately on webcam', 'Actuar en privado por webcam', 'Watch a private webcam performance', 'Ver una actuación privada por webcam'),
 
   'hand-over-mouth': wording('Cover the mouth within the restraint scene', 'Tapar la boca dentro de la escena de restricción', 'Have my mouth covered within the scene', 'Que la otra persona me tape la boca dentro de la escena'),
 

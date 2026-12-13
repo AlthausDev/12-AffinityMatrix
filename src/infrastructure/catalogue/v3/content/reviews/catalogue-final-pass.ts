@@ -241,8 +241,8 @@ function service(
 ): CataloguePracticeSeed {
   return paired(
     id, en, es, descriptionEn, descriptionEs,
-    'provide-service', 'Provide this service to the other person', 'Prestar este servicio a otra persona',
-    'receive-service', 'Receive this service from the other person', 'Recibir este servicio de la otra persona',
+    'provide-service', 'Provide this service', 'Prestar este servicio',
+    'receive-service', 'Receive this service', 'Recibir este servicio',
   );
 }
 

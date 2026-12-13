@@ -171,8 +171,8 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'Servicio oral',
       'Oral stimulation framed specifically as serving the other person rather than simply as an oral-sex preference.',
       'Estimulación oral planteada específicamente como servicio a otra persona, y no solo como preferencia por el sexo oral.',
-      'Provide oral service to the other person', 'Prestar servicio oral a otra persona',
-      'Receive oral service from the other person', 'Recibir servicio oral de la otra persona',
+      'Provide oral service', 'Prestar servicio oral',
+      'Receive oral service', 'Recibir servicio oral',
     ),
     directed(
       'manual-pleasure-service',

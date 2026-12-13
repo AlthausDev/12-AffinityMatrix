@@ -69,7 +69,7 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       descriptionEs: 'La persona observada no sabe cuándo ocurrirá, pero ambas lo acordaron previamente. No incluye espiar a alguien que nunca haya dado ese permiso.',
       roleLabels: {
         watch: { en: 'Watch the other person without warning them in that moment', es: 'Observar a otra persona sin avisarla en ese momento' },
-        'be-watched': { en: 'Have the other person watch me without warning me in that moment', es: 'Que la otra persona me observe sin avisarme en ese momento' },
+        'be-watched': { en: 'Be watched without warning in that moment', es: 'Que me observen sin aviso en ese momento' },
       },
     },
   ],
@@ -218,8 +218,8 @@ function service(
   return {
     ...paired(
       id, en, es, descriptionEn, descriptionEs,
-      'provide-service', 'Provide this service to the other person', 'Prestar este servicio a otra persona',
-      'receive-service', 'Receive this service from the other person', 'Recibir este servicio de la otra persona',
+      'provide-service', 'Provide this service', 'Prestar este servicio',
+      'receive-service', 'Receive this service', 'Recibir este servicio',
     ),
   };
 }

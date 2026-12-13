@@ -83,3 +83,7 @@ CI 49173989817 at ee846b6 reported 814733:d9743c0ec66e01a6 and no other failing 
 ### Relationship-neutral practice wording
 
 The ordinary practice descriptions, role labels, contextual fallbacks and legacy translations should refer to another person, rather than presume that a respondent has an established romantic partner. Retained relationship-specific concepts such as compersion, couple-plus-guest, partner exchange and exclusivity, and left the counterpart context selectors, role IDs, applicability and stored answers unchanged. Added regressions for ordinary affection and relationship-defined concepts. The full editorial fingerprint remains subject to verification in CI.
+
+### Concise action labels
+
+Use a direct action verb when the recipient is implicit in the practice and its counterpart selectors. Prefer short labels such as Besar, Acariciar el pelo and Besarse intensamente, and independent receptive forms. Preserve ownership and self-versus-other distinctions, mutuality, relevant agreement qualifiers and relationship-defined meanings. Restored the compersion relationship wording flagged by CI. Updated specific wording regressions without altering role IDs, applicability or matching semantics.
