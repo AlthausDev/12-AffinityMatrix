@@ -1,11 +1,12 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { AnalysisProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-service.token';
+import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
+import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, hasComparableEvidence } from '../analysis/semantic-presentation';
 import { TranslationService } from '../../../i18n/translation.service';
 import {
   SemanticAxisDefinition,
   SemanticCoordinateMapEntry,
-  SemanticInsightEntry,
   SemanticThemeEntry,
 } from '../../../../application/profile/analysis/semantic-analysis';
 
@@ -28,8 +29,8 @@ import {
               <strong>{{ i18n.t('dashboard.semantic.inventory', { dimensions: themes().length, tags: semanticTagCount() }) }}</strong>
             </div>
             <small class="semantic-scale-inline-note">{{ text(
-              'Cada eje nombra sus propios extremos. El lado izquierdo es una lectura natural de una puntuación baja, no una preferencia opuesta medida aparte. Depende ≈ 38 · Curiosidad = 50 · Me gusta ≈ 78.',
-              'Each axis names its own endpoints. The left side is a natural reading of a low score, not a separately measured opposite preference. Depends ≈ 38 · Curious = 50 · Like ≈ 78.'
+              'Cada barra resume un conjunto de preferencias distintas. 0% indica ausencia de afinidad positiva en lo respondido; no demuestra la preferencia contraria. 100% es el máximo ponderado.',
+              'Each bar summarizes a set of distinct preferences. 0% means no positive affinity in the answered items; it does not establish an opposite preference. 100% is the weighted maximum.'
             ) }}</small>
           </div>
 
@@ -53,8 +54,8 @@ import {
                 </div>
 
                 <div class="semantic-spectrum-endpoints" aria-hidden="true">
-                  <span><b>0%</b> {{ dimensionEndpointLabel(entry, 'low') }}</span>
-                  <span><b>100%</b> {{ dimensionEndpointLabel(entry, 'high') }}</span>
+                  <span><b>0%</b> {{ text('Sin afinidad', 'No affinity') }}</span>
+                  <span><b>100%</b> {{ text('Afinidad máxima', 'Maximum affinity') }}</span>
                 </div>
                 <div class="semantic-spectrum" role="img" [attr.aria-label]="themeAriaLabel(entry)">
                   <span class="semantic-threshold threshold-depends" aria-hidden="true"></span>
@@ -68,7 +69,7 @@ import {
                 <div class="semantic-theme-footer">
                   <small>{{ entry.evidenceCount > 0 ? evidenceLabel(entry.evidenceCount) : text('Aún no has respondido prácticas de esta dimensión', 'You have not answered practices in this dimension yet') }}</small>
                   @if (entry.evidenceCount > 0) {
-                    <small>{{ dimensionContext(entry) }}</small>
+                    <small>{{ entry.evidenceCount < 4 ? text('Pocas prácticas: lectura inicial', 'Few practices: initial reading') : text('Según lo respondido', 'Based on answered items') }}</small>
                   }
                 </div>
               </div>
@@ -83,8 +84,8 @@ import {
                 <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.coordinates') }}</p>
                 <h4>{{ text('Cuatro comparaciones rápidas', 'Four quick comparisons') }}</h4>
                 <p>{{ text(
-                  'Cada eje compara el peso relativo de dos tendencias que pueden gustarte a la vez; el centro sólo significa que ambas pesan parecido.',
-                  'Each axis compares the relative weight of two tendencies that can both appeal to you; the center only means they carry similar weight.'
+                  'Cada eje compara dos conjuntos de preferencias independientes. El centro indica puntuaciones parecidas, no un nivel alto de interés. Sólo se sitúa el marcador si hay respuestas en ambos lados y alguna afinidad positiva.',
+                  'Each axis compares two independent sets of preferences. The center means similar scores, not high interest. A marker requires answers on both sides and some positive affinity.'
                 ) }}</p>
               </div>
             </header>
@@ -103,13 +104,13 @@ import {
                         <span>{{ i18n.t('dashboard.semantic.coordinatesCenter') }}</span>
                         <strong>{{ axisLabel(entry.map.x, 'high') }}</strong>
                       </div>
-                      <div class="semantic-relative-rail" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.x, entry.map.x, entry.xHasAffinity)">
+                      <div class="semantic-relative-rail" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.x, entry.map.x, canCompare(entry.map.x, entry.xHasAffinity))">
                         <span class="semantic-relative-midline" aria-hidden="true"></span>
-                        @if (entry.xHasAffinity) {
+                        @if (canCompare(entry.map.x, entry.xHasAffinity)) {
                           <span class="semantic-relative-marker" [style.left.%]="coordinateLeft(entry.x)" aria-hidden="true"></span>
                         }
                       </div>
-                      <small>{{ relativeAxisSummary(entry.x, entry.map.x, entry.xHasAffinity) }}</small>
+                      <small>{{ relativeAxisSummary(entry.x, entry.map.x, canCompare(entry.map.x, entry.xHasAffinity)) }}</small>
                     </div>
 
                     <div class="semantic-relative-axis">
@@ -118,13 +119,13 @@ import {
                         <span>{{ i18n.t('dashboard.semantic.coordinatesCenter') }}</span>
                         <strong>{{ axisLabel(entry.map.y, 'high') }}</strong>
                       </div>
-                      <div class="semantic-relative-rail semantic-relative-rail-secondary" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.y, entry.map.y, entry.yHasAffinity)">
+                      <div class="semantic-relative-rail semantic-relative-rail-secondary" role="img" [attr.aria-label]="relativeAxisAriaLabel(entry.y, entry.map.y, canCompare(entry.map.y, entry.yHasAffinity))">
                         <span class="semantic-relative-midline" aria-hidden="true"></span>
-                        @if (entry.yHasAffinity) {
+                        @if (canCompare(entry.map.y, entry.yHasAffinity)) {
                           <span class="semantic-relative-marker semantic-relative-marker-secondary" [style.left.%]="coordinateLeft(entry.y)" aria-hidden="true"></span>
                         }
                       </div>
-                      <small>{{ relativeAxisSummary(entry.y, entry.map.y, entry.yHasAffinity) }}</small>
+                      <small>{{ relativeAxisSummary(entry.y, entry.map.y, canCompare(entry.map.y, entry.yHasAffinity)) }}</small>
                     </div>
                   </div>
                 </article>
@@ -136,7 +137,7 @@ import {
             <div class="semantic-panel-kicker">
               <div>
                 <p class="semantic-kicker">{{ text('Mapas de coordenadas', 'Coordinate maps') }}</p>
-                <strong>{{ text('Dos fotografías rápidas del estilo que dibujan tus respuestas', 'Two quick snapshots of the style drawn by your answers') }}</strong>
+                <strong>{{ text('Las mismas comparaciones en dos ejes', 'The same comparisons on two axes') }}</strong>
               </div>
             </div>
 
@@ -147,7 +148,7 @@ import {
                     <strong>{{ coordinateMapLabel(entry) }}</strong>
                     <small>{{ evidenceLabel(entry.evidenceCount) }}</small>
                   </header>
-                  @if (entry.xHasAffinity && entry.yHasAffinity) {
+                  @if (canCompare(entry.map.x, entry.xHasAffinity) && canCompare(entry.map.y, entry.yHasAffinity)) {
                   <div class="semantic-coordinate-plane" aria-hidden="true">
                     <span class="semantic-coordinate-axis axis-x" aria-hidden="true"></span>
                     <span class="semantic-coordinate-axis axis-y" aria-hidden="true"></span>
@@ -164,8 +165,8 @@ import {
                   </div>
                   }
                   <div class="semantic-coordinate-summary">
-                    <small>{{ relativeAxisAriaLabel(entry.x, entry.map.x, entry.xHasAffinity) }}</small>
-                    <small>{{ relativeAxisAriaLabel(entry.y, entry.map.y, entry.yHasAffinity) }}</small>
+                    <small>{{ relativeAxisAriaLabel(entry.x, entry.map.x, canCompare(entry.map.x, entry.xHasAffinity)) }}</small>
+                    <small>{{ relativeAxisAriaLabel(entry.y, entry.map.y, canCompare(entry.map.y, entry.yHasAffinity)) }}</small>
                   </div>
                 </article>
               }
@@ -177,25 +178,45 @@ import {
           <div class="semantic-panel-kicker semantic-highlight-heading">
             <div>
               <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.highlights') }}</p>
-              <strong>{{ text('Tus señales más marcadas, con una lectura rápida de intensidad', 'Your strongest signals, with a quick intensity reading') }}</strong>
+              <strong>{{ text('Tus resultados destacados; cada concepto mide algo distinto', 'Highlighted results; each concept measures something different') }}</strong>
             </div>
           </div>
 
-          @if (highlights().length > 0) {
+          @if (dimensionHighlights().length > 0) {
             <div class="semantic-highlight-grid">
-              @for (entry of highlights(); track entry.tag.id; let index = $index) {
-                <article class="semantic-highlight" [style.--semantic-rank]="index" [title]="tagDescription(entry)">
+              @for (entry of dimensionHighlights(); track entry.dimension) {
+                <article class="semantic-highlight">
                   <div class="semantic-highlight-topline">
-                    <strong>{{ tagLabel(entry) }}</strong>
-                    <span>{{ entry.score }}%</span>
+                    <strong>{{ coordinateLabel(entry) }}</strong>
+                    <span>{{ coordinateScore(entry) }}</span>
                   </div>
-                  <span class="semantic-highlight-diagnosis">{{ affinityDiagnosis(entry.score) }}</span>
-                  <small>{{ evidenceLabel(entry.evidenceCount) }}</small>
+                  <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
+                  <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
+                  <small>{{ evidenceLabel(entry.practiceCount) }} @if (entry.practiceCount < 4) { · {{ text('Lectura inicial', 'Initial reading') }} }</small>
                 </article>
               }
             </div>
           } @else {
-            <p class="semantic-highlight-empty">{{ i18n.t('dashboard.semantic.empty') }}</p>
+            <p class="semantic-highlight-empty">{{ text('Todavía no hay resultados destacados con afinidad positiva o dirección neta.', 'No highlighted results with positive affinity or a net direction yet.') }}</p>
+          }
+          @if (dimensions().length > 0) {
+            <details class="semantic-dimension-details">
+              <summary>{{ text('Consultar las 49 dimensiones', 'View all 49 dimensions') }}</summary>
+              <p>{{ text('Los valores con signo comparan dos direcciones. Un 0% neto puede ocultar afinidades en ambas; no significa rechazo. La cobertura indica cuánto se ha respondido del peso aplicable a esa dimensión.', 'Signed values compare two directions. A net 0% may conceal affinity for both; it does not mean rejection. Coverage indicates how much applicable weight has been answered.') }}</p>
+              <div class="semantic-highlight-grid">
+                @for (entry of dimensions(); track entry.dimension) {
+                  <article class="semantic-highlight">
+                    <div class="semantic-highlight-topline">
+                      <strong>{{ coordinateLabel(entry) }}</strong>
+                      <span>{{ coordinateScore(entry) }}</span>
+                    </div>
+                    <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
+                    <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
+                    <small>{{ evidenceLabel(entry.practiceCount) }} · {{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
+                  </article>
+                }
+              </div>
+            </details>
           }
         </section>
 
@@ -219,7 +240,8 @@ export class DashboardSemanticMapComponent {
   private readonly analysis = computed(() => this.analysisService.analyze(this.profile()));
   readonly insights = computed(() => this.analysis().insights);
   readonly themes = computed(() => this.analysis().themes);
-  readonly highlights = computed(() => this.analysis().highlights);
+  readonly dimensions = computed(() => this.analysis().dimensions ?? []);
+  readonly dimensionHighlights = computed(() => selectDimensionHighlights(this.dimensions()));
   readonly coordinateMaps = computed(() =>
     this.analysis().coordinateMaps.filter((entry) => entry.evidenceCount >= 3),
   );
@@ -234,17 +256,14 @@ export class DashboardSemanticMapComponent {
     return this.i18n.locale() === 'es' ? entry.theme.descriptionEs : entry.theme.descriptionEn;
   }
 
-  dimensionEndpointLabel(entry: SemanticThemeEntry, side: 'low' | 'high'): string {
-    const endpoints = this.dimensionEndpoints(entry.theme.id);
-    return side === 'low' ? endpoints.low : endpoints.high;
-  }
+  coordinateLabel(entry: DimensionResult): string { return dimensionLabel(entry, this.i18n.locale() === 'es'); }
+  coordinateDescription(entry: DimensionResult): string { return dimensionDescription(entry, this.i18n.locale() === 'es'); }
+  coordinateScore(entry: DimensionResult): string { return dimensionScoreLabel(entry, this.i18n.locale() === 'es'); }
+  coordinateReading(entry: DimensionResult): string { return dimensionReading(entry, this.i18n.locale() === 'es'); }
+  roundedCoverage(value: number): string { return Math.round(value) + '%'; }
 
-  tagLabel(entry: SemanticInsightEntry): string {
-    return this.i18n.locale() === 'es' ? entry.tag.es : entry.tag.en;
-  }
-
-  tagDescription(entry: SemanticInsightEntry): string {
-    return this.i18n.locale() === 'es' ? entry.tag.descriptionEs : entry.tag.descriptionEn;
+  canCompare(axis: SemanticAxisDefinition, hasAffinity: boolean): boolean {
+    return hasAffinity && hasComparableEvidence(axis, this.insights());
   }
 
   coordinateMapLabel(entry: SemanticCoordinateMapEntry): string {
@@ -257,41 +276,7 @@ export class DashboardSemanticMapComponent {
   }
 
   dimensionAffinityLabel(score: number): string {
-    if (score < 15) return this.text('Prácticamente nula', 'Almost none');
-    if (score < 32) return this.text('Afinidad baja', 'Low affinity');
-    if (score < 44) return this.text('Condicional', 'Conditional');
-    if (score < 58) return this.text('Curiosidad / interés mixto', 'Curiosity / mixed interest');
-    if (score < 70) return this.text('Interés positivo', 'Positive interest');
-    if (score < 88) return this.text('Te gusta', 'You like it');
-    return this.text('Preferencia muy marcada', 'Very strong preference');
-  }
-
-  dimensionContext(entry: SemanticThemeEntry): string {
-    const score = entry.score;
-    const low = this.dimensionEndpointLabel(entry, 'low');
-    const high = this.dimensionEndpointLabel(entry, 'high');
-
-    if (score < 15) return this.text(`Muy cerca de «${low}».`, `Very close to “${low}”.`);
-    if (score < 32) return this.text(`Se mantiene en la zona de «${low}».`, `It remains in the “${low}” area.`);
-    if (score < 44) return this.text('Interés condicionado, cerca de «depende».', 'Conditional interest, close to “depends”.');
-    if (score < 58) return this.text('Zona de curiosidad: interés real, todavía mixto.', 'Curiosity zone: real but still mixed interest.');
-    if (score < 70) return this.text(`Inclinación clara hacia «${high}».`, `Clear lean toward “${high}”.`);
-    if (score < 88) return this.text(`Cerca de «${high}», con una valoración similar a «me gusta».`, `Close to “${high}”, with a rating similar to “like”.`);
-    return this.text(`Muy cerca del extremo «${high}».`, `Very close to the “${high}” endpoint.`);
-  }
-
-  affinityDiagnosis(score: number): string {
-    if (score < 10) return this.text('No aparece afinidad', 'No affinity showing');
-    if (score < 22) return this.text('Interés muy bajo', 'Very low interest');
-    if (score < 32) return this.text('Interés leve', 'Slight interest');
-    if (score < 42) return this.text('Depende bastante', 'Quite conditional');
-    if (score < 50) return this.text('Te genera curiosidad', 'It sparks curiosity');
-    if (score < 58) return this.text('Curiosidad marcada', 'Marked curiosity');
-    if (score < 68) return this.text('Te atrae moderadamente', 'Moderate attraction');
-    if (score < 76) return this.text('Te gusta ligeramente', 'You like it slightly');
-    if (score < 84) return this.text('Te gusta', 'You like it');
-    if (score < 92) return this.text('Te gusta mucho', 'You like it a lot');
-    return this.text('Preferencia muy marcada', 'Very strong preference');
+    return affinityLabel(score, this.i18n.locale() === 'es');
   }
 
   scorePosition(score: number): number {
@@ -299,15 +284,15 @@ export class DashboardSemanticMapComponent {
   }
 
   coordinateLeft(value: number): number {
-    return Math.max(5, Math.min(95, 50 + this.sensitiveBalance(value) * 0.45));
+    return Math.max(5, Math.min(95, 50 + value * 0.45));
   }
 
   coordinateTop(value: number): number {
-    return Math.max(5, Math.min(95, 50 - this.sensitiveBalance(value) * 0.45));
+    return Math.max(5, Math.min(95, 50 - value * 0.45));
   }
 
   relativeDiagnosis(value: number, axis: SemanticAxisDefinition): string {
-    const sensitive = this.sensitiveBalance(value);
+    const sensitive = value;
     const magnitude = Math.abs(sensitive);
     if (magnitude < 7) return this.text('Muy equilibrado entre ambos lados', 'Very balanced between both sides');
     const target = this.axisLabel(axis, sensitive < 0 ? 'low' : 'high');
@@ -318,13 +303,13 @@ export class DashboardSemanticMapComponent {
 
   themeAriaLabel(entry: SemanticThemeEntry): string {
     if (entry.evidenceCount === 0) return `${this.themeLabel(entry)} · ${this.text('sin datos', 'no data')}`;
-    return `${this.themeLabel(entry)} · ${this.dimensionEndpointLabel(entry, 'low')} 0% ↔ ${this.dimensionEndpointLabel(entry, 'high')} 100% · ${entry.score}% · ${this.evidenceLabel(entry.evidenceCount)}`;
+    return `${this.themeLabel(entry)} · ${entry.score}% · ${this.dimensionAffinityLabel(entry.score)} · ${this.evidenceLabel(entry.evidenceCount)}`;
   }
 
   relativeAxisSummary(value: number, axis: SemanticAxisDefinition, hasAffinity: boolean): string {
     return hasAffinity
       ? this.relativeDiagnosis(value, axis)
-      : this.text('Sin afinidad positiva suficiente para situar este eje', 'Not enough positive affinity to position this axis');
+      : this.text('Sin respuestas comparables o sin afinidad positiva', 'No comparable answers or no positive affinity');
   }
 
   relativeAxisAriaLabel(value: number, axis: SemanticAxisDefinition, hasAffinity: boolean): string {
@@ -343,34 +328,4 @@ export class DashboardSemanticMapComponent {
     return this.i18n.locale() === 'es' ? es : en;
   }
 
-  private dimensionEndpoints(themeId: string): { readonly low: string; readonly high: string } {
-    switch (themeId) {
-      case 'connection':
-        return { low: this.text('Casual / poco afectivo', 'Casual / less affectionate'), high: this.text('Conexión / afecto', 'Connection / affection') };
-      case 'sensuality':
-        return { low: this.text('Directo / poco sensorial', 'Direct / less sensory'), high: this.text('Sensualidad / ritmo', 'Sensuality / pace') };
-      case 'play':
-        return { low: this.text('Planificado / serio', 'Planned / serious'), high: this.text('Juego / espontaneidad', 'Play / spontaneity') };
-      case 'exploration':
-        return { low: this.text('Convencional / familiar', 'Conventional / familiar'), high: this.text('Exploración / fantasía', 'Exploration / fantasy') };
-      case 'intensity':
-        return { low: this.text('Suave / baja intensidad', 'Gentle / low intensity'), high: this.text('Intenso / físico', 'Intense / physical') };
-      case 'power':
-        return { low: this.text('Horizontal / sin estructura', 'Horizontal / unstructured'), high: this.text('Poder / servicio', 'Power / service') };
-      case 'restraint':
-        return { low: this.text('Libre / sin restricción', 'Free / unrestricted'), high: this.text('Restricción / limitación', 'Restraint / restriction') };
-      case 'visibility':
-        return { low: this.text('Privado / sin exposición', 'Private / unexposed'), high: this.text('Exposición / contenido', 'Visibility / media') };
-      case 'social':
-        return { low: this.text('Uno a uno / privado', 'One-to-one / private'), high: this.text('Social / no monógamo', 'Social / non-monogamous') };
-      case 'body-focus':
-        return { low: this.text('General / poco focalizado', 'Broad / unfocused'), high: this.text('Foco corporal / erótico', 'Body / erotic focus') };
-      default:
-        return { low: this.text('Baja expresión', 'Low expression'), high: this.text('Alta expresión', 'High expression') };
-    }
-  }
-
-  private sensitiveBalance(value: number): number {
-    return Math.max(-100, Math.min(100, Math.round(value * 2.4)));
-  }
 }

@@ -544,7 +544,7 @@
   }
 
   .profile-dashboard .semantic-theme-heading small {
-    display: none;
+    display: block;
   }
 
   .profile-dashboard .semantic-theme-heading {
@@ -553,6 +553,7 @@
 
   .profile-dashboard .semantic-theme-heading > span {
     font-size: 0.62rem;
+    white-space: normal;
   }
 
   .profile-dashboard .semantic-theme-footer {
@@ -589,4 +590,26 @@
   .profile-dashboard .semantic-scale-anchors > span:last-child {
     grid-column: auto;
   }
+}
+
+.profile-dashboard .semantic-highlight-description,
+.profile-dashboard .semantic-dimension-details > p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  line-height: 1.4;
+}
+
+.profile-dashboard .semantic-dimension-details {
+  margin-top: 0.8rem;
+}
+
+.profile-dashboard .semantic-dimension-details > summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 680;
+}
+
+.profile-dashboard .semantic-dimension-details > p {
+  margin: 0.6rem 0;
 }
