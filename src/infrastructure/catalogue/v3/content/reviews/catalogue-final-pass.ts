@@ -164,8 +164,8 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'Limpieza manual del semen',
       'Cleaning semen from the other person’s body with the hands after external ejaculation or a creampie, where the cleanup itself is part of the erotic interest.',
       'Limpiar con las manos semen del cuerpo de la otra persona tras una eyaculación externa o un creampie, cuando la propia limpieza forma parte del interés erótico.',
-      'Manually clean semen from the other person', 'Limpiar manualmente semen de la otra persona',
-      'Have the other person manually clean semen from me', 'Que la otra persona limpie manualmente semen de mi cuerpo',
+      'Manually clean semen from someone else', 'Limpiar manualmente semen de otro cuerpo',
+      'Have semen manually cleaned from my body', 'Que limpien manualmente semen de mi cuerpo',
     ),
     cleanup(
       'semen-cleanup-oral',

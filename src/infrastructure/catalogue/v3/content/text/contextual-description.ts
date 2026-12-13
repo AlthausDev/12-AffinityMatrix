@@ -39,7 +39,7 @@ function contextualSpanish(seed: CataloguePracticeSeed, categoryId: string): str
     case 'sexual-style':
       return `${label} se refiere al ritmo, momento, tono o ambiente del encuentro, no a una técnica específica.`;
     case 'clothing-appearance':
-      return `${label} se valora por su estilo y apariencia, tanto al llevarlo como al verlo en la otra persona.`;
+      return `${label} se valora por su estilo y apariencia, tanto al llevarlo como al verlo puesto.`;
     case 'manual-masturbation':
       return `${label} se refiere a una modalidad de estimulación manual o masturbación, individual o compartida.`;
     case 'oral':
@@ -85,7 +85,7 @@ function contextualEnglish(seed: CataloguePracticeSeed, categoryId: string): str
     case 'sexual-style':
       return `${label} concerns the pace, timing, mood or setting of an encounter, rather than a particular technique.`;
     case 'clothing-appearance':
-      return `${label} is rated for its style and appearance, whether worn yourself or by the other person.`;
+      return `${label} is rated for its style and appearance, whether worn yourself or seen on someone else.`;
     case 'manual-masturbation':
       return `${label} concerns manual stimulation or masturbation, individually or together.`;
     case 'oral':

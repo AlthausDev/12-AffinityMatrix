@@ -44,8 +44,8 @@ describe('Catalogue V3 final role polish', () => {
       expect(roleIds('fluids', cleanupId, man), cleanupId).toEqual(['give', 'receive']);
     }
     expect(snapshotPractice('semen-cleanup-manual')?.roles.map((role) => role.label)).toEqual([
-      'Manually clean semen from my partner',
-      'Have my partner manually clean semen from me',
+      'Manually clean semen from someone else',
+      'Have semen manually cleaned from my body',
       'Manually clean semen from my own body',
     ]);
   });

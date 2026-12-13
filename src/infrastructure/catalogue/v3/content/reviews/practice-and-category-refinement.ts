@@ -121,13 +121,14 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEn: "A kiss can say a great deal without words, from a brief gesture of affection to a longer moment together. Giving and receiving are rated separately.",
     descriptionEs: "Un beso puede decir mucho sin palabras, desde un gesto breve de cariño hasta un momento compartido más largo. Besar y recibir besos se valoran por separado.",
     roleLabels: {
-      give: { en: 'Kiss someone', es: 'Besar a alguien' },
+      give: { en: 'Kiss', es: 'Besar' },
       receive: { en: 'Be kissed', es: 'Que me besen' },
     },
   },
   'making-out': {
     descriptionEn: "Spending time kissing and sharing close contact, where the kisses themselves are the focus.",
     descriptionEs: "Dedicar un rato a los besos y la cercanía, sin que haga falta que el encuentro vaya más allá.",
+    roleLabels: { participate: { en: 'Make out', es: 'Besarse intensamente' } },
   },
   'verbal-affection': {
     descriptionEn: "A tender word, a compliment or an expression of desire. Saying it and hearing it are separate preferences.",
@@ -142,26 +143,26 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEs: "Un gesto de cariño tan sencillo como cogerse de la mano y compartir un momento.",
   },
   'hair-stroking': {
-    descriptionEn: "Gently stroking or playing with the other person’s hair as a sign of affection or tenderness.",
-    descriptionEs: "Juguetear con el pelo de la otra persona o acariciarlo suavemente, como gesto de cariño o ternura.",
+    descriptionEn: "Gently stroking or playing with someone's hair as a sign of affection or tenderness.",
+    descriptionEs: "Juguetear con el pelo o acariciarlo suavemente, como gesto de cariño o ternura.",
     roleLabels: {
-      give: { en: 'Stroke the other person’s hair', es: 'Acariciar el pelo de la otra persona' },
+      give: { en: 'Stroke hair', es: 'Acariciar el pelo' },
       receive: { en: 'Have my hair stroked', es: 'Que me acaricien el pelo' },
     },
   },
   'face-caressing': {
-    descriptionEn: "A gentle touch to the other person’s face as a sign of affection and closeness.",
-    descriptionEs: "Una caricia suave en el rostro de la otra persona, como gesto de cariño y cercanía.",
+    descriptionEn: "A gentle touch to the face as a sign of affection and closeness.",
+    descriptionEs: "Una caricia suave en el rostro, como gesto de cariño y cercanía.",
     roleLabels: {
-      give: { en: 'Caress the other person’s face', es: 'Acariciar la cara de la otra persona' },
+      give: { en: 'Caress the face', es: 'Acariciar el rostro' },
       receive: { en: 'Have my face caressed', es: 'Que me acaricien la cara' },
     },
   },
   'back-rubs': {
-    descriptionEn: "Gentle rubbing or stroking of the other person’s back, for relaxation, affection or closeness.",
-    descriptionEs: "Caricias o masajes suaves en la espalda de la otra persona, por relajación, cariño o cercanía.",
+    descriptionEn: "Gentle rubbing or stroking of the back, for relaxation, affection or closeness.",
+    descriptionEs: "Caricias o masajes suaves en la espalda, por relajación, cariño o cercanía.",
     roleLabels: {
-      give: { en: 'Caress the other person’s back', es: 'Acariciar la espalda de la otra persona' },
+      give: { en: 'Caress the back', es: 'Acariciar la espalda' },
       receive: { en: 'Have my back caressed', es: 'Que me acaricien la espalda' },
     },
   },
@@ -173,7 +174,7 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEn: "Sharing the warmth of an embrace, cuddling or affectionate physical comfort. Giving and receiving are rated separately.",
     descriptionEs: "Compartir la calidez de un abrazo, acurrucarse o darse mimos. Ofrecer y recibir ese cariño se valora por separado.",
     roleLabels: {
-      give: { en: 'Hold / cuddle the other person', es: 'Abrazar / mimar a otra persona' },
+      give: { en: 'Give hugs / cuddles', es: 'Dar abrazos y mimos' },
       receive: { en: 'Be held / cuddled', es: 'Recibir abrazos / mimos' },
     },
   },

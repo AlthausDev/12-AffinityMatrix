@@ -140,11 +140,11 @@ describe('catalogue v3 snapshot', () => {
   });
 
   it('uses practice-specific verbs instead of generic give/do wording where the action is obvious', () => {
-    expect(seed('kissing')?.roleLabels?.give?.es).toBe('Besar a mi pareja');
+    expect(seed('kissing')?.roleLabels?.give?.es).toBe('Besar');
     expect(seed('kissing')?.roleLabels?.receive?.es).toBe('Que me besen');
-    expect(snapshotPractice('kissing')?.roles.map((role) => role.label)).toEqual(['Kiss my partner', 'Be kissed']);
+    expect(snapshotPractice('kissing')?.roles.map((role) => role.label)).toEqual(['Kiss', 'Be kissed']);
 
-    expect(seed('hair-stroking')?.roleLabels?.give?.es).toBe('Acariciar el pelo de mi pareja');
+    expect(seed('hair-stroking')?.roleLabels?.give?.es).toBe('Acariciar el pelo');
     expect(seed('sensual-massage')?.roleLabels?.receive?.es).toBe('Recibir un masaje sensual');
   });
 

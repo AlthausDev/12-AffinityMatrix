@@ -170,8 +170,9 @@ describe('body-focus editorial copy', () => {
 describe('relationship-neutral practice wording', () => {
   it('does not assume an established relationship for ordinary affectionate practices', () => {
     const kissing = cataloguePresentation.getPracticeText('kissing')!;
-    expect(kissing.roleLabels?.['give']?.es).toBe('Besar a alguien');
-    expect(kissing.roleLabels?.['give']?.en).toBe('Kiss someone');
+    expect(kissing.roleLabels?.['give']?.es).toBe('Besar');
+    expect(kissing.roleLabels?.['give']?.en).toBe('Kiss');
+    expect(cataloguePresentation.getPracticeText('making-out')?.roleLabels?.['participate']?.es).toBe('Besarse intensamente');
     for (const id of ['kissing', 'making-out', 'hair-stroking', 'face-caressing', 'holding-hands']) {
       const entry = cataloguePresentation.getPracticeText(id)!;
       expect(entry.description.es, id).not.toMatch(/\\b(?:mi|tu|la) pareja\\b/i);

@@ -18,9 +18,9 @@ function describeObviousPracticeEs(seed: CataloguePracticeSeed): string {
   const label = seed.es;
   switch (seed.kind) {
     case 'directed':
-      return `Preferencia por «${label}», diferenciando hacerlo a otra persona de recibirlo de ella.`;
+      return `Preferencia por «${label}», diferenciando hacerlo de recibirlo.`;
     case 'directed-self':
-      return `Preferencia por «${label}», diferenciando hacerlo con otra persona, recibirlo de ella y la variante con el propio cuerpo o material.`;
+      return `Preferencia por «${label}», diferenciando dar, recibir y la variante con el propio cuerpo o material.`;
     case 'mutual':
       return `Interés por «${label}» como actividad compartida entre las personas participantes.`;
     case 'self':
@@ -50,9 +50,9 @@ function describeObviousPracticeEn(seed: CataloguePracticeSeed): string {
   const label = seed.en;
   switch (seed.kind) {
     case 'directed':
-      return `Interest in “${label}”, rating doing it to the other person separately from receiving it.`;
+      return `Interest in “${label}”, rating giving and receiving separately.`;
     case 'directed-self':
-      return `Interest in “${label}”, separating other-directed, received from another person and self-directed variants.`;
+      return `Interest in “${label}”, distinguishing giving, receiving and self-directed variants.`;
     case 'mutual':
       return `Interest in “${label}” as a shared activity between the people involved.`;
     case 'self':

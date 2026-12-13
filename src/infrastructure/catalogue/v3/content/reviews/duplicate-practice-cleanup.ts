@@ -25,8 +25,8 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     ],
   },
   'semen-cleanup-manual': directedSelf(
-    'Manually clean semen from the other person', 'Limpiar manualmente semen de la otra persona',
-    'Have the other person manually clean semen from me', 'Que la otra persona limpie manualmente semen de mi cuerpo',
+    'Manually clean semen from someone else', 'Limpiar manualmente semen de otro cuerpo',
+    'Have semen manually cleaned from my body', 'Que limpien manualmente semen de mi cuerpo',
     'Manually clean semen from my own body', 'Limpiar manualmente semen de mi propio cuerpo',
     'Cleaning semen with the hands, whether from a partner or from your own body.',
     'Limpiar semen con las manos, ya sea del cuerpo de la pareja o del propio.',
