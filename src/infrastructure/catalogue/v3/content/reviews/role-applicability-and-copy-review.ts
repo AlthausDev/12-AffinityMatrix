@@ -22,7 +22,7 @@ const PUSSY_TORTURE: CataloguePracticeSeed = {
   descriptionEn: 'Intense pain-focused play directed specifically at the vulva or external female genitals, such as pressure, impact, pinching or controlled rough stimulation. It is separated from cock-and-ball torture because the anatomy and techniques differ.',
   descriptionEs: 'Juego intenso centrado específicamente en dolor sobre la vulva o genitales externos femeninos, por ejemplo mediante presión, impacto, pellizcos o estimulación brusca controlada. Se separa del cock and ball torture porque la anatomía y las técnicas son distintas.',
   roleLabels: {
-    give: { en: 'Apply vulva pain play to my partner', es: 'Aplicar dolor vulvar a mi pareja' },
+    give: { en: 'Apply vulva pain play to the other person', es: 'Aplicar dolor vulvar a otra persona' },
     receive: { en: 'Receive vulva pain play', es: 'Recibir dolor vulvar' },
   },
 };
@@ -34,10 +34,10 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     },
   },
   'creampie-cleanup': {
-    descriptionEn: 'Cleaning semen from a partner after internal ejaculation, for example orally or manually. The two roles distinguish doing the cleanup from being the person whose body is cleaned.',
-    descriptionEs: 'Limpiar semen de la pareja después de una eyaculación interna, por ejemplo de forma oral o manual. Los dos roles distinguen entre realizar la limpieza y ser la persona cuyo cuerpo se limpia.',
+    descriptionEn: 'Cleaning semen from the other person after internal ejaculation, for example orally or manually. The two roles distinguish doing the cleanup from being the person whose body is cleaned.',
+    descriptionEs: 'Limpiar semen de la otra persona después de una eyaculación interna, por ejemplo de forma oral o manual. Los dos roles distinguen entre realizar la limpieza y ser la persona cuyo cuerpo se limpia.',
     roleLabels: {
-      give: { en: 'Clean my partner after a creampie', es: 'Limpiar a mi pareja después de un creampie' },
+      give: { en: 'Clean the other person after a creampie', es: 'Limpiar a otra persona después de un creampie' },
       receive: { en: 'Be cleaned after a creampie', es: 'Que me limpien después de un creampie' },
     },
     roleApplicability: {
@@ -56,11 +56,11 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     counterpartScoped: true,
     anatomySex: undefined,
     actorSex: 'female',
-    descriptionEn: 'Squirting directly onto a partner. This is separate from simply experiencing squirting because the fluid landing on the partner is part of the preference.',
-    descriptionEs: 'Hacer squirting directamente sobre la pareja. Se separa de simplemente experimentar squirting porque que el fluido caiga sobre la pareja forma parte de la preferencia.',
+    descriptionEn: 'Squirting directly onto the other person. This is separate from simply experiencing squirting because the fluid landing on the other person is part of the preference.',
+    descriptionEs: 'Hacer squirting directamente sobre la otra persona. Se separa de simplemente experimentar squirting porque que el fluido caiga sobre la otra persona forma parte de la preferencia.',
     roleLabels: {
-      give: { en: 'Squirt on my partner', es: 'Hacer squirting sobre mi pareja' },
-      receive: { en: 'Have my partner squirt on me', es: 'Que mi pareja haga squirting sobre mí' },
+      give: { en: 'Squirt on the other person', es: 'Hacer squirting sobre la otra persona' },
+      receive: { en: 'Have the other person squirt on me', es: 'Que la otra persona haga squirting sobre mí' },
     },
   },
   gangbang: {
@@ -77,9 +77,9 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     counterpartScoped: false,
     targetSites: undefined,
     descriptionEn: 'A double-ended dildo used either jointly by two partners, with each person using one end, or by one woman using both ends on herself at the same time. The shared-use option is available regardless of partner sex.',
-    descriptionEs: 'Dildo de dos extremos que puede usarse conjuntamente entre dos personas, usando cada una un extremo, o por una mujer usando ambos extremos sobre sí misma al mismo tiempo. La opción de uso compartido puede tener sentido independientemente del sexo de la pareja.',
+    descriptionEs: 'Dildo de dos extremos que puede usarse conjuntamente entre dos personas, usando cada una un extremo, o por una mujer usando ambos extremos sobre sí misma al mismo tiempo. La opción de uso compartido puede tener sentido independientemente del sexo de la otra persona.',
     roleLabels: {
-      'use-together': { en: 'Use it together with my partner', es: 'Usarlo conjuntamente con mi pareja' },
+      'use-together': { en: 'Use it together with the other person', es: 'Usarlo conjuntamente con otra persona' },
       'use-on-self': { en: 'Use both ends on myself', es: 'Usar ambos extremos conmigo' },
     },
     roleApplicability: {
@@ -88,8 +88,8 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
   },
   'vacuum-cup-toys': {
     toyRoles: ['use-on-self'],
-    descriptionEn: 'Penetrative toys fixed to a stable surface with a suction base so they can be used hands-free. The suction mount is the point of the setup, so this entry is rated as self-use rather than a partner holding or using the toy.',
-    descriptionEs: 'Juguetes penetrativos fijados a una superficie estable mediante una ventosa para poder usarlos sin sujetarlos con la mano. La fijación es precisamente la característica de esta práctica, por lo que se valora como uso propio y no como que la pareja sostenga o use el juguete.',
+    descriptionEn: 'Penetrative toys fixed to a stable surface with a suction base so they can be used hands-free. The suction mount is the point of the setup, so this entry is rated as self-use rather than the other person holding or using the toy.',
+    descriptionEs: 'Juguetes penetrativos fijados a una superficie estable mediante una ventosa para poder usarlos sin sujetarlos con la mano. La fijación es precisamente la característica de esta práctica, por lo que se valora como uso propio y no como que la otra persona sostenga o use el juguete.',
   },
   'cock-and-ball-torture': {
     counterpartScoped: true,
@@ -157,7 +157,7 @@ const SHORT_CATEGORY_COPY: Readonly<Record<string, { readonly en: string; readon
   "affection-intimacy": { en: "A tender touch, a shared smile, a kiss: the warmth of feeling close.", es: "Una caricia, una sonrisa compartida, un beso: la calidez de sentirse cerca." },
   "sexual-style": { en: "Every encounter has its own pulse: pace, mood, style and relationship context.", es: "Cada encuentro tiene su pulso: ritmo, ambiente, estilo y contexto de la relación." },
   "clothing-appearance": { en: "The character of an outfit: lingerie, fabrics, appearance and degrees of nudity.", es: "El encanto de un conjunto: lencería, tejidos, apariencia y grados de desnudez." },
-  "manual-masturbation": { en: "Manual stimulation and masturbation, alone or with a partner.", es: "El tacto de las manos: estimulación manual y masturbación, a solas o en compañía." },
+  "manual-masturbation": { en: "Manual stimulation and masturbation, alone or with the other person.", es: "El tacto de las manos: estimulación manual y masturbación, a solas o en compañía." },
   "oral": { en: "Oral sex and mouth-focused practices, with different roles and preferences.", es: "Sexo oral y otras prácticas centradas en la boca, con distintos roles y preferencias." },
   "penetration": { en: "Explore different types of penetration, combinations, depth and pace.", es: "Distintas formas de penetración, combinaciones, profundidad y ritmo." },
   "sexual-positions": { en: "Different ways of sharing physical space: positions, support and angles.", es: "Distintas formas de compartir el espacio: posturas, apoyos y ángulos." },

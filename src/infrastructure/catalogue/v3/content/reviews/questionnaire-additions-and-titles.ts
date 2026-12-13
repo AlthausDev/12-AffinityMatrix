@@ -32,8 +32,8 @@ const RELATIONAL_CONTEXT_ADDITIONS: readonly CataloguePracticeSeed[] = [
 const DEVOTIONAL_SERVICE: CataloguePracticeSeed = {
   id: DEVOTIONAL_SERVICE_ID, en: 'Service expressing a bond of belonging', es: 'Servicio como expresión de pertenencia',
   kind: 'paired', counterpartScoped: true,
-  descriptionEn: 'A consensual service dynamic where symbolic belonging to a partner is an explicit part of the appeal, separate from ordinary service or affection.',
-  descriptionEs: 'Dinámica de servicio en la que el vínculo simbólico de pertenencia a la pareja forma parte explícita del atractivo, distinta del servicio ordinario o del afecto.',
+  descriptionEn: 'A consensual service dynamic where symbolic belonging to the other person is an explicit part of the appeal, separate from ordinary service or affection.',
+  descriptionEs: 'Dinámica de servicio en la que el vínculo simbólico de pertenencia a otra persona forma parte explícita del atractivo, distinta del servicio ordinario o del afecto.',
   pairedRoles: [
     { id: 'provide-service', en: 'Express belonging through service', es: 'Expresar pertenencia mediante el servicio', perspective: 'active' },
     { id: 'receive-service', en: 'Receive service expressing belonging', es: 'Recibir servicio que expresa pertenencia', perspective: 'receptive' },
@@ -85,8 +85,8 @@ const CHASTITY_DEVICE: CataloguePracticeSeed = {
   es: 'Cinturón / dispositivo de castidad',
   kind: 'paired',
   counterpartScoped: true,
-  descriptionEn: 'A wearable chastity belt, cage or similar device used as part of erotic access control, denial or anticipation. The roles distinguish wearing the device from controlling a partner’s device or key.',
-  descriptionEs: 'Cinturón, jaula u otro dispositivo de castidad llevado como parte del control erótico del acceso, la negación o la anticipación. Los roles distinguen entre llevarlo y controlar el dispositivo o la llave de la pareja.',
+  descriptionEn: 'A wearable chastity belt, cage or similar device used as part of erotic access control, denial or anticipation. The roles distinguish wearing the device from controlling the other person’s device or key.',
+  descriptionEs: 'Cinturón, jaula u otro dispositivo de castidad llevado como parte del control erótico del acceso, la negación o la anticipación. Los roles distinguen entre llevarlo y controlar el dispositivo o la llave de la otra persona.',
   pairedRoles: [
     {
       id: 'wear-chastity',
@@ -96,8 +96,8 @@ const CHASTITY_DEVICE: CataloguePracticeSeed = {
     },
     {
       id: 'control-chastity',
-      en: "Control my partner's chastity device / key",
-      es: 'Controlar el dispositivo de castidad / llave de mi pareja',
+      en: "Control the other person’s chastity device / key",
+      es: 'Controlar el dispositivo de castidad / llave de la otra persona',
       perspective: 'active',
     },
   ],

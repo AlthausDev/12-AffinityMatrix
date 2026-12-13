@@ -39,7 +39,7 @@ function contextualSpanish(seed: CataloguePracticeSeed, categoryId: string): str
     case 'sexual-style':
       return `${label} se refiere al ritmo, momento, tono o ambiente del encuentro, no a una técnica específica.`;
     case 'clothing-appearance':
-      return `${label} se valora por su estilo y apariencia, tanto al llevarlo como al verlo en la pareja.`;
+      return `${label} se valora por su estilo y apariencia, tanto al llevarlo como al verlo en la otra persona.`;
     case 'manual-masturbation':
       return `${label} se refiere a una modalidad de estimulación manual o masturbación, individual o compartida.`;
     case 'oral':
@@ -51,7 +51,7 @@ function contextualSpanish(seed: CataloguePracticeSeed, categoryId: string): str
     case 'orgasm-control':
       return `${label} se refiere al momento, intensidad o control del orgasmo.`;
     case 'body-fetishes':
-      return `Atracción por ${label.toLocaleLowerCase('es')} de la pareja.`;
+      return `Atracción por ${label.toLocaleLowerCase('es')} de la otra persona.`;
     case 'groups':
       return `${label} se refiere a una dinámica o composición con más de dos personas.`;
     case 'roleplay':
@@ -85,7 +85,7 @@ function contextualEnglish(seed: CataloguePracticeSeed, categoryId: string): str
     case 'sexual-style':
       return `${label} concerns the pace, timing, mood or setting of an encounter, rather than a particular technique.`;
     case 'clothing-appearance':
-      return `${label} is rated for its style and appearance, whether worn yourself or by a partner.`;
+      return `${label} is rated for its style and appearance, whether worn yourself or by the other person.`;
     case 'manual-masturbation':
       return `${label} concerns manual stimulation or masturbation, individually or together.`;
     case 'oral':
@@ -97,7 +97,7 @@ function contextualEnglish(seed: CataloguePracticeSeed, categoryId: string): str
     case 'orgasm-control':
       return `${label} concerns the timing, intensity or control of orgasm.`;
     case 'body-fetishes':
-      return `Attraction to ${label.toLocaleLowerCase('en')} in a partner.`;
+      return `Attraction to ${label.toLocaleLowerCase('en')} in the other person.`;
     case 'groups':
       return `${label} concerns a composition or dynamic involving more than two people.`;
     case 'roleplay':

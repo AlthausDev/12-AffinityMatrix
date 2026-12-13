@@ -15,16 +15,16 @@ export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePr
     es: "Los dedos de los pies como detalle visual o táctil, más allá del pie en su conjunto.",
   },
   "hands": {
-    en: "The appearance, shape or touch of a partner’s hands, apart from any particular manual practice.",
-    es: "La forma, la apariencia o el tacto de las manos de la pareja, sin asociarlos a una práctica manual concreta.",
+    en: "The appearance, shape or touch of the other person’s hands, apart from any particular manual practice.",
+    es: "La forma, la apariencia o el tacto de las manos de la otra persona, sin asociarlos a una práctica manual concreta.",
   },
   "fingers": {
     en: "Fingers as a specific physical detail, distinguished from the hands as a whole or particular acts of manual stimulation.",
     es: "Los dedos como detalle corporal, diferenciados de las manos en conjunto y de las prácticas de estimulación manual.",
   },
   "legs": {
-    en: "The lines, shape and appearance of a partner’s legs, distinct from a preference for a particular posture or garment.",
-    es: "Las líneas, la forma y el aspecto de las piernas de la pareja, independientemente de una postura o prenda concreta.",
+    en: "The lines, shape and appearance of the other person’s legs, distinct from a preference for a particular posture or garment.",
+    es: "Las líneas, la forma y el aspecto de las piernas de la otra persona, independientemente de una postura o prenda concreta.",
   },
   "thighs": {
     en: "The thighs as a particular area of interest, distinct from the legs as a whole.",
@@ -43,7 +43,7 @@ export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePr
     es: "Interés por el pene como rasgo anatómico, independientemente de su tamaño o de una práctica concreta.",
   },
   "vulva": {
-    en: "The external genital structures of a partner as an anatomical focus, distinct from the internal vagina.",
+    en: "The external genital structures of the other person as an anatomical focus, distinct from the internal vagina.",
     es: "La vulva como foco anatómico de atracción, diferenciada de la vagina, que es el canal interno.",
   },
   "testicles": {
@@ -79,8 +79,8 @@ export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePr
     es: "La lengua como rasgo anatómico concreto, separado de las preferencias por los besos o la estimulación oral.",
   },
   "hair": {
-    en: "A partner’s hair as a visual or tactile feature, without specifying a preferred length, colour or hairstyle.",
-    es: "El pelo de la pareja por su aspecto o tacto, sin determinar una longitud, color o peinado preferidos.",
+    en: "The other person’s hair as a visual or tactile feature, without specifying a preferred length, colour or hairstyle.",
+    es: "El pelo de la otra persona por su aspecto o tacto, sin determinar una longitud, color o peinado preferidos.",
   },
   "bellies": {
     en: "The abdomen as a physical feature, independent of general body build or a particular body shape.",
@@ -91,12 +91,12 @@ export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePr
     es: "El ombligo como pequeño detalle del abdomen, diferenciado de la zona abdominal en su conjunto.",
   },
   "body-scent": {
-    en: "The natural scent of a partner’s body, distinct from perfume, added fragrances and sweat as a separate focus.",
-    es: "El olor natural del cuerpo de la pareja, distinto del perfume, las fragancias añadidas y el sudor como interés específico.",
+    en: "The natural scent of the other person’s body, distinct from perfume, added fragrances and sweat as a separate focus.",
+    es: "El olor natural del cuerpo de la otra persona, distinto del perfume, las fragancias añadidas y el sudor como interés específico.",
   },
   "sweat": {
-    en: "Sweat as a specific sensory interest, separate from a partner’s natural body scent or other bodily fluids.",
-    es: "El sudor como interés sensorial concreto, diferenciado del olor natural de la pareja y de otros fluidos corporales.",
+    en: "Sweat as a specific sensory interest, separate from the other person’s natural body scent or other bodily fluids.",
+    es: "El sudor como interés sensorial concreto, diferenciado del olor natural de la otra persona y de otros fluidos corporales.",
   },
   "underwear": {
     en: "Underwear as a garment of interest in itself, distinct from the personal associations of previously worn underwear.",
@@ -216,8 +216,8 @@ export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePr
     es: 'Postura en la que una persona se sienta o arrodilla sobre la cara de la otra para recibir estimulación oral.',
   },
   'guided-touch': {
-    en: 'Guiding a partner’s hand or movement to show how and where you want to be touched.',
-    es: 'Guiar la mano o el movimiento de la pareja para indicar cómo y dónde quieres que te toque.',
+    en: 'Guiding the other person’s hand or movement to show how and where you want to be touched.',
+    es: 'Guiar la mano o el movimiento de la otra persona para indicar cómo y dónde quieres que te toque.',
   },
   'perineum-massage': {
     en: 'Manual stimulation of the area between the genitals and anus.',
@@ -304,12 +304,12 @@ export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePr
     es: 'Plug anal con una cola decorativa, usado a menudo por estética o en roleplay.',
   },
   'strap-on': {
-    en: 'A penetrative toy worn with a harness so the wearer can penetrate a partner.',
-    es: 'Juguete de penetración sujeto con un arnés para que quien lo lleva pueda penetrar a su pareja.',
+    en: 'A penetrative toy worn with a harness so the wearer can penetrate the other person.',
+    es: 'Juguete de penetración sujeto con un arnés para que quien lo lleva pueda penetrar a otra persona.',
   },
   'strapless-strap-on': {
-    en: 'A harness-free penetrative toy designed to be retained by the wearer while another end penetrates a partner.',
-    es: 'Juguete de penetración sin arnés diseñado para que quien lo lleva lo mantenga sujeto mientras el otro extremo penetra a la pareja.',
+    en: 'A harness-free penetrative toy designed to be retained by the wearer while another end penetrates the other person.',
+    es: 'Juguete de penetración sin arnés diseñado para que quien lo lleva lo mantenga sujeto mientras el otro extremo penetra a otra persona.',
   },
   'penis-sleeve': {
     en: 'A sleeve worn over the penis to change texture, thickness or the sensation of penetration.',
@@ -328,8 +328,8 @@ export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePr
     es: 'Bolas con peso o unidas que se llevan dentro de la vagina, usadas para sensación o juego del suelo pélvico.',
   },
   'remote-control-toy': {
-    en: 'A toy whose intensity or pattern can be controlled from a distance by a partner or remote device.',
-    es: 'Juguete cuya intensidad o patrón puede controlarse a distancia por la pareja o mediante un mando.',
+    en: 'A toy whose intensity or pattern can be controlled from a distance by the other person or remote device.',
+    es: 'Juguete cuya intensidad o patrón puede controlarse a distancia por la otra persona o mediante un mando.',
   },
   'wearable-vibrator': {
     en: 'A vibrator designed to stay in place on or inside the body while moving or during other activity.',
@@ -404,8 +404,8 @@ export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePr
     es: 'Grabar actividad sexual para verla de forma privada, normalmente en vídeo en lugar de fotografía fija.',
   },
   'webcam-performance-private': {
-    en: 'Performing sexually for a partner through a private camera feed while the partner watches remotely.',
-    es: 'Actuar sexualmente para la pareja mediante una cámara privada mientras la otra persona mira a distancia.',
+    en: 'Performing sexually for the other person through a private camera feed while the other person watches remotely.',
+    es: 'Actuar sexualmente para la otra persona mediante una cámara privada mientras la otra persona mira a distancia.',
   },
   'curtains-open-private': {
     en: 'Creating the possibility or fantasy of being visible from outside while remaining in a private space.',
@@ -437,7 +437,7 @@ export const PRACTICE_DESCRIPTION_OVERRIDES: Readonly<Record<string, CataloguePr
   },
   'permission-dynamic': {
     en: 'A dynamic where selected actions require asking or receiving permission from the controlling partner.',
-    es: 'Dinámica en la que determinadas acciones requieren pedir o recibir permiso de la pareja que ejerce el control.',
+    es: 'Dinámica en la que determinadas acciones requieren pedir o recibir permiso de la otra persona que ejerce el control.',
   },
   'rope-bondage': {
     en: 'Using rope to restrict movement, hold a position or create decorative ties.',

@@ -13,8 +13,8 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
   voyeurism: {
     en: 'Open voyeurism',
     es: 'Voyeurismo abierto',
-    descriptionEn: 'Watching a partner while they know they are being watched at that moment. Unannounced watching covered by a prior agreement is asked separately.',
-    descriptionEs: 'Observar a la pareja mientras sabe que está siendo observada en ese momento. La observación sin aviso pero acordada previamente se pregunta aparte.',
+    descriptionEn: 'Watching the other person while they know they are being watched at that moment. Unannounced watching covered by a prior agreement is asked separately.',
+    descriptionEs: 'Observar a otra persona mientras sabe que está siendo observada en ese momento. La observación sin aviso pero acordada previamente se pregunta aparte.',
   },
   'watching-partner-with-other': {
     descriptionEn: 'Watching or knowingly experiencing a partner having sex with someone else, without assuming humiliation or a cuckold/cuckquean role.',
@@ -32,7 +32,7 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEn: 'Rigid furniture that fixes wrists, ankles or sometimes the neck in set openings, making the fixed position itself part of the restraint.',
     descriptionEs: 'Estructura rígida que fija muñecas, tobillos o a veces el cuello en aberturas concretas, haciendo de la postura fija parte de la restricción.',
     roleLabels: directedRoles(
-      'Secure my partner in stocks', 'Inmovilizar a mi pareja en un cepo',
+      'Secure the other person in stocks', 'Inmovilizar a otra persona en un cepo',
       'Be secured in stocks', 'Ser inmovilizado/a en un cepo',
     ),
   },
@@ -40,7 +40,7 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEn: 'Confinement inside a cage where the enclosure itself creates the restricted space rather than one specific tie or cuff.',
     descriptionEs: 'Confinamiento dentro de una jaula donde el propio espacio cerrado crea la restricción, sin depender de una atadura concreta.',
     roleLabels: directedRoles(
-      'Confine my partner in a cage', 'Confinar a mi pareja en una jaula',
+      'Confine the other person in a cage', 'Confinar a otra persona en una jaula',
       'Be confined in a cage', 'Ser confinado/a en una jaula',
     ),
   },
@@ -52,8 +52,8 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'erotic-compersion',
       'Erotic compersion',
       'Compersión erótica',
-      'Erotic pleasure or arousal from knowing that a partner is enjoying sexual contact with someone else. The focus is their enjoyment, not humiliation or watching the scene.',
-      'Placer o excitación erótica al saber que la pareja disfruta sexualmente con otra persona. El foco está en su disfrute, no en la humillación ni en observar la escena.',
+      'Erotic pleasure or arousal from knowing that the other person is enjoying sexual contact with someone else. The focus is their enjoyment, not humiliation or watching the scene.',
+      'Placer o excitación erótica al saber que la otra persona disfruta sexualmente con otra persona. El foco está en su disfrute, no en la humillación ni en observar la escena.',
       'experience-compersion', 'Feel aroused by my partner enjoying someone else', 'Excitarme al saber que mi pareja disfruta con otra persona',
       'be-compersion-focus', 'Have my partner be aroused by me enjoying someone else', 'Que a mi pareja le excite saber que disfruto con otra persona',
     ),
@@ -68,8 +68,8 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       descriptionEn: 'The observed person does not know when the watching will happen, but both people agreed beforehand that it may happen. It does not include spying on someone who never gave that permission.',
       descriptionEs: 'La persona observada no sabe cuándo ocurrirá, pero ambas lo acordaron previamente. No incluye espiar a alguien que nunca haya dado ese permiso.',
       roleLabels: {
-        watch: { en: 'Watch my partner without warning them in that moment', es: 'Observar a mi pareja sin avisarla en ese momento' },
-        'be-watched': { en: 'Have my partner watch me without warning me in that moment', es: 'Que mi pareja me observe sin avisarme en ese momento' },
+        watch: { en: 'Watch the other person without warning them in that moment', es: 'Observar a otra persona sin avisarla en ese momento' },
+        'be-watched': { en: 'Have the other person watch me without warning me in that moment', es: 'Que la otra persona me observe sin avisarme en ese momento' },
       },
     },
   ],
@@ -108,15 +108,15 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'footwear-service',
       'Footwear & foot service',
       'Servicio de calzado y pies',
-      'Putting on, removing, caring for or presenting a partner’s boots/shoes, or tending to their feet, because the act of service is itself erotic. This is separate from foot or boot worship.',
-      'Poner, quitar, cuidar o presentar botas/calzado, o atender los pies de la pareja, porque el propio servicio resulta erótico. Se separa de la adoración de pies o botas.',
+      'Putting on, removing, caring for or presenting the other person’s boots/shoes, or tending to their feet, because the act of service is itself erotic. This is separate from foot or boot worship.',
+      'Poner, quitar, cuidar o presentar botas/calzado, o atender los pies de la otra persona, porque el propio servicio resulta erótico. Se separa de la adoración de pies o botas.',
     ),
     service(
       'fetish-gear-service',
       'Fetish gear & scene-preparation service',
       'Servicio de accesorios y preparación de escena',
-      'Preparing, presenting or putting away clothing, toys or restraint accessories at a partner’s request as an intentional service role.',
-      'Preparar, presentar o recoger ropa, juguetes o accesorios de restricción a petición de la pareja como un rol deliberado de servicio.',
+      'Preparing, presenting or putting away clothing, toys or restraint accessories at the other person’s request as an intentional service role.',
+      'Preparar, presentar o recoger ropa, juguetes o accesorios de restricción a petición de la otra persona como un rol deliberado de servicio.',
     ),
   ],
   restraint: [
@@ -126,7 +126,7 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'Restricción en cruz de San Andrés',
       'Restraint against a large X-shaped frame, usually with wrists and ankles secured so the furniture defines the body position.',
       'Inmovilización sobre una gran estructura en forma de X, normalmente sujetando muñecas y tobillos para que el propio mueble defina la postura.',
-      "Secure my partner on a St. Andrew's cross", 'Inmovilizar a mi pareja en una cruz de San Andrés',
+      "Secure the other person on a St. Andrew's cross", 'Inmovilizar a otra persona en una cruz de San Andrés',
       "Be secured on a St. Andrew's cross", 'Ser inmovilizado/a en una cruz de San Andrés',
     ),
     directed(
@@ -135,7 +135,7 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'Restricción en banco o mesa de bondage',
       'Restraint on a bench or padded table with attachment points that hold the body in a defined lying, kneeling or bent position.',
       'Inmovilización sobre un banco o mesa acolchada con puntos de sujeción que mantienen el cuerpo en una postura tumbada, arrodillada o inclinada.',
-      'Restrain my partner on a bondage bench/table', 'Inmovilizar a mi pareja en un banco o mesa de bondage',
+      'Restrain the other person on a bondage bench/table', 'Inmovilizar a otra persona en un banco o mesa de bondage',
       'Be restrained on a bondage bench/table', 'Ser inmovilizado/a en un banco o mesa de bondage',
     ),
     directed(
@@ -144,7 +144,7 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'Restricción en silla de bondage',
       'Restraint while seated in a chair whose straps or attachment points limit movement and keep a deliberate seated posture.',
       'Inmovilización sentado/a en una silla cuyas correas o puntos de sujeción limitan el movimiento y mantienen una postura concreta.',
-      'Restrain my partner in a bondage chair', 'Inmovilizar a mi pareja en una silla de bondage',
+      'Restrain the other person in a bondage chair', 'Inmovilizar a otra persona en una silla de bondage',
       'Be restrained in a bondage chair', 'Ser inmovilizado/a en una silla de bondage',
     ),
   ],
@@ -153,10 +153,10 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'semen-cleanup-oral-external',
       'Oral cleanup after external ejaculation',
       'Limpieza oral tras eyaculación exterior',
-      'Using the mouth or tongue to clean semen from a partner’s skin after external ejaculation.',
-      'Limpiar con la boca o la lengua semen de la piel de la pareja tras una eyaculación exterior.',
-      'Orally clean external semen from my partner', 'Limpiar oralmente semen exterior de mi pareja',
-      'Have my partner orally clean external semen from me', 'Que mi pareja limpie oralmente semen exterior de mi cuerpo',
+      'Using the mouth or tongue to clean semen from the other person’s skin after external ejaculation.',
+      'Limpiar con la boca o la lengua semen de la piel de la otra persona tras una eyaculación exterior.',
+      'Orally clean external semen from the other person', 'Limpiar oralmente semen exterior de la otra persona',
+      'Have the other person orally clean external semen from me', 'Que la otra persona limpie oralmente semen exterior de mi cuerpo',
     ),
     cleanup(
       'semen-cleanup-oral-creampie',
@@ -164,8 +164,8 @@ const ADDITIONS: Readonly<Record<string, readonly CataloguePracticeSeed[]>> = {
       'Limpieza oral tras creampie',
       'Oral cleanup after internal vaginal or anal ejaculation, where cleaning semen from the penetrated area is the specific erotic interest.',
       'Limpieza oral después de una eyaculación interna vaginal o anal, donde recoger semen de la zona penetrada es el interés erótico concreto.',
-      'Perform oral cleanup after my partner receives a creampie', 'Hacer limpieza oral después de que mi pareja reciba un creampie',
-      'Have my partner perform oral cleanup after I receive a creampie', 'Que mi pareja haga limpieza oral después de que yo reciba un creampie',
+      'Perform oral cleanup after the other person receives a creampie', 'Hacer limpieza oral después de que la otra persona reciba un creampie',
+      'Have the other person perform oral cleanup after I receive a creampie', 'Que la otra persona haga limpieza oral después de que yo reciba un creampie',
     ),
   ],
 };
@@ -218,8 +218,8 @@ function service(
   return {
     ...paired(
       id, en, es, descriptionEn, descriptionEs,
-      'provide-service', 'Provide this service to my partner', 'Prestar este servicio a mi pareja',
-      'receive-service', 'Receive this service from my partner', 'Recibir este servicio de mi pareja',
+      'provide-service', 'Provide this service to the other person', 'Prestar este servicio a otra persona',
+      'receive-service', 'Receive this service from the other person', 'Recibir este servicio de la otra persona',
     ),
   };
 }

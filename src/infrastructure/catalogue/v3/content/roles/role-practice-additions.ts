@@ -8,16 +8,16 @@ export const REACTIVATED_V3_PRACTICE_IDS = new Set<string>([
 
 const SQUIRTING_ON_PARTNER: CataloguePracticeSeed = {
   id: 'squirting-on-partner',
-  en: 'Squirting on a partner',
-  es: 'Squirting sobre la pareja',
+  en: 'Squirting on the other person',
+  es: 'Squirting sobre la otra persona',
   kind: 'directed',
   counterpartScoped: true,
   actorSex: 'female',
-  descriptionEn: 'Squirting directly onto a partner. This is separate from simply experiencing squirting because the fluid landing on the partner is part of the preference.',
-  descriptionEs: 'Hacer squirting directamente sobre la pareja. Se separa de simplemente experimentar squirting porque que el fluido caiga sobre la pareja forma parte de la preferencia.',
+  descriptionEn: 'Squirting directly onto the other person. This is separate from simply experiencing squirting because the fluid landing on the other person is part of the preference.',
+  descriptionEs: 'Hacer squirting directamente sobre la otra persona. Se separa de simplemente experimentar squirting porque que el fluido caiga sobre la otra persona forma parte de la preferencia.',
   roleLabels: {
-    give: { en: 'Squirt on my partner', es: 'Hacer squirting sobre mi pareja' },
-    receive: { en: 'Have my partner squirt on me', es: 'Que mi pareja haga squirting sobre mí' },
+    give: { en: 'Squirt on the other person', es: 'Hacer squirting sobre la otra persona' },
+    receive: { en: 'Have the other person squirt on me', es: 'Que la otra persona haga squirting sobre mí' },
   },
 };
 

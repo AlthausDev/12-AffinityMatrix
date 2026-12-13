@@ -58,7 +58,7 @@ const ADDITIONAL_PRACTICES: Readonly<Record<string, readonly CataloguePracticeSe
       descriptionEn: 'Applying or receiving blood on the skin or body as part of sexual play, without implying how the blood was obtained.',
       descriptionEs: 'Aplicar o recibir sangre sobre la piel o el cuerpo como parte del juego sexual, sin presuponer cómo se ha obtenido.',
       roleLabels: {
-        give: { en: 'Put blood on my partner', es: 'Poner sangre sobre mi pareja' },
+        give: { en: 'Put blood on the other person', es: 'Poner sangre sobre la otra persona' },
         receive: { en: 'Have blood put on me', es: 'Que pongan sangre sobre mí' },
       },
     },
@@ -68,11 +68,11 @@ const ADDITIONAL_PRACTICES: Readonly<Record<string, readonly CataloguePracticeSe
       es: 'Beber sangre',
       kind: 'directed',
       counterpartScoped: true,
-      descriptionEn: 'Drinking a partner’s blood or having a partner drink yours as part of the sexual dynamic.',
-      descriptionEs: 'Beber sangre de la pareja o que la pareja beba la propia como parte de la dinámica sexual.',
+      descriptionEn: 'Drinking the other person’s blood or having the other person drink yours as part of the sexual dynamic.',
+      descriptionEs: 'Beber sangre de la otra persona o que la otra persona beba la propia como parte de la dinámica sexual.',
       roleLabels: {
-        give: { en: 'Drink my partner’s blood', es: 'Beber sangre de mi pareja' },
-        receive: { en: 'Have my partner drink my blood', es: 'Que mi pareja beba mi sangre' },
+        give: { en: 'Drink the other person’s blood', es: 'Beber sangre de la otra persona' },
+        receive: { en: 'Have the other person drink my blood', es: 'Que la otra persona beba mi sangre' },
       },
     },
     {
@@ -83,7 +83,7 @@ const ADDITIONAL_PRACTICES: Readonly<Record<string, readonly CataloguePracticeSe
       descriptionEn: 'Having feces placed or smeared on the skin or body as part of sexual play.',
       descriptionEs: 'Colocar o extender heces sobre la piel o el cuerpo como parte del juego sexual.',
       roleLabels: {
-        give: { en: 'Put feces on my partner', es: 'Poner heces sobre mi pareja' },
+        give: { en: 'Put feces on the other person', es: 'Poner heces sobre la otra persona' },
         receive: { en: 'Have feces put on me', es: 'Que pongan heces sobre mí' },
       },
     },
@@ -93,10 +93,10 @@ const ADDITIONAL_PRACTICES: Readonly<Record<string, readonly CataloguePracticeSe
       es: 'Heces en la boca',
       kind: 'directed',
       counterpartScoped: true,
-      descriptionEn: 'Putting feces in a partner’s mouth or receiving them in the mouth, without necessarily swallowing.',
-      descriptionEs: 'Poner heces en la boca de la pareja o recibirlas en la boca, sin implicar necesariamente tragarlas.',
+      descriptionEn: 'Putting feces in the other person’s mouth or receiving them in the mouth, without necessarily swallowing.',
+      descriptionEs: 'Poner heces en la boca de la otra persona o recibirlas en la boca, sin implicar necesariamente tragarlas.',
       roleLabels: {
-        give: { en: 'Put them in my partner’s mouth', es: 'Ponerlas en la boca de mi pareja' },
+        give: { en: 'Put them in the other person’s mouth', es: 'Ponerlas en la boca de la otra persona' },
         receive: { en: 'Receive them in my mouth', es: 'Recibirlas en mi boca' },
       },
     },
@@ -106,11 +106,11 @@ const ADDITIONAL_PRACTICES: Readonly<Record<string, readonly CataloguePracticeSe
       es: 'Ingesta de heces',
       kind: 'directed',
       counterpartScoped: true,
-      descriptionEn: 'Swallowing a partner’s feces or having a partner swallow yours as part of sexual play.',
-      descriptionEs: 'Tragar heces de la pareja o que la pareja trague las propias como parte del juego sexual.',
+      descriptionEn: 'Swallowing the other person’s feces or having the other person swallow yours as part of sexual play.',
+      descriptionEs: 'Tragar heces de la otra persona o que la otra persona trague las propias como parte del juego sexual.',
       roleLabels: {
-        give: { en: 'Ingest my partner’s feces', es: 'Ingerir heces de mi pareja' },
-        receive: { en: 'Have my partner ingest mine', es: 'Que mi pareja ingiera las mías' },
+        give: { en: 'Ingest the other person’s feces', es: 'Ingerir heces de la otra persona' },
+        receive: { en: 'Have the other person ingest mine', es: 'Que la otra persona ingiera las mías' },
       },
     },
   ],
@@ -121,7 +121,7 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEn: "A kiss can say a great deal without words, from a brief gesture of affection to a longer moment together. Giving and receiving are rated separately.",
     descriptionEs: "Un beso puede decir mucho sin palabras, desde un gesto breve de cariño hasta un momento compartido más largo. Besar y recibir besos se valoran por separado.",
     roleLabels: {
-      give: { en: 'Kiss my partner', es: 'Besar a mi pareja' },
+      give: { en: 'Kiss someone', es: 'Besar a alguien' },
       receive: { en: 'Be kissed', es: 'Que me besen' },
     },
   },
@@ -142,26 +142,26 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEs: "Un gesto de cariño tan sencillo como cogerse de la mano y compartir un momento.",
   },
   'hair-stroking': {
-    descriptionEn: "Gently stroking or playing with a partner’s hair as a sign of affection or tenderness.",
-    descriptionEs: "Juguetear con el pelo de la pareja o acariciarlo suavemente, como gesto de cariño o ternura.",
+    descriptionEn: "Gently stroking or playing with the other person’s hair as a sign of affection or tenderness.",
+    descriptionEs: "Juguetear con el pelo de la otra persona o acariciarlo suavemente, como gesto de cariño o ternura.",
     roleLabels: {
-      give: { en: 'Stroke my partner’s hair', es: 'Acariciar el pelo de mi pareja' },
+      give: { en: 'Stroke the other person’s hair', es: 'Acariciar el pelo de la otra persona' },
       receive: { en: 'Have my hair stroked', es: 'Que me acaricien el pelo' },
     },
   },
   'face-caressing': {
-    descriptionEn: "A gentle touch to a partner’s face as a sign of affection and closeness.",
-    descriptionEs: "Una caricia suave en el rostro de la pareja, como gesto de cariño y cercanía.",
+    descriptionEn: "A gentle touch to the other person’s face as a sign of affection and closeness.",
+    descriptionEs: "Una caricia suave en el rostro de la otra persona, como gesto de cariño y cercanía.",
     roleLabels: {
-      give: { en: 'Caress my partner’s face', es: 'Acariciar la cara de mi pareja' },
+      give: { en: 'Caress the other person’s face', es: 'Acariciar la cara de la otra persona' },
       receive: { en: 'Have my face caressed', es: 'Que me acaricien la cara' },
     },
   },
   'back-rubs': {
-    descriptionEn: "Gentle rubbing or stroking of a partner’s back, for relaxation, affection or closeness.",
-    descriptionEs: "Caricias o masajes suaves en la espalda de la pareja, por relajación, cariño o cercanía.",
+    descriptionEn: "Gentle rubbing or stroking of the other person’s back, for relaxation, affection or closeness.",
+    descriptionEs: "Caricias o masajes suaves en la espalda de la otra persona, por relajación, cariño o cercanía.",
     roleLabels: {
-      give: { en: 'Caress my partner’s back', es: 'Acariciar la espalda de mi pareja' },
+      give: { en: 'Caress the other person’s back', es: 'Acariciar la espalda de la otra persona' },
       receive: { en: 'Have my back caressed', es: 'Que me acaricien la espalda' },
     },
   },
@@ -173,7 +173,7 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEn: "Sharing the warmth of an embrace, cuddling or affectionate physical comfort. Giving and receiving are rated separately.",
     descriptionEs: "Compartir la calidez de un abrazo, acurrucarse o darse mimos. Ofrecer y recibir ese cariño se valora por separado.",
     roleLabels: {
-      give: { en: 'Hold / cuddle my partner', es: 'Abrazar / mimar a mi pareja' },
+      give: { en: 'Hold / cuddle the other person', es: 'Abrazar / mimar a otra persona' },
       receive: { en: 'Be held / cuddled', es: 'Recibir abrazos / mimos' },
     },
   },
@@ -323,13 +323,13 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
   },
   'strap-on': {
     targetSites: ['mouth', 'vaginal', 'anal'],
-    descriptionEn: 'A penetrative toy held by a harness so the wearer can penetrate a partner orally, vaginally or anally as appropriate.',
-    descriptionEs: 'Juguete de penetración sujeto mediante un arnés para que quien lo lleva pueda penetrar a la pareja por vía oral, vaginal o anal según corresponda.',
+    descriptionEn: 'A penetrative toy held by a harness so the wearer can penetrate the other person orally, vaginally or anally as appropriate.',
+    descriptionEs: 'Juguete de penetración sujeto mediante un arnés para que quien lo lleva pueda penetrar a otra persona por vía oral, vaginal o anal según corresponda.',
   },
   'strapless-strap-on': {
     targetSites: ['vaginal', 'anal'],
-    descriptionEn: 'A harness-free penetrative toy retained by the wearer while another end is used to penetrate a partner.',
-    descriptionEs: 'Juguete de penetración sin arnés que quien lo lleva mantiene sujeto mientras el otro extremo se utiliza para penetrar a la pareja.',
+    descriptionEn: 'A harness-free penetrative toy retained by the wearer while another end is used to penetrate the other person.',
+    descriptionEs: 'Juguete de penetración sin arnés que quien lo lleva mantiene sujeto mientras el otro extremo se utiliza para penetrar a otra persona.',
   },
   'penis-sleeve': {
     targetSites: ['penis'],
@@ -343,8 +343,8 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
   },
   'vibrating-cock-ring': {
     targetSites: ['penis'],
-    descriptionEn: 'A cock ring that adds vibration, usually providing stimulation to the wearer and potentially to a partner during contact.',
-    descriptionEs: 'Anillo para pene que añade vibración, normalmente estimulando a quien lo lleva y potencialmente a la pareja durante el contacto.',
+    descriptionEn: 'A cock ring that adds vibration, usually providing stimulation to the wearer and potentially to the other person during contact.',
+    descriptionEs: 'Anillo para pene que añade vibración, normalmente estimulando a quien lo lleva y potencialmente a otra persona durante el contacto.',
   },
   'masturbator-sleeve': {
     targetSites: ['penis'],
@@ -373,8 +373,8 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
   },
   'remote-control-toy': {
     targetSites: ['external-genitals', 'vaginal', 'anal'],
-    descriptionEn: 'A vibrator or motorized toy whose intensity or pattern can be controlled remotely by a partner or an app.',
-    descriptionEs: 'Vibrador o juguete motorizado cuya intensidad o patrón puede controlarse a distancia por la pareja o mediante una aplicación.',
+    descriptionEn: 'A vibrator or motorized toy whose intensity or pattern can be controlled remotely by the other person or an app.',
+    descriptionEs: 'Vibrador o juguete motorizado cuya intensidad o patrón puede controlarse a distancia por la otra persona o mediante una aplicación.',
   },
   'wearable-vibrator': {
     targetSites: ['external-genitals', 'vaginal', 'anal'],
@@ -411,40 +411,40 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
   },
 
   'spitting-on-body': {
-    descriptionEn: 'Spitting saliva onto a partner’s skin or body, with doing it and receiving it rated separately.',
-    descriptionEs: 'Escupir saliva sobre la piel o el cuerpo de la pareja, valorando por separado hacerlo y recibirlo.',
+    descriptionEn: 'Spitting saliva onto the other person’s skin or body, with doing it and receiving it rated separately.',
+    descriptionEs: 'Escupir saliva sobre la piel o el cuerpo de la otra persona, valorando por separado hacerlo y recibirlo.',
   },
   'spitting-in-mouth': {
-    descriptionEn: 'Spitting saliva directly into a partner’s mouth or receiving it in the mouth.',
-    descriptionEs: 'Escupir saliva directamente en la boca de la pareja o recibirla en la propia boca.',
+    descriptionEn: 'Spitting saliva directly into the other person’s mouth or receiving it in the mouth.',
+    descriptionEs: 'Escupir saliva directamente en la boca de la otra persona o recibirla en la propia boca.',
   },
   'saliva-sharing': {
     descriptionEn: 'Deliberately exchanging saliva between mouths, usually through kissing or mouth-to-mouth contact.',
     descriptionEs: 'Intercambiar saliva deliberadamente entre las bocas, normalmente mediante besos o contacto boca a boca.',
   },
   drooling: {
-    descriptionEn: 'Letting saliva drip onto a partner or having a partner drool onto you as part of sexual play.',
-    descriptionEs: 'Dejar caer saliva sobre la pareja o que la pareja babee sobre ti como parte del juego sexual.',
+    descriptionEn: 'Letting saliva drip onto the other person or having the other person drool onto you as part of sexual play.',
+    descriptionEs: 'Dejar caer saliva sobre la otra persona o que la otra persona babee sobre ti como parte del juego sexual.',
   },
   'semen-on-face': {
-    descriptionEn: 'Ejaculating semen onto a partner’s face or receiving semen on the face.',
-    descriptionEs: 'Eyacular semen sobre la cara de la pareja o recibir semen sobre la propia cara.',
+    descriptionEn: 'Ejaculating semen onto the other person’s face or receiving semen on the face.',
+    descriptionEs: 'Eyacular semen sobre la cara de la otra persona o recibir semen sobre la propia cara.',
   },
   'semen-on-breasts': {
-    descriptionEn: 'Ejaculating semen onto a partner’s breasts or receiving semen on the chest or breasts.',
-    descriptionEs: 'Eyacular semen sobre el pecho de la pareja o recibir semen sobre el propio pecho.',
+    descriptionEn: 'Ejaculating semen onto the other person’s breasts or receiving semen on the chest or breasts.',
+    descriptionEs: 'Eyacular semen sobre el pecho de la otra persona o recibir semen sobre el propio pecho.',
   },
   'semen-on-buttocks': {
-    descriptionEn: 'Ejaculating semen onto a partner’s buttocks or receiving semen on the buttocks.',
-    descriptionEs: 'Eyacular semen sobre los glúteos de la pareja o recibir semen sobre los propios glúteos.',
+    descriptionEn: 'Ejaculating semen onto the other person’s buttocks or receiving semen on the buttocks.',
+    descriptionEs: 'Eyacular semen sobre los glúteos de la otra persona o recibir semen sobre los propios glúteos.',
   },
   'semen-in-mouth': {
-    descriptionEn: 'Ejaculating semen into a partner’s mouth or receiving semen in the mouth, independently of swallowing it.',
-    descriptionEs: 'Eyacular semen en la boca de la pareja o recibir semen en la propia boca, independientemente de tragarlo.',
+    descriptionEn: 'Ejaculating semen into the other person’s mouth or receiving semen in the mouth, independently of swallowing it.',
+    descriptionEs: 'Eyacular semen en la boca de la otra persona o recibir semen en la propia boca, independientemente de tragarlo.',
   },
   swallowing: {
-    descriptionEn: 'Swallowing semen after receiving it in the mouth, or having a partner swallow yours.',
-    descriptionEs: 'Tragar semen después de recibirlo en la boca o que la pareja trague el propio.',
+    descriptionEn: 'Swallowing semen after receiving it in the mouth, or having the other person swallow yours.',
+    descriptionEs: 'Tragar semen después de recibirlo en la boca o que la otra persona trague el propio.',
   },
   snowballing: {
     descriptionEn: 'Passing semen from one mouth to another, commonly through kissing or direct mouth-to-mouth transfer.',
@@ -463,24 +463,24 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
     descriptionEs: 'Juego sexual centrado en lamer, retirar o limpiar de otra forma el semen después de una eyaculación interna.',
   },
   'female-ejaculation': {
-    descriptionEn: 'Female ejaculation or squirting, rated separately as something that happens to you and something that happens to a partner.',
-    descriptionEs: 'Eyaculación femenina o squirting, valorada por separado como algo que ocurre en ti o en tu pareja.',
+    descriptionEn: 'Female ejaculation or squirting, rated separately as something that happens to you and something that happens to the other person.',
+    descriptionEs: 'Eyaculación femenina o squirting, valorada por separado como algo que ocurre en ti o en la otra persona.',
   },
   'urine-play': {
     descriptionEn: 'Sexual play involving urine on the body or between partners, with giving and receiving treated as distinct preferences.',
     descriptionEs: 'Juego sexual con orina sobre el cuerpo o entre las personas, diferenciando las preferencias por dar y recibir.',
   },
   'urine-drinking': {
-    descriptionEn: 'Drinking a partner’s urine or having a partner drink yours as a distinct fluid-play preference.',
-    descriptionEs: 'Beber la orina de la pareja o que la pareja beba la propia como preferencia específica dentro del juego con fluidos.',
+    descriptionEn: 'Drinking the other person’s urine or having the other person drink yours as a distinct fluid-play preference.',
+    descriptionEs: 'Beber la orina de la otra persona o que la otra persona beba la propia como preferencia específica dentro del juego con fluidos.',
   },
   'blood-play': {
     descriptionEn: 'Sexual interest in the presence, sight or handling of blood, without requiring cutting or another specific method of producing it.',
     descriptionEs: 'Interés sexual por la presencia, visión o manipulación de sangre, sin requerir cortes ni un método concreto para obtenerla.',
   },
   'sweat-licking': {
-    descriptionEn: 'Licking sweat from a partner’s skin or having a partner lick sweat from yours.',
-    descriptionEs: 'Lamer el sudor de la piel de la pareja o que la pareja lama el de la propia piel.',
+    descriptionEn: 'Licking sweat from the other person’s skin or having the other person lick sweat from yours.',
+    descriptionEs: 'Lamer el sudor de la piel de la otra persona o que la otra persona lama el de la propia piel.',
   },
   'food-body-play': {
     descriptionEn: 'Putting food on the body and incorporating its texture, taste or removal into sexual play.',

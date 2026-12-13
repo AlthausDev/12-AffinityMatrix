@@ -237,20 +237,20 @@ const PRACTICE_OVERRIDES: Readonly<Record<string, Partial<CataloguePracticeSeed>
   'semen-in-mouth': { actorSex: 'male', counterpartScoped: true },
   swallowing: {
     kind: 'state',
-    descriptionEn: 'Swallowing semen after it enters the mouth, rated separately as something you do and something a partner does.',
-    descriptionEs: 'Tragar semen después de recibirlo en la boca, valorando por separado hacerlo tú y que lo haga tu pareja.',
+    descriptionEn: 'Swallowing semen after it enters the mouth, rated separately as something you do and something the other person does.',
+    descriptionEs: 'Tragar semen después de recibirlo en la boca, valorando por separado hacerlo tú y que lo haga la otra persona.',
   },
   'spitting-semen': {
     kind: 'state',
-    descriptionEn: 'Spitting semen out after it enters the mouth, rated separately as something you do and something a partner does.',
-    descriptionEs: 'Escupir el semen después de recibirlo en la boca, valorando por separado hacerlo tú y que lo haga tu pareja.',
+    descriptionEn: 'Spitting semen out after it enters the mouth, rated separately as something you do and something the other person does.',
+    descriptionEs: 'Escupir el semen después de recibirlo en la boca, valorando por separado hacerlo tú y que lo haga la otra persona.',
   },
   'creampie-vaginal': { actorSex: 'male', anatomySex: 'female', counterpartScoped: true },
   'creampie-anal': { actorSex: 'male', counterpartScoped: true },
   'urine-drinking': {
     kind: 'state',
-    descriptionEn: 'Drinking urine, rated separately as something you do and something a partner does.',
-    descriptionEs: 'Beber orina, valorando por separado hacerlo tú y que lo haga tu pareja.',
+    descriptionEn: 'Drinking urine, rated separately as something you do and something the other person does.',
+    descriptionEs: 'Beber orina, valorando por separado hacerlo tú y que lo haga la otra persona.',
   },
 };
 
