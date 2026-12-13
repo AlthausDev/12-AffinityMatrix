@@ -23,3 +23,7 @@ Remaining decisions at implementation granularity: editorial values for all real
 ## Verification fixtures
 
 Test synthetic profiles for absolute normalization, one signed bipolar total, missing vs zero, boundary preservation, non-cascading dependencies, contextual products, necessity contrasts, amplitude/dispersion and partial complexes. Re-run architecture, domain/application checks, tests and build before integration.
+
+## Active branch integration
+
+The development branch now supplies a complete first-pass vector definition for every final V3 practice/role, from the existing strengths plus explicit semantic rules and the affection pilot. This is a provisional editorial calibration, not a manual review of each coordinate. The real StaticCatalogueProvider activates the new engine in SemanticAnalysisService; the existing dashboard uses compatibility projections for its established labels and layout. The internal result also contains the 49 dimensional results and initial complex definitions. Legacy adapters without a vector source retain their previous behavior. No stored preferences are rewritten. Further editorial review of individual weights, direction, tag groups, requirements and special properties is still required.
