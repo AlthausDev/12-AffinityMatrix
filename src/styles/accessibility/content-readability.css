@@ -80,7 +80,7 @@ html[data-font-scale='extra-large'] .profile-dashboard {
 .profile-dashboard .semantic-highlight-diagnosis,
 .profile-dashboard .dashboard-role-composition-heading small,
 .profile-dashboard .dashboard-role-composition-heading > span,
-.profile-dashboard .dashboard-role-composition-labels > span,
+.profile-dashboard .dashboard-role-composition-value,
 .profile-dashboard .dashboard-role-composition-labels b,
 .profile-dashboard .dashboard-role-composition-labels strong {
   font-size: var(--a11y-dashboard-micro);
@@ -89,6 +89,8 @@ html[data-font-scale='extra-large'] .profile-dashboard {
 .profile-dashboard .semantic-scale-inline-note,
 .profile-dashboard .semantic-theme-footer small,
 .profile-dashboard .semantic-highlight small,
+.profile-dashboard .semantic-highlight-description,
+.profile-dashboard .semantic-dimension-details > p,
 .profile-dashboard .semantic-relative-axis > small,
 .profile-dashboard .semantic-coordinate-card small,
 .profile-dashboard .semantic-note,

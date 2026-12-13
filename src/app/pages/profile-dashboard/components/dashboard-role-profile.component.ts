@@ -266,7 +266,7 @@ export class DashboardRoleProfileComponent {
   roleCompositionAriaLabel(): string {
     if (!this.hasRoleAffinity()) return this.text('Sin afinidad positiva que repartir', 'No positive affinity to distribute');
     const values = this.roleProfile()
-      .map((entry) => `${this.rolePerspectiveLabel(entry.perspective)} ${entry.profileWeightPercentage}%`)
+      .map((entry) => `${this.rolePerspectiveLabel(entry.perspective)} ${entry.answerCount === 0 ? this.text('sin datos', 'no data') : entry.profileWeightPercentage + '%'}`)
       .join(', ');
     return `${this.text('Reparto de la afinidad acumulada', 'Share of total role affinity')}: ${values}`;
   }

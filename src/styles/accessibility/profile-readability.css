@@ -183,6 +183,8 @@ app-settings-page .local-note {
   .profile-dashboard .semantic-highlight-topline strong,
   .profile-dashboard .semantic-highlight-topline span { font-size: 0.96rem; }
 
+  .profile-dashboard .semantic-highlight-description,
+  .profile-dashboard .semantic-dimension-details > p,
   .profile-dashboard .semantic-highlight-diagnosis,
   .profile-dashboard .semantic-highlight small { font-size: 0.84rem; }
 
@@ -199,7 +201,7 @@ app-settings-page .local-note {
     line-height: 1.38;
   }
 
-  .profile-dashboard .dashboard-role-composition-labels > span,
+  .profile-dashboard .dashboard-role-composition-value,
   .profile-dashboard .dashboard-role-composition-labels b { font-size: 0.82rem; }
   .profile-dashboard .dashboard-role-composition-labels strong { font-size: 0.88rem; }
 
