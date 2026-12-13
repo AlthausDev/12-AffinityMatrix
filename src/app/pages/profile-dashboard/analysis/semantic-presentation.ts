@@ -1,6 +1,7 @@
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
 import { SemanticAxisDefinition, SemanticInsightEntry, SemanticThemeEntry } from '../../../../application/profile/analysis/semantic-analysis';
 import { affinityBand } from '../../../../application/profile/analysis/semantic-complex';
+import { describeDimensionPreference } from './semantic-dimension-readings';
 
 type SemanticDimension = DimensionResult['dimension'];
 
@@ -87,7 +88,8 @@ export function dimensionLabel(entry: DimensionResult, es: boolean): string {
 }
 
 export function dimensionDescription(entry: DimensionResult, es: boolean): string {
-  return DIMENSION_COPY[entry.dimension].description[es ? 0 : 1];
+  const copy = DIMENSION_COPY[entry.dimension];
+  return describeDimensionPreference(entry, es, copy.description, copy.poles);
 }
 
 export function dimensionScoreLabel(entry: DimensionResult, es: boolean): string {
@@ -122,6 +124,13 @@ const HIGHLIGHT_FAMILIES: readonly (readonly SemanticDimension[])[] = [
   ['focus', 'purpose', 'instrumentality', 'restriction'],
   ['consumption', 'food', 'bodily-fluids'],
 ];
+
+/** Group cards by conceptual proximity without changing which cards are selected. */
+export function orderDimensionsBySimilarity(dimensions: readonly DimensionResult[]): readonly DimensionResult[] {
+  const order = new Map(HIGHLIGHT_FAMILIES.flat().map((id, index) => [id, index]));
+  return [...dimensions].sort((a, b) => (order.get(a.dimension) ?? Infinity) - (order.get(b.dimension) ?? Infinity)
+    || a.dimension.localeCompare(b.dimension));
+}
 
 function highlightRelevance(entry: DimensionResult): number {
   const support = Math.min(1, entry.practiceCount / 4);

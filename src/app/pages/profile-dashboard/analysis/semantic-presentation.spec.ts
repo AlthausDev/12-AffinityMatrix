@@ -1,6 +1,6 @@
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS } from '../../../../domain/catalogue/models/semantic-vector';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, DIMENSION_COPY, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, resolveMetricPoint } from './semantic-presentation';
+import { affinityLabel, DIMENSION_COPY, dimensionDescription, orderDimensionsBySimilarity, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, resolveMetricPoint } from './semantic-presentation';
 
 function dimension(dimension: DimensionResult['dimension'], score: number | null): DimensionResult {
   return { dimension, score, points: 0, maximum: 1, evidenceCount: 1, practiceCount: 1, boundaryCount: 0,
@@ -27,6 +27,39 @@ describe('semantic presentation', () => {
     expect(dimensionScoreLabel(dimension('control', -55), true)).toBe('-55%');
     expect(dimensionScoreLabel(dimension('control', 55), true)).toBe('+55%');
     expect(dimensionReading(dimension('intimacy', null), true)).toBe('Sin datos');
+  });
+
+  it('groups all dimensions by conceptual similarity without losing or duplicating coordinates', () => {
+    const entries = SEMANTIC_DIMENSIONS.map(id => dimension(id, 50));
+    const ordered = orderDimensionsBySimilarity(entries);
+    const ids = ordered.map(d => d.dimension);
+    expect(ids).toHaveLength(49);
+    expect(new Set(ids)).toEqual(new Set(SEMANTIC_DIMENSIONS));
+    expect(ids.slice(0, 3)).toEqual(['affectivity', 'intimacy', 'seduction']);
+    expect(ids.indexOf('service')).toBe(ids.indexOf('hierarchy') + 1);
+    expect(ids.indexOf('privacy')).toBe(ids.indexOf('audiovisual') + 1);
+    expect(orderDimensionsBySimilarity([...entries].reverse())).toEqual(ordered);
+    const highlights = selectDimensionHighlights(entries);
+    expect(new Set(orderDimensionsBySimilarity(highlights))).toEqual(new Set(highlights));
+  });
+
+  it('provides different dimension-specific descriptions at every affinity band in both languages', () => {
+    for (const id of SEMANTIC_DIMENSIONS) {
+      for (const es of [true, false]) {
+        const definition = DIMENSION_COPY[id].description[es ? 0 : 1];
+        expect(dimensionDescription(dimension(id, null), es)).toBe(definition);
+        const scores = BIPOLAR_DIMENSIONS.has(id) ? [-95, -70, -50, -30, -10, 0, 10, 30, 50, 70, 95] : [0, 10, 30, 50, 70, 95];
+        const readings = scores.map(score => dimensionDescription(dimension(id, score), es));
+        expect(new Set(readings).size, id).toBe(scores.length);
+        expect(readings.every(reading => reading.length > 10 && reading !== definition && !reading.includes('undefined')), id).toBe(true);
+      }
+    }
+    expect(dimensionDescription(dimension('reciprocity', 66), true)).toContain('intercambios mutuos');
+    expect(dimensionDescription(dimension('reciprocity', 66), true)).not.toBe(dimensionDescription(dimension('sensuality', 66), true));
+    expect(dimensionDescription(dimension('reciprocity', 0), true)).toContain('no muestran interés');
+    expect(dimensionDescription(dimension('control', -80), true)).toContain('ceder control');
+    expect(dimensionDescription(dimension('control', 80), true)).toContain('ejercer control');
+    expect(dimensionDescription(dimension('control', 0), true)).toContain('no muestran un predominio neto');
   });
 
   it('selects actual coordinates including negative directions but never absent or zero results', () => {
