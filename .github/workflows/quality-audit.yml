@@ -115,7 +115,22 @@ jobs:
       - name: Resolve compatible security updates without executing package scripts
         run: |
           status=0
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund @angular/common@22 @angular/compiler@22 @angular/core@22 @angular/forms@22 @angular/platform-browser@22 @angular/router@22 @angular/build@22 @angular/cli@22 @angular/compiler-cli@22 vitest@4
+          node --input-type=module -e '
+            import { readFileSync, writeFileSync } from "node:fs";
+            const manifest = JSON.parse(readFileSync("package.json", "utf8"));
+            for (const name of Object.keys(manifest.dependencies)) {
+              if (name.startsWith("@angular/")) manifest.dependencies[name] = "22.3.3";
+            }
+            manifest.devDependencies["@angular/compiler-cli"] = "22.3.3";
+            manifest.devDependencies["@angular/build"] = "22.3.1";
+            manifest.devDependencies["@angular/cli"] = "22.3.1";
+            manifest.devDependencies.vitest = "4.1.12";
+            writeFileSync("package.json", JSON.stringify(manifest, null, 2) + "\n");'
+          if ! npm install --package-lock-only --ignore-scripts --no-audit --no-fund; then
+            # This is an isolated read-only candidate workspace, never the tracked lockfile.
+            rm package-lock.json
+            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          fi
           npm audit fix --package-lock-only --ignore-scripts --no-fund || status=$?
           echo "Candidate resolution exit: $status"
           node --input-type=module -e '
