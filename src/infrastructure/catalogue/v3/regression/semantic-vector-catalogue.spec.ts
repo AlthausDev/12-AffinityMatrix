@@ -28,11 +28,12 @@ describe('complete vector catalogue and live analysis', () => {
   it('distinguishes ingestion, contact and combined food without inventing substance identity', () => {
     const defs = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
     const contact = defs.find(d => d.practiceId === 'semen-in-mouth' && d.roleId === 'receive');
-    const ingestion = defs.find(d => d.practiceId === 'swallowing' && d.roleId === 'receive');
+    const ingestion = defs.find(d => d.practiceId === 'swallowing' && d.roleId === 'self-state');
     const combined = defs.find(d => d.practiceId === 'sexual-fluids-in-food-drink' && d.roleId === 'receive');
     const providing = defs.find(d => d.practiceId === 'sexual-fluids-in-food-drink' && d.roleId === 'give');
     expect(contact?.weights.consumption ?? 0).toBe(0);
     expect(ingestion?.weights.consumption).toBe(1);
+    expect(defs.find(d => d.practiceId === 'swallowing' && d.roleId === 'partner-state')?.weights.consumption).toBe(0);
     expect(combined?.weights).toMatchObject({ consumption: 1, food: 1, 'bodily-fluids': 1 });
     expect(providing?.weights.consumption).toBe(0);
     expect(combined?.tags).toContain('sexual-fluids');
@@ -41,7 +42,7 @@ describe('complete vector catalogue and live analysis', () => {
     const blank = createProfile({ id: 'synthetic', now: '2026-12-13T00:00:00Z' });
     const analysis = new VectorProfileAnalysis(CATALOGUE_V3_VECTOR_SOURCE);
     const prepared = analysis.prepare(CURRENT_CATALOGUE_SNAPSHOT, blank);
-    const direct = prepared.questions.find(q => q.practiceId === 'swallowing' && q.roleId === 'receive');
+    const direct = prepared.questions.find(q => q.practiceId === 'swallowing' && q.roleId === 'self-state');
     const food = prepared.questions.find(q => q.practiceId === 'sexual-fluids-in-food-drink' && q.roleId === 'receive');
     if (!direct || !food) throw new Error('Missing ingestion questions');
     const profile = { ...blank, answers: {
@@ -57,6 +58,29 @@ describe('complete vector catalogue and live analysis', () => {
     expect(comparison.leftOnly.score).toBe(0);
     // Generic combined fluid preference does not identify a particular substance.
     expect(result.evidence.find(e => e.question.key === direct.key)?.effectivePreference).toBe('not-interested');
+  });
+
+  it('resolves a real catalogue specialization only in its matching answer scope', () => {
+    const analysis = new VectorProfileAnalysis(CATALOGUE_V3_VECTOR_SOURCE);
+    const blank = createProfile({ id: 'synthetic', now: '2026-12-13T00:00:00Z' });
+    const initial = analysis.prepare(CURRENT_CATALOGUE_SNAPSHOT, blank);
+    const variant = initial.questions.find(q => q.practiceId === 'glass-dildo' && q.roleId === 'use-on-self'
+      && q.scope?.targetSite === 'anal');
+    const general = initial.questions.find(q => q.practiceId === 'dildo' && q.roleId === 'use-on-self'
+      && q.scope?.targetSite === 'anal');
+    const other = initial.questions.find(q => q.practiceId === 'dildo' && q.roleId === 'use-on-self'
+      && q.scope?.targetSite === 'mouth');
+    if (!variant || !general || !other) throw new Error('Missing specialization test rows');
+    expect(variant.requires).toContain(general.key);
+    const profile = { ...blank, answers: {
+      [variant.key]: { practiceId: variant.practiceId, roleId: variant.roleId, ...(variant.scope ? { scope: variant.scope } : {}), preference: 'favorite' as const },
+      [general.key]: { practiceId: general.practiceId, roleId: general.roleId, ...(general.scope ? { scope: general.scope } : {}), preference: 'not-interested' as const },
+      [other.key]: { practiceId: other.practiceId, roleId: other.roleId, ...(other.scope ? { scope: other.scope } : {}), preference: 'not-interested' as const },
+    } };
+    const result = analysis.prepare(CURRENT_CATALOGUE_SNAPSHOT, profile);
+    expect(result.evidence.find(e => e.question.key === general.key)?.effectivePreference).toBe('depends');
+    expect(result.evidence.find(e => e.question.key === other.key)?.effectivePreference).toBe('not-interested');
+    expect(profile.answers[general.key]?.preference).toBe('not-interested');
   });
 
   it('distinguishes service, authority, initiative and compersion by actual role', () => {

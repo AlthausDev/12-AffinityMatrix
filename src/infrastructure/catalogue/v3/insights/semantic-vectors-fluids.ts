@@ -55,9 +55,15 @@ export const FLUID_EDITORIAL: Readonly<Record<string, EditorialEntry>> = {
  * separate role, including when a counterpart consumes it. */
 export function refineFluidRole(practiceId: string, roleId: string, weights: Partial<Record<keyof Weights, number>>): void {
   if (weights.consumption !== 1) return;
-  if (practiceId === 'food-from-body') {
-    if (roleId === 'receive') weights.consumption = 0;
-  } else if (roleId === 'give') {
-    weights.consumption = 0;
-  }
+  const ownConsumerRole: Readonly<Record<string, string>> = {
+    swallowing: 'self-state',
+    'urine-drinking': 'self-state',
+    'blood-drinking': 'give',
+    'scat-ingestion': 'give',
+    'food-from-body': 'give',
+    'erotic-feeding': 'receive',
+    'sexual-fluids-in-food-drink': 'receive',
+  };
+  if (practiceId === 'sexual-fluids-in-food-drink' && roleId === 'self') return;
+  if (roleId !== ownConsumerRole[practiceId]) weights.consumption = 0;
 }

@@ -204,8 +204,22 @@ function sharedTags(practice: Practice): readonly string[] {
   return [...tags];
 }
 
+/** Only actual specializations, not similar items or activities which merely share a subject. */
+const REQUIRED_GENERAL_PRACTICES: Readonly<Record<string, string>> = {
+  'wand-vibrator': 'vibrator',
+  'bullet-vibrator': 'vibrator',
+  'rabbit-vibrator': 'vibrator',
+  'wearable-vibrator': 'vibrator',
+  'realistic-dildo': 'dildo',
+  'glass-dildo': 'dildo',
+  'metal-dildo': 'dildo',
+  'vibrating-anal-plug': 'anal-plug',
+  'butt-plug-tail': 'anal-plug',
+  'vibrating-cock-ring': 'cock-ring',
+};
+
 function requirements(practice: Practice, role: Role): NonNullable<SemanticRoleDefinition['requires']> {
-  const prerequisiteId = practice.id === 'swallowing' ? 'semen-in-mouth' : undefined;
+  const prerequisiteId = REQUIRED_GENERAL_PRACTICES[practice.id];
   if (!prerequisiteId) return [];
   const prerequisite = PRACTICES.get(prerequisiteId);
   const target = prerequisite?.roles.find(candidate => candidate.id === role.id
