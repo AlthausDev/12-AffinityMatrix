@@ -6,7 +6,9 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 
 - [Engineering architecture and naming principles](engineering-architecture-0.4.md)
 - [Architecture, contracts and storage formats](architecture.md)
-- [Roadmap 0.4](roadmap-0.4.md)
+- [Roadmap 0.4 (completed)](roadmap-0.4.md)
+- [Semantic vector model](semantic-vector-model-0.4.md)
+- [Roadmap 0.5: Comparator 2.0](roadmap-0.5.md)
 - [Catalogue semantics and insights](catalogue-insights.md)
 
 ## Source navigation
@@ -15,9 +17,9 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 - [Global stylesheet organization and cascade](stylesheet-organization.md)
 - [Domain, application, infrastructure and presentation migration map](source-organization-0.4.1.md)
 
-## Current increment
+## Stable release
 
-- [0.4.9 final engineering audit](final-audit-0.4.9.md)
+- [0.4.9 final engineering audit and closure](final-audit-0.4.9.md)
 
 ## Versioned review evidence
 

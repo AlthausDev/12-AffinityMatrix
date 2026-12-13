@@ -37,3 +37,15 @@ At 2af1892, CI 49181073780 and quality audit 49181073812 both passed. The two pe
 Added a repeatable, synthetic timing diagnostic for the actual SemanticAnalysisService: empty, quarter-complete and fully answered profiles, two warm-ups and seven timed calls per case, with result determinism checked outside the timed interval. No flaky time threshold or new dependency. Measurements apply only to the CI environment and exclude actual browser rendering, storage IO and network transfer.
 
 Reviewed profile storage, portable codecs and app bootstrap: current design retains strict validation, bounded portable input, versioned decoding, and explicit revision checks. Local storage and encoded/checksummed exports are not encryption or authentication. Static hosting and deployment-specific CSP/security headers require separate verification on the eventual deployed origin; no server or analytics requirement was introduced. The 59 grandfathered cross-layer edges remain tracked individually; replacing type imports with proxy re-exports merely to satisfy the counter would not improve the architecture. No numeric model or visual redesign is warranted by these findings.
+
+## Final acceptance evidence (2026-12-14)
+
+Commit a7f770fe4c32ec9ee390c2f706e0fbf30c868ee1 passed [CI 49181252408](https://github.com/AlthausDev/12-AffinityMatrix/actions/runs/49181252408) and [quality audit 49181252421](https://github.com/AlthausDev/12-AffinityMatrix/actions/runs/49181252421). All 514 tests in 94 files passed. Runtime and full npm audits both reported zero findings. Coverage: statements 76.97%, branches 76.75%, functions 82.38%, lines 81.96%. Production initial bundle 512.39 kB raw / 112.80 kB estimated transfer. The earlier opening status and candidate notes above are historical evidence, superseded by this verified outcome.
+
+| Synthetic profile | Answers | Median analysis (ms) | Maximum of 7 (ms) |
+| --- | ---: | ---: | ---: |
+| Empty | 0 | 34.33 | 39.15 |
+| Partial | 330 | 44.03 | 47.14 |
+| Complete | 1320 | 44.12 | 82.44 |
+
+Non-instrumented CI timings, after two warm-ups. Coverage instrumentation produced medians 48.70, 73.06 and 144.63 ms respectively; neither measures device rendering or end-to-end latency. No new calculation formulas, catalogue IDs or storage formats were introduced by the final increment. Residual CSS warnings, 59 individually tracked target architecture edges, real-device performance and deployed security headers remain documented limitations. User authorized main consolidation on 2026-12-14. Stable package version 0.4.9 and product version 0.4.9.0; the next series is 0.5 Comparator 2.0.

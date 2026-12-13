@@ -1,5 +1,7 @@
 # DesireSync
 
+**Stable release: 0.4.9.0** · Next development series: 0.5, Comparator 2.0.
+
 A local-first web application for exploring intimate preferences, creating structured profiles, and comparing two profiles privately and clearly.
 
 ## Product direction
@@ -18,6 +20,8 @@ The product may gain additional convenience features over time, including richer
 - Export and import profiles through a portable, versioned representation.
 - Compare two profiles by matching explicitly compatible roles and responses.
 - Show category-level affinity based on comparable answered pairs.
+- Explore the bilingual catalogue of 510 practices in 23 categories and 95 subcategories, with contextual glossary help.
+- View an individual semantic profile across 49 dimensions (38 unipolar and 11 bipolar), relative trends, evidence coverage and weighted preference maps.
 - Ship the interface and catalogue in Spanish and English, with localization structured to support additional languages.
 
 ## Privacy model
@@ -97,7 +101,7 @@ A few rules guide that work:
 
 ## Status
 
-Active personal project. The current priority is refining the catalogue, profile workflow, comparison model, responsive UI and documentation before considering optional persistence or synchronization features.
+The 0.4 engineering and semantic refinement series is complete. Its final audit records 514 passing application tests, 81.96% line coverage of reported files, and zero known npm dependency findings at verification. These are measured results, not security or psychometric guarantees. See [final engineering audit](docs/final-audit-0.4.9.md) and [0.4 roadmap](docs/roadmap-0.4.md). The next series focuses on Comparator 2.0; no remote profile processing or synchronization is planned for that scope.
 
 ## License and attribution
 

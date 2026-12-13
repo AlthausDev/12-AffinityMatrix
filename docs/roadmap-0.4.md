@@ -1,6 +1,6 @@
 # DesireSync 0.4 — Engineering and semantic refinement
 
-Status: agreed direction; subdivision is a working plan, subject to the audit.
+Status: completed and approved for main consolidation on 2026-12-14. Final verified engineering commit: `a7f770f`; CI 49181252408 and quality audit 49181252421 passed.
 Baseline: stable 0.3.1.0 (6ac1aa83e9bc469ae4d94a7e433bd94972d7a8de), 2026-12-12.
 
 ## Product roadmap
@@ -10,8 +10,8 @@ Baseline: stable 0.3.1.0 (6ac1aa83e9bc469ae4d94a7e433bd94972d7a8de), 2026-12-12.
 | 0.1 | Foundations (complete) |
 | 0.2 | Catalogue and domain (complete) |
 | 0.3 | Profile, dashboard and UX (complete) |
-| 0.4 | Engineering and semantic refinement |
-| 0.5 | Comparator 2.0 |
+| 0.4 | Engineering and semantic refinement (complete) |
+| 0.5 | [Comparator 2.0](roadmap-0.5.md) (next series) |
 | 0.6 | Human-readable reports and document export |
 | 0.7 | Further internationalization |
 | 0.8 | API and integrations (provisional; not authorized for implementation) |
@@ -30,7 +30,7 @@ Baseline: stable 0.3.1.0 (6ac1aa83e9bc469ae4d94a7e433bd94972d7a8de), 2026-12-12.
 | 0.4.6.0 | Semantic vocabulary, tagging consistency and editorial evidence (accepted and integrated; CI 49178029161 and quality audit 49178029236 successful) |
 | 0.4.7.0 | Scoring, aggregation, normalization and evidence (validated and integrated; CI 49179298951 and quality audit 49179298878 successful; formulas unchanged) |
 | 0.4.8.0 | Deterministic interpretations, charts and explanatory language (accepted and integrated; CI 49179829488 and quality audit 49179829489 successful) |
-| 0.4.9.0 | Final performance, security, regression and documentation audit (in progress) |
+| 0.4.9.0 | Final performance, security, regression and documentation audit (accepted; 514 tests; CI 49181252408 and quality audit 49181252421 successful) |
 
 Tests, performance measurement and documentation are cross-cutting, not deferred to the last version. Sequence may change after audit; not every item needs a new abstraction.
 

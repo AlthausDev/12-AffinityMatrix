@@ -3,7 +3,8 @@ name: Quality audit (0.4 baseline)
 on:
   push:
     branches:
-      - 'develop_0.4.*'
+      - main
+      - 'develop_*'
     paths:
       - 'src/**'
       - 'scripts/**'
