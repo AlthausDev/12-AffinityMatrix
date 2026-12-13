@@ -48,3 +48,7 @@ Angular's explicit styles array in angular.json is the authoritative global load
 | accessibility-readability.css | accessibility/content-readability.css |
 
 The remaining work is consolidation of overlapping selectors and historical overrides, extraction of tokens and component-level ownership where appropriate, and real desktop/mobile visual regression. The relocation does not claim that this debt has been eliminated.
+
+## 0.4.5 organization pass
+
+The original load order is extended in-place by splitting contiguous, complete CSS blocks. Each split was reconstructed and checked against its original source byte-for-byte before commit. Design tokens have an explicit owner; dashboard actions, chart layout, category defaults, details, responsive rules, semantic themes, relative trends, preference maps, dimension cards, profile cards and drag reordering have named owners. Existing global overrides remain in their exact order. This is a source equivalence check, not a browser screenshot comparison.

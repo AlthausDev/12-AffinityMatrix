@@ -1,0 +1,136 @@
+.profile-dashboard .semantic-relative-section {
+  background: linear-gradient(155deg, rgba(13, 31, 65, 0.58), rgba(34, 23, 62, 0.46));
+}
+
+.profile-dashboard .semantic-relative-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 1rem;
+  margin-bottom: 0.72rem;
+}
+
+.profile-dashboard .semantic-relative-heading > div {
+  display: grid;
+  gap: 0.14rem;
+}
+
+.profile-dashboard .semantic-relative-heading h4 {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.profile-dashboard .semantic-relative-heading p:last-child {
+  max-width: 58rem;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.64rem;
+  line-height: 1.45;
+}
+
+.profile-dashboard .semantic-relative-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.72rem;
+}
+
+.profile-dashboard .semantic-relative-group {
+  display: grid;
+  gap: 0.56rem;
+  padding: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 56%, transparent);
+  border-radius: 0.64rem;
+  background: rgba(10, 26, 55, 0.38);
+}
+
+.profile-dashboard .semantic-relative-group > header,
+.profile-dashboard .semantic-coordinate-card > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.profile-dashboard .semantic-relative-group > header strong,
+.profile-dashboard .semantic-coordinate-card > header strong {
+  font-size: 0.73rem;
+}
+
+.profile-dashboard .semantic-relative-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.62rem;
+}
+
+.profile-dashboard .semantic-relative-axis {
+  display: grid;
+  gap: 0.34rem;
+  min-width: 0;
+}
+
+.profile-dashboard .semantic-relative-labels {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 0.25rem;
+  align-items: end;
+  min-width: 0;
+}
+
+.profile-dashboard .semantic-relative-labels strong {
+  font-size: 0.58rem;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
+}
+
+.profile-dashboard .semantic-relative-labels span {
+  color: var(--text-secondary);
+  font-size: 0.5rem;
+  text-align: center;
+}
+
+.profile-dashboard .semantic-relative-labels strong:last-child {
+  text-align: right;
+}
+
+.profile-dashboard .semantic-relative-rail {
+  position: relative;
+  height: 0.74rem;
+  margin: 0.12rem 0.1rem;
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 66%, transparent);
+  border-radius: 0.25rem;
+  background: linear-gradient(90deg, rgba(49, 116, 166, 0.28), rgba(45, 38, 86, 0.58) 50%, rgba(159, 71, 179, 0.25));
+  box-shadow: inset 0 1px 3px rgba(2, 7, 22, 0.3);
+}
+
+.profile-dashboard .semantic-relative-rail-secondary {
+  background: linear-gradient(90deg, rgba(72, 161, 142, 0.28), rgba(45, 38, 86, 0.58) 50%, rgba(218, 85, 132, 0.27));
+}
+
+.profile-dashboard .semantic-relative-midline {
+  position: absolute;
+  top: -0.18rem;
+  bottom: -0.18rem;
+  left: 50%;
+  width: 1px;
+  background: color-mix(in srgb, var(--border-strong) 46%, transparent);
+}
+
+.profile-dashboard .semantic-relative-marker {
+  top: 50%;
+  --semantic-accent: var(--neon-violet);
+  width: 0.84rem;
+  height: 0.84rem;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-violet) 58%, var(--neon-magenta));
+}
+
+.profile-dashboard .semantic-relative-marker-secondary {
+  background: linear-gradient(135deg, var(--preference-positive), var(--neon-violet), var(--preference-boundary));
+}
+
+.profile-dashboard .semantic-relative-axis > small {
+  justify-self: center;
+  color: color-mix(in srgb, var(--text-secondary) 82%, white);
+  font-weight: 680;
+  text-align: center;
+}
+

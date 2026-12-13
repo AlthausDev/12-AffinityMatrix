@@ -1,0 +1,44 @@
+.profile-dashboard .dashboard-details {
+  padding: 0.85rem 1rem;
+  border-top: 1px solid color-mix(in srgb, var(--border-subtle) 58%, transparent);
+}
+
+.profile-dashboard .dashboard-details h2 {
+  margin-bottom: 0.65rem;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+
+.profile-dashboard .dashboard-details dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem 1.3rem;
+  margin: 0;
+}
+
+.profile-dashboard .dashboard-details dl > div {
+  min-width: 0;
+}
+
+.profile-dashboard .dashboard-details dt {
+  color: color-mix(in srgb, var(--text-secondary) 74%, transparent);
+  font-size: 0.64rem;
+}
+
+.profile-dashboard .dashboard-details dd {
+  overflow: hidden;
+  margin: 0.18rem 0 0;
+  color: var(--text-secondary);
+  font-size: 0.69rem;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-dashboard .dashboard-not-found {
+  margin-top: 1rem;
+}
+

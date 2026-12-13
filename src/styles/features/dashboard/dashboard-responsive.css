@@ -1,0 +1,141 @@
+@media (max-width: 860px) {
+  .profile-dashboard .dashboard-hero {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .profile-dashboard .dashboard-progress-visual {
+    min-width: 8rem;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .profile-dashboard .dashboard-progress-caption {
+    max-width: 8rem;
+    text-align: center;
+  }
+
+  .profile-dashboard .dashboard-insight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-dashboard .dashboard-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.65rem;
+  }
+
+  .profile-dashboard .dashboard-stat-grid > div {
+    display: grid;
+    gap: 0.25rem;
+  }
+}
+
+@media (max-width: 700px) {
+  .profile-dashboard {
+    width: min(100% - 1.2rem, 68rem);
+    padding-top: 1rem;
+  }
+
+  .profile-dashboard .dashboard-hero {
+    grid-template-columns: 1fr;
+    gap: 1.3rem;
+    padding: 1.2rem;
+  }
+
+  .profile-dashboard .dashboard-progress-visual {
+    min-width: 0;
+    flex-direction: row;
+    justify-content: flex-start;
+  }
+
+  .profile-dashboard .dashboard-progress-caption {
+    max-width: 10rem;
+    text-align: left;
+  }
+
+  .profile-dashboard .dashboard-section-heading,
+  .profile-dashboard .dashboard-insights-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+
+  .profile-dashboard .dashboard-action-grid,
+  .profile-dashboard .dashboard-category-bars {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-dashboard .dashboard-action {
+    min-height: 8.6rem;
+  }
+
+  .profile-dashboard .dashboard-details dl {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-dashboard .dashboard-topbar {
+    align-items: stretch;
+  }
+
+  .profile-dashboard .dashboard-settings-link {
+    flex: 0 0 auto;
+  }
+
+  .profile-dashboard .dashboard-profile-chips {
+    gap: 0.35rem;
+  }
+
+  .profile-dashboard .dashboard-progress-visual {
+    align-items: center;
+  }
+
+  .profile-dashboard .completion-ring {
+    width: 7rem;
+  }
+
+  .profile-dashboard .dashboard-preference-layout {
+    grid-template-columns: 1fr;
+    justify-items: center;
+  }
+
+  .profile-dashboard .preference-legend {
+    width: 100%;
+  }
+
+  .profile-dashboard .dashboard-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-dashboard .dashboard-stat-grid > div {
+    display: flex;
+  }
+
+  .profile-dashboard .dashboard-action {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 0.7rem;
+    padding: 0.9rem;
+  }
+
+  .profile-dashboard .dashboard-action-copy small {
+    font-size: 0.69rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-dashboard .dashboard-action,
+  .profile-dashboard .dashboard-action::before,
+  .profile-dashboard .dashboard-action-arrow,
+  .profile-dashboard .dashboard-back-link,
+  .profile-dashboard .dashboard-settings-link {
+    transition: none;
+  }
+
+  .profile-dashboard .dashboard-action:hover,
+  .profile-dashboard .dashboard-back-link:hover,
+  .profile-dashboard .dashboard-settings-link:hover {
+    transform: none;
+  }
+}

@@ -1,0 +1,116 @@
+/* All four desktop comparisons share the same label, rail and reading rows.
+   The fallback reserves two lines for labels; subgrid adapts to larger fonts. */
+@media (min-width: 981px) {
+  .profile-dashboard .semantic-relative-labels { min-block-size: 2.6em; }
+  @supports (grid-template-rows: subgrid) {
+    .profile-dashboard .semantic-relative-group {
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+    .profile-dashboard .semantic-relative-grid,
+    .profile-dashboard .semantic-relative-axis {
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+    }
+  }
+}
+
+@media (max-width: 980px) {
+  .profile-dashboard .semantic-theme-list,
+  .profile-dashboard .semantic-relative-groups,
+  .profile-dashboard .semantic-relative-grid,
+  .profile-dashboard .semantic-coordinate-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-dashboard .semantic-highlight-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .profile-dashboard .semantic-theme-panel,
+  .profile-dashboard .semantic-highlight-panel,
+  .profile-dashboard .semantic-relative-section,
+  .profile-dashboard .semantic-coordinate-section {
+    padding: 0.72rem;
+  }
+
+  .profile-dashboard .semantic-scale-guide {
+    padding: 0.68rem;
+  }
+
+  .profile-dashboard .semantic-scale-anchors {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-dashboard .semantic-scale-anchors > span:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .profile-dashboard .semantic-theme-heading small {
+    display: block;
+  }
+
+  .profile-dashboard .semantic-theme-heading {
+    gap: 0.45rem;
+  }
+
+  .profile-dashboard .semantic-theme-heading > span {
+    font-size: 0.62rem;
+    white-space: normal;
+  }
+
+  .profile-dashboard .semantic-theme-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.12rem;
+  }
+
+
+  .profile-dashboard .semantic-relative-heading {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+
+  .profile-dashboard .semantic-highlight {
+    min-height: 6.35rem;
+  }
+}
+
+@media (max-width: 370px) {
+  .profile-dashboard .semantic-scale-anchors,
+  .profile-dashboard .semantic-highlight-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-dashboard .semantic-scale-anchors > span:last-child {
+    grid-column: auto;
+  }
+}
+
+.profile-dashboard .semantic-highlight-description,
+.profile-dashboard .semantic-dimension-details > p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.profile-dashboard .semantic-dimension-details {
+  margin-top: 0.8rem;
+}
+
+.profile-dashboard .semantic-dimension-details > summary {
+  cursor: pointer;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.45rem;
+  font-size: 0.8rem;
+  font-weight: 680;
+}
+
+.profile-dashboard .semantic-dimension-details > p {
+  margin: 0.6rem 0;
+}

@@ -1,0 +1,136 @@
+.profile-dashboard .semantic-theme-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.82rem 1.2rem;
+}
+
+.profile-dashboard .semantic-theme {
+  --semantic-accent: #69d9ff;
+  display: grid;
+  align-content: start;
+  gap: 0.34rem;
+  min-width: 0;
+  padding: 0.42rem 0.08rem;
+}
+
+.profile-dashboard .semantic-theme[data-theme='sensuality'] { --semantic-accent: #ff9fc7; }
+.profile-dashboard .semantic-theme[data-theme='play'] { --semantic-accent: #67e7c4; }
+.profile-dashboard .semantic-theme[data-theme='exploration'] { --semantic-accent: #bc7cff; }
+.profile-dashboard .semantic-theme[data-theme='intensity'] { --semantic-accent: #ff6f91; }
+.profile-dashboard .semantic-theme[data-theme='power'] { --semantic-accent: #ffae61; }
+.profile-dashboard .semantic-theme[data-theme='restraint'] { --semantic-accent: #739cff; }
+.profile-dashboard .semantic-theme[data-theme='visibility'] { --semantic-accent: #51d9d0; }
+.profile-dashboard .semantic-theme[data-theme='social'] { --semantic-accent: #e879dc; }
+.profile-dashboard .semantic-theme[data-theme='body-focus'] { --semantic-accent: #e6d56a; }
+.profile-dashboard .semantic-theme-empty { opacity: 0.42; }
+
+.profile-dashboard .semantic-theme-heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.22rem 0.65rem;
+  align-items: start;
+}
+
+.profile-dashboard .semantic-theme-heading > div {
+  display: contents;
+}
+
+.profile-dashboard .semantic-theme-heading strong {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-dashboard .semantic-theme-heading small {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-dashboard .semantic-theme-heading > span {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.profile-dashboard .semantic-theme-heading strong {
+  font-size: 0.82rem;
+  line-height: 1.25;
+}
+
+.profile-dashboard .semantic-theme-heading small,
+.profile-dashboard .semantic-theme-footer small,
+.profile-dashboard .semantic-highlight small,
+.profile-dashboard .semantic-relative-axis small,
+.profile-dashboard .semantic-coordinate-card small {
+  color: var(--text-secondary);
+  font-size: 0.6rem;
+  line-height: 1.35;
+}
+
+.profile-dashboard .semantic-theme-heading > span {
+  color: color-mix(in srgb, var(--semantic-accent) 82%, white);
+  font-size: 0.67rem;
+  font-weight: 780;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.profile-dashboard .semantic-theme-heading > .semantic-no-score {
+  color: var(--text-secondary);
+}
+
+.profile-dashboard .semantic-spectrum {
+  position: relative;
+  height: 0.62rem;
+  margin: 0.05rem 0.18rem;
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 62%, transparent);
+  border-radius: 0.24rem;
+  background: linear-gradient(
+    90deg,
+    rgba(28, 42, 72, 0.62),
+    color-mix(in srgb, var(--semantic-accent) 11%, rgba(43, 42, 87, 0.62)) 50%,
+    color-mix(in srgb, var(--semantic-accent) 34%, rgba(37, 48, 83, 0.68))
+  );
+  box-shadow: inset 0 1px 2px rgba(2, 7, 22, 0.28);
+}
+
+.profile-dashboard .semantic-threshold {
+  position: absolute;
+  top: -0.14rem;
+  bottom: -0.14rem;
+  width: 1px;
+  background: color-mix(in srgb, var(--border-strong) 50%, transparent);
+}
+
+.profile-dashboard .threshold-depends { left: 38%; }
+.profile-dashboard .threshold-curious { left: 50%; }
+.profile-dashboard .threshold-like { left: 78%; }
+
+.profile-dashboard .semantic-spectrum-marker,
+.profile-dashboard .semantic-relative-marker,
+.profile-dashboard .semantic-coordinate-marker {
+  position: absolute;
+  z-index: 2;
+  width: 0.78rem;
+  height: 0.78rem;
+  transform: translate(-50%, -50%) rotate(45deg);
+  border: 2px solid #f5f2ff;
+  border-radius: 0.13rem;
+  background: var(--semantic-accent);
+  box-shadow: 0 0 0.58rem color-mix(in srgb, var(--semantic-accent) 52%, transparent);
+}
+
+.profile-dashboard .semantic-spectrum-marker {
+  top: 50%;
+}
+
+.profile-dashboard .semantic-theme-footer {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+

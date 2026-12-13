@@ -1,0 +1,136 @@
+.profile-dashboard .dashboard-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.profile-dashboard .dashboard-action {
+  --pointer-x: 72%;
+  --pointer-y: 28%;
+  --pointer-r: 140;
+  --pointer-g: 92;
+  --pointer-b: 255;
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 9.6rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.85rem;
+  overflow: hidden;
+  padding: 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.82rem;
+  background:
+    linear-gradient(145deg, rgba(22, 42, 79, 0.68), rgba(33, 24, 64, 0.72)) padding-box,
+    linear-gradient(135deg, rgba(54, 186, 255, 0.29), rgba(140, 92, 255, 0.38), rgba(230, 80, 197, 0.28)) border-box;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    0 0.55rem 1.3rem rgba(2, 6, 22, 0.15);
+  color: inherit;
+  text-decoration: none;
+  backdrop-filter: blur(14px) saturate(118%);
+  transition: transform 180ms ease, box-shadow 220ms ease, background 180ms ease;
+}
+
+.profile-dashboard .dashboard-action::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    16rem circle at var(--pointer-x) var(--pointer-y),
+    rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / 0.18),
+    transparent 65%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.profile-dashboard .dashboard-action-primary {
+  background:
+    linear-gradient(145deg, rgba(22, 58, 110, 0.76), rgba(48, 28, 90, 0.78)) padding-box,
+    linear-gradient(135deg, rgba(54, 186, 255, 0.62), rgba(65, 108, 255, 0.62) 40%, rgba(140, 92, 255, 0.68), rgba(230, 80, 197, 0.42)) border-box;
+}
+
+.profile-dashboard .dashboard-action-compare {
+  background:
+    linear-gradient(145deg, rgba(34, 45, 94, 0.72), rgba(65, 27, 84, 0.74)) padding-box,
+    linear-gradient(135deg, rgba(92, 134, 255, 0.46), rgba(140, 92, 255, 0.63), rgba(230, 80, 197, 0.58)) border-box;
+}
+
+.profile-dashboard .dashboard-action:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 0 0.14rem rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / 0.45),
+    0 0 1rem rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / 0.16),
+    0 0.8rem 1.7rem rgba(2, 5, 20, 0.21);
+}
+
+.profile-dashboard .dashboard-action[data-pointer-glow-active]::before {
+  opacity: 1;
+}
+
+.profile-dashboard .dashboard-action-icon,
+.profile-dashboard .dashboard-action-copy,
+.profile-dashboard .dashboard-action-arrow {
+  position: relative;
+  z-index: 1;
+}
+
+.profile-dashboard .dashboard-action-icon {
+  display: grid;
+  width: 2.4rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--neon-cyan) 24%, var(--border-subtle));
+  border-radius: 0.65rem;
+  background: rgba(29, 74, 124, 0.16);
+  color: #d9ebff;
+}
+
+.profile-dashboard .dashboard-action-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.profile-dashboard .dashboard-action-copy {
+  display: grid;
+  gap: 0.22rem;
+}
+
+.profile-dashboard .dashboard-action-copy .eyebrow {
+  margin: 0 0 0.08rem;
+  font-size: 0.64rem;
+}
+
+.profile-dashboard .dashboard-action-copy strong {
+  font-size: 1rem;
+  letter-spacing: -0.012em;
+}
+
+.profile-dashboard .dashboard-action-copy small {
+  max-width: none;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  line-height: 1.42;
+}
+
+.profile-dashboard .dashboard-action-arrow {
+  align-self: end;
+  color: color-mix(in srgb, var(--text-primary) 84%, var(--neon-cyan));
+  font-size: 0.92rem;
+  transition: transform 170ms ease, color 170ms ease;
+}
+
+.profile-dashboard .dashboard-action:hover .dashboard-action-arrow {
+  transform: translateX(0.18rem);
+  color: rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b));
+}
+

@@ -1,0 +1,64 @@
+.profile-dashboard .dashboard-category-card {
+  margin-top: 0.75rem;
+}
+
+.profile-dashboard .dashboard-category-heading {
+  align-items: end;
+}
+
+.profile-dashboard .dashboard-category-heading > strong {
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-dashboard .dashboard-category-bars {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem 1rem;
+}
+
+.profile-dashboard .dashboard-category-row {
+  display: grid;
+  min-width: 0;
+  gap: 0.38rem;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--border-subtle) 55%, transparent);
+  border-radius: 0.6rem;
+  background: rgba(16, 31, 61, 0.29);
+}
+
+.profile-dashboard .dashboard-category-copy {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.profile-dashboard .dashboard-category-copy strong {
+  overflow: hidden;
+  min-width: 0;
+  font-size: 0.7rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-dashboard .dashboard-category-copy span {
+  flex: 0 0 auto;
+  color: var(--text-secondary);
+  font-size: 0.64rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.profile-dashboard .dashboard-category-row .completion-progress {
+  height: 0.38rem;
+}
+
+.profile-dashboard .dashboard-category-message {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+

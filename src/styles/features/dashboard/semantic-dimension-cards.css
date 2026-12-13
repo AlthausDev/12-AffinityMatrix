@@ -1,0 +1,144 @@
+.profile-dashboard .semantic-highlight-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.58rem;
+}
+
+.profile-dashboard .semantic-highlight {
+  /* Adjacent cards progress around the hue wheel rather than repeating three colors.
+     The index is continuous across the highlighted and remaining lists. */
+  --rank-accent: hsl(calc(190 + var(--dimension-index, 0) * 17) 68% 73%);
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  align-content: stretch;
+  min-width: 0;
+  gap: 0.48rem;
+  min-height: 6.2rem;
+  padding: 0.9rem 0.95rem;
+  border: 1px solid color-mix(in srgb, var(--rank-accent) 66%, var(--border-subtle));
+  border-radius: 0.62rem;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--rank-accent) 7%, rgba(15, 27, 54, 0.72)), rgba(12, 23, 46, 0.58));
+}
+
+/* Reuse the shared pointer coordinates, but retain each card's own hue.
+   The light layer stays behind the content and never participates in layout. */
+@media (hover: hover) and (pointer: fine) {
+  .profile-dashboard .semantic-highlight {
+    transition: border-color 180ms ease, box-shadow 220ms ease;
+  }
+
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      12rem circle at var(--pointer-x) var(--pointer-y),
+      color-mix(in srgb, var(--rank-accent) 24%, transparent),
+      color-mix(in srgb, var(--rank-accent) 9%, transparent) 42%,
+      transparent 78%
+    );
+    transition: opacity 220ms ease;
+  }
+
+  .profile-dashboard .semantic-highlight:hover {
+    border-color: var(--rank-accent);
+    box-shadow: inset 0 0 0.8rem color-mix(in srgb, var(--rank-accent) 9%, transparent),
+      0 0 0.8rem color-mix(in srgb, var(--rank-accent) 19%, transparent);
+  }
+
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)[data-pointer-glow-active]::before {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-dashboard .semantic-highlight {
+    transition: none;
+  }
+
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)::before {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-row, .dashboard-subcategory-row) {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)::before {
+    display: none;
+  }
+}
+
+.profile-dashboard .semantic-highlight-topline {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.45rem;
+  align-items: start;
+}
+
+.profile-dashboard .semantic-highlight-topline strong {
+  font-size: 0.73rem;
+  line-height: 1.24;
+}
+
+.profile-dashboard .semantic-highlight-topline span {
+  color: color-mix(in srgb, var(--rank-accent) 82%, white);
+  font-size: 0.73rem;
+  font-weight: 800;
+}
+
+.profile-dashboard .semantic-highlight-diagnosis {
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  align-self: start;
+  overflow-wrap: break-word;
+  padding: 0.15rem 0.36rem;
+  border: 1px solid color-mix(in srgb, var(--rank-accent) 30%, transparent);
+  border-radius: 0.3rem;
+  background: color-mix(in srgb, var(--rank-accent) 9%, rgba(12, 23, 46, 0.5));
+  color: color-mix(in srgb, var(--rank-accent) 68%, white);
+  font-size: 0.59rem;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.profile-dashboard .semantic-highlight-footer {
+  display: grid;
+  align-self: end;
+  gap: 0.16rem;
+  padding-top: 0.24rem;
+  min-width: 0;
+  color: var(--text-secondary);
+}
+
+.profile-dashboard .semantic-highlight-footer small {
+  display: block;
+  margin: 0;
+  line-height: 1.35;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-dashboard .semantic-highlight-empty {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+}
+
+
+.profile-dashboard .semantic-empty {
+  min-height: 9rem;
+}
+

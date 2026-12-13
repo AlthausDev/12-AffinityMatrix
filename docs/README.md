@@ -17,9 +17,12 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 
 ## Current increment
 
-- [0.4.3 infrastructure refactoring](infrastructure-refactor-0.4.3.md)
+- [0.4.5 styles and visual regression](styles-refactor-0.4.5.md)
 
 ## Versioned review evidence
+
+- [0.4.3 infrastructure refactoring](infrastructure-refactor-0.4.3.md)
+- [0.4.4 Angular presentation refactoring](presentation-refactor-0.4.4.md)
 
 - [0.4.0 baseline](refactor-baseline-0.4.md)
 - [Architecture audit](architecture-review-0.4.md)
@@ -30,5 +33,3 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 - [0.4.2 application and semantic/dashboard review](application-refactor-0.4.2.md)
 
 For the current local quality gate run `npm run verify`. No historical audit is rewritten solely to make its recorded evidence look current.
-
-- [0.4.4 Angular presentation refactoring](presentation-refactor-0.4.4.md)
