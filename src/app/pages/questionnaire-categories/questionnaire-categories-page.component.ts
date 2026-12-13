@@ -9,7 +9,7 @@ import { UiPreferencesService } from '../../core/state/ui-preferences.service';
 import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
-import { CompletionProgressComponent } from '../../shared/ui/completion-progress.component';
+import { CompletionProgressComponent, completionColor } from '../../shared/ui/completion-progress.component';
 import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
 import { findRouteParam } from '../../shared/navigation/route-param';
 
@@ -30,7 +30,7 @@ import { findRouteParam } from '../../shared/navigation/route-param';
             </div>
             <div class="overall-progress">
               <div class="overall-progress-metrics">
-                <strong>{{ totalCompletionPercentage() }}%</strong>
+                <strong [style.color]="completionColor(totalCompletionPercentage())">{{ totalCompletionPercentage() }}%</strong>
                 <span class="muted">{{ i18n.t('questionnaire.progress', { answered: totalAnswered(), total: totalQuestions() }) }}</span>
               </div>
               <app-completion-progress [value]="totalCompletionPercentage()" />
@@ -70,7 +70,7 @@ import { findRouteParam } from '../../shared/navigation/route-param';
                   >
                     <div class="category-card-heading">
                       <h2>{{ catalogueText.categoryLabel(summary.category) }}</h2>
-                      <strong class="category-percentage">{{ summary.completionPercentage }}%</strong>
+                      <strong class="category-percentage" [style.color]="completionColor(summary.completionPercentage)">{{ summary.completionPercentage }}%</strong>
                     </div>
                     @if (summary.category.description) {
                       <p class="muted category-card-description">{{ catalogueText.categoryDescription(summary.category) }}</p>
@@ -133,6 +133,7 @@ import { findRouteParam } from '../../shared/navigation/route-param';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class QuestionnaireCategoriesPageComponent {
+  readonly completionColor = completionColor;
   readonly profileStore = inject(ProfileStore);
   readonly catalogueStore = inject(CatalogueStore);
   readonly i18n = inject(TranslationService);

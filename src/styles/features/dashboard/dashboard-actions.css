@@ -50,7 +50,7 @@
 .profile-dashboard .dashboard-action-primary {
   background:
     linear-gradient(145deg, rgba(22, 58, 110, 0.76), rgba(48, 28, 90, 0.78)) padding-box,
-    linear-gradient(135deg, rgba(54, 186, 255, 0.62), rgba(65, 108, 255, 0.62) 40%, rgba(140, 92, 255, 0.68), rgba(230, 80, 197, 0.42)) border-box;
+    var(--primary-action-border-gradient) border-box;
 }
 
 .profile-dashboard .dashboard-action-compare {

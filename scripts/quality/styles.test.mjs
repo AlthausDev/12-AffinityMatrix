@@ -83,3 +83,18 @@ test('questionnaire shell styles are explicitly owned and ordered', async () => 
   const actual = (await readdir(dir)).filter(name => name.endsWith('.css')).sort();
   assert.deepEqual([...names].sort(), actual);
 });
+
+test('catalogue cards reuse dashboard gradient and completion palette', async () => {
+  const tokens = await readFile(resolve(root, 'src/styles/base/design-tokens.css'), 'utf8');
+  const actions = await readFile(resolve(root, 'src/styles/features/dashboard/dashboard-actions.css'), 'utf8');
+  const dir = resolve(root, 'src/app/pages/questionnaire-categories');
+  const css = await readFile(resolve(dir, 'questionnaire-categories-page.css'), 'utf8');
+  const component = await readFile(resolve(dir, 'questionnaire-categories-page.component.ts'), 'utf8');
+  assert.match(tokens, /--primary-action-border-gradient:\s*linear-gradient\(135deg,/);
+  for (const style of [actions, css]) assert.ok(style.includes('var(--primary-action-border-gradient) border-box'));
+  assert.ok(component.includes('[style.color]="completionColor(summary.completionPercentage)"'));
+  assert.ok(component.includes('[style.color]="completionColor(totalCompletionPercentage())"'));
+  assert.match(component, /import \{ CompletionProgressComponent, completionColor \}/);
+  assert.match(css, /data-pointer-glow-active/);
+  assert.match(css, /forced-colors: active/);
+});
