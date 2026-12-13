@@ -634,7 +634,7 @@
     transition: border-color 180ms ease, box-shadow 220ms ease;
   }
 
-  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle)::before {
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)::before {
     content: '';
     position: absolute;
     z-index: -1;
@@ -657,7 +657,7 @@
       0 0 0.8rem color-mix(in srgb, var(--rank-accent) 19%, transparent);
   }
 
-  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle)[data-pointer-glow-active]::before {
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)[data-pointer-glow-active]::before {
     opacity: 1;
   }
 }
@@ -667,18 +667,18 @@
     transition: none;
   }
 
-  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle)::before {
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)::before {
     display: none;
   }
 }
 
 @media (forced-colors: active) {
-  .profile-dashboard :is(.semantic-highlight, .dashboard-category-row) {
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-row, .dashboard-subcategory-row) {
     border-color: CanvasText;
     box-shadow: none;
   }
 
-  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle)::before {
+  .profile-dashboard :is(.semantic-highlight, .dashboard-category-toggle, .dashboard-subcategory-row)::before {
     display: none;
   }
 }

@@ -174,21 +174,21 @@
   }
 
   .profile-dashboard .dashboard-subcategory-list {
-    gap: 0.18rem;
-    padding: 0.36rem;
+    gap: 0.3rem;
+    padding: 0.48rem;
   }
 
   .profile-dashboard .dashboard-subcategory-row {
-    gap: 0.3rem;
-    padding: 0.42rem 0.55rem;
+    gap: 0.42rem;
+    padding: 0.55rem 0.65rem;
   }
 
   .profile-dashboard .dashboard-subcategory-copy strong {
     font-size: 0.67rem;
   }
 
-  .profile-dashboard .dashboard-subcategory-copy span {
-    font-size: 0.57rem;
+  .profile-dashboard .dashboard-subcategory-metrics {
+    font-size: 0.72rem;
   }
 }
 

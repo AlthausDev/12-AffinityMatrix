@@ -307,13 +307,17 @@ import {
                         @for (detail of categorySubcategoryProgress(summary.category.id); track detail.id) {
                           <a
                             class="dashboard-subcategory-row"
+                            appPointerGlow
                             [routerLink]="['/profiles', currentProfile.id, 'questionnaire', summary.category.id]"
                             [queryParams]="{ subcategory: detail.id }"
                             (click)="closeCategory()"
                           >
                             <div class="dashboard-subcategory-copy">
                               <strong [title]="detail.description">{{ detail.label }}</strong>
-                              <span>{{ i18n.t('dashboard.status.categoryValue', { answered: detail.answered, total: detail.total, percentage: detail.completionPercentage }) }}</span>
+                              <div class="dashboard-subcategory-metrics">
+                                <b class="dashboard-subcategory-percentage">{{ detail.completionPercentage }}%</b>
+                                <span class="dashboard-subcategory-count">{{ detail.answered }}/{{ detail.total }}</span>
+                              </div>
                             </div>
                             <app-completion-progress [value]="detail.completionPercentage" />
                           </a>

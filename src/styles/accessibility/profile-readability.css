@@ -128,7 +128,7 @@ app-settings-page .local-note {
 
   .profile-dashboard .dashboard-category-heading > strong,
   .profile-dashboard .dashboard-category-footer .dashboard-category-value,
-  .profile-dashboard .dashboard-subcategory-copy span { font-size: 0.9rem; }
+  .profile-dashboard .dashboard-subcategory-metrics { font-size: 0.9rem; }
 
   .profile-dashboard .dashboard-category-copy strong { font-size: 1rem; line-height: 1.28; }
   .profile-dashboard .dashboard-subcategory-copy strong { font-size: 0.94rem; }
