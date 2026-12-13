@@ -9,10 +9,7 @@ import { CATALOGUE_V3_SEMANTIC_DEFINITIONS, CATALOGUE_V3_VECTOR_SOURCE, explicit
 
 describe('complete vector catalogue and live analysis', () => {
   it('replaces legacy signals for the explicitly calibrated categories', () => {
-    const categories = new Set(['affection-intimacy', 'sexual-style', 'clothing-appearance', 'groups', 'fluids',
-      'exhibitionism', 'places-settings', 'toys', 'sexual-accessories', 'body-fetishes',
-      'manual-masturbation', 'oral', 'penetration', 'sexual-positions', 'power', 'orgasm-control', 'psychological']);
-    const practices = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.filter(p => categories.has(p.categoryId));
+    const practices = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices;
     const reviewed = practices.filter(p => explicitPracticeWeights(p.id) !== undefined);
     expect(practices.filter(p => !explicitPracticeWeights(p.id)).map(p => p.id)).toEqual([]);
     expect(reviewed.length).toBe(practices.length);
@@ -123,6 +120,16 @@ describe('complete vector catalogue and live analysis', () => {
       .toMatchObject({ service: -1, control: 0.75 });
     expect(defs.find(d => d.practiceId === 'praise-kink')?.weights).toMatchObject({ valuation: 1, affectivity: 0.75 });
     expect(defs.find(d => d.practiceId === 'multiple-orgasms')?.weights.control).toBeUndefined();
+  });
+
+  it('keeps fiction, restraint, sensation and special catalogue properties separate', () => {
+    const defs = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
+    expect(defs.find(d => d.practiceId === 'shibari')?.weights).toMatchObject({ restriction: 0.75, aesthetics: 1 });
+    expect(defs.find(d => d.practiceId === 'tickling')?.weights.control).toBeUndefined();
+    expect(defs.find(d => d.practiceId === 'transformation-fantasy')?.weights)
+      .toMatchObject({ fantasy: 1, unreality: 1, transformation: 1 });
+    expect(defs.find(d => d.practiceId === 'surreal-fantasy-roleplay')?.weights.physicality).toBeUndefined();
+    expect(defs.find(d => d.practiceId === 'breath-play')?.extremity).toBeDefined();
   });
 
   it('distinguishes service, authority, initiative and compersion by actual role', () => {
