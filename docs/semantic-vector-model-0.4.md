@@ -1,0 +1,25 @@
+# DesireSync — agreed vector model (v1)
+
+2026-12-13. Conceptual decisions accepted during the semantic design discussion. This commit implements the pure calculation foundation; it does not switch the dashboard or migrate the full catalogue. The existing stable answer format and old insight calculation remain unchanged.
+
+## Contracts and rules
+
+- The ordered 49-coordinate registry in semantic-vector.ts is the source of coordinate identity: 38 unipolar and 11 bipolar coordinates. Editorial weights use 0, .25, .50, .75, 1 and signed equivalents on bipolar axes. No relation is zero; an unreviewed practice is not a zero vector. A nonzero control coordinate requires some hierarchical component. No artificial balancing of poles.
+- Shared simple tags identify related practices; they are not scores. Exact requirements connect canonical practice/role/scope keys. If A is explicitly required by B and B is originally favorite or like, A's not-interested answer becomes depends for every analytical calculation. Original answers remain intact, boundaries never change, unanswered rows are not invented, and inferred answers do not cascade. No correction is inferred from shared tags alone. Explicit consent is separate from calculated affinity.
+- Multipliers remain 1, .78, .50, .38, 0, 0. Missing and inapplicable answers do not participate. For eligible answered rows, score = 100 sum(w*r)/sum(abs(w)). Missing evidence yields null. A bipolar total is one signed result; per-pole projections are internal inputs, not balancing corrections.
+- Weighted amplitude is positive-answer mass / total relevant mass. Dispersion is weighted population standard deviation of the effective response multiplier. Coverage is answered relevant mass / eligible relevant mass, separate from the score. Counts of distinct practices accompany counts of answers.
+- Necessity = abs(affinity) * (1 - contrasting affinity/100). Contrast requires identified evidence of absence, not merely a zero weight. With no contrast the initial estimate is provisional. For a particular bipolar requirement use the chosen pole rather than interpreting a near-zero signed balance as no need.
+- Pair interactions use per-row products of weights, followed by the same normalization, not products of aggregated percentages. Use explicit pole selection for a directional intersection. Context-specific intersections and contrasts operate on filtered resolved evidence; same tags support comparisons within the same subject. A zero score differs from no evidence. Observed contrasts are not causal estimates.
+- Complexes are weighted combinations of 0..100 analytical measures, with separate evidence coverage. No forced sum or exclusive archetype. Bands use 20-point intervals. Missing components are not negative evidence; partial complexes must remain provisional.
+- Risk and extremity are separate catalogue properties. Fantasy, intention and current experience remain distinct projections. No score is consent, safety advice, or a clinical assessment. No boundary can be compensated by another favorable score in compatibility.
+- Keep the existing UI, storage and export formats. No remote processing or additional dependency.
+
+## Implementation sequence
+
+The pure domain/application foundation can be checked in 0.4.2 without replacing existing calculations. The editorial migration (0.4.6) must assign reviewed vectors, tags, special properties, explicit requirements and contrast evidence to the entire final V3 catalogue by role and scope, and validate coverage and referential integrity. The numerical integration (0.4.7) replaces the old aggregation only after fixtures and full-catalogue comparison. The interpretation and visual adapter (0.4.8) retains the current presentation and uses reviewed complex definitions. Do not equate old tags with the new dimensions automatically.
+
+Remaining decisions at implementation granularity: editorial values for all real questions; context-specific contrast definitions and thresholds for meaningful differences; how to express selectivity, materialization and complex definitions from the available evidence; exact visual compatibility mapping. The initial helpers expose projections rather than introducing new persistence or inferred profile data.
+
+## Verification fixtures
+
+Test synthetic profiles for absolute normalization, one signed bipolar total, missing vs zero, boundary preservation, non-cascading dependencies, contextual products, necessity contrasts, amplitude/dispersion and partial complexes. Re-run architecture, domain/application checks, tests and build before integration.
