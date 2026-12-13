@@ -166,3 +166,21 @@ describe('body-focus editorial copy', () => {
     }
   });
 });
+
+describe('relationship-neutral practice wording', () => {
+  it('does not assume an established relationship for ordinary affectionate practices', () => {
+    const kissing = cataloguePresentation.getPracticeText('kissing')!;
+    expect(kissing.roleLabels?.give?.es).toBe('Besar a alguien');
+    expect(kissing.roleLabels?.give?.en).toBe('Kiss someone');
+    for (const id of ['kissing', 'making-out', 'hair-stroking', 'face-caressing', 'holding-hands']) {
+      const entry = cataloguePresentation.getPracticeText(id)!;
+      expect(entry.description.es, id).not.toMatch(/\\b(?:mi|tu|la) pareja\\b/i);
+      expect(entry.description.en, id).not.toMatch(/\\b(?:my|your|a|the) partner\\b/i);
+    }
+  });
+
+  it('retains the established relationship when it defines the concept', () => {
+    expect(cataloguePresentation.getPracticeText('couple-plus-guest')?.description.es).toContain('pareja');
+    expect(cataloguePresentation.getPracticeText('erotic-compersion')?.description.es).toContain('pareja');
+  });
+});

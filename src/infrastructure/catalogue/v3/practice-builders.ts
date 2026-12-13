@@ -242,7 +242,7 @@ function toy(seed: CataloguePracticeSeed, categoryId: string): Practice {
       seed.anatomySex ? { partnerSex: [seed.anatomySex] as readonly Sex[] } : undefined,
     );
     roles.push({
-      id: 'use-on-partner', label: roleLabel(seed, 'use-on-partner', 'Use it on my partner'), perspective: 'active',
+      id: 'use-on-partner', label: roleLabel(seed, 'use-on-partner', 'Use it on someone else'), perspective: 'active',
       contextAxes: ['counterpartSex', 'targetSite'], contextValues: { targetSite: sites }, targetOwner: 'partner',
       ...(applicability ? { applicability } : {}),
     });
@@ -255,7 +255,7 @@ function toy(seed: CataloguePracticeSeed, categoryId: string): Practice {
       seed.anatomySex ? { selfSex: [seed.anatomySex] as readonly Sex[] } : undefined,
     );
     roles.push({
-      id: 'partner-uses-on-me', label: roleLabel(seed, 'partner-uses-on-me', 'Have my partner use it on me'), perspective: 'receptive',
+      id: 'partner-uses-on-me', label: roleLabel(seed, 'partner-uses-on-me', 'Have someone else use it on me'), perspective: 'receptive',
       contextAxes: ['counterpartSex', 'targetSite'], contextValues: { targetSite: sites }, targetOwner: 'self',
       ...(applicability ? { applicability } : {}),
     });
@@ -279,7 +279,7 @@ function dualUseToy(seed: CataloguePracticeSeed, categoryId: string): Practice {
   const roles: PracticeRole[] = [
     {
       id: 'use-together',
-      label: roleLabel(seed, 'use-together', 'Use it together with my partner'),
+      label: roleLabel(seed, 'use-together', 'Use it together with someone else'),
       perspective: 'neutral',
       contextAxes: ['counterpartSex'],
       ...(sharedApplicability ? { applicability: sharedApplicability } : {}),

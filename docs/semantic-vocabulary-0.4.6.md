@@ -79,3 +79,7 @@ CI 49173823777 verified zero remaining descriptions matching the old generic tem
 ### Editorial fingerprint reconciliation
 
 CI 49173989817 at ee846b6 reported 814733:d9743c0ec66e01a6 and no other failing assertions. Updated the full projection baseline to this observed value, retaining the previous and historical fingerprints in the regression. The earlier CI 49173823777 confirmed zero matches for the old generic templates; the new assertion also passed in the body-focus run.
+
+### Relationship-neutral practice wording
+
+The ordinary practice descriptions, role labels, contextual fallbacks and legacy translations should refer to another person, rather than presume that a respondent has an established romantic partner. Retained relationship-specific concepts such as compersion, couple-plus-guest, partner exchange and exclusivity, and left the counterpart context selectors, role IDs, applicability and stored answers unchanged. Added regressions for ordinary affection and relationship-defined concepts. The full editorial fingerprint remains subject to verification in CI.
