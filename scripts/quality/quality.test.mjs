@@ -132,3 +132,18 @@ test('only reviewed persistence composition edges bypass the target-layer debt i
   }), /composition root/);
   assert.match(targetDependencyViolation({ ...edge, targetLayer: 'domain' }), /presentation/);
 });
+
+test('other composition factories only wire their own reviewed adapters', () => {
+  const edge = {
+    sourceLayer: 'app', targetLayer: 'infrastructure', isInternal: true, isTest: false,
+    sourcePath: 'src/app/core/di/catalogue-provider.token.ts',
+    targetPath: 'src/infrastructure/catalogue/static-catalogue.provider.ts',
+  };
+  assert.equal(targetDependencyViolation(edge), undefined);
+  assert.match(targetDependencyViolation({ ...edge, sourcePath: 'src/app/core/di/profile-codec.token.ts' }), /composition root/);
+  assert.equal(targetDependencyViolation({
+    ...edge, sourcePath: 'src/app/core/di/profile-service.token.ts',
+    targetPath: 'src/infrastructure/time/system-clock.ts',
+  }), undefined);
+  assert.match(targetDependencyViolation({ ...edge, sourcePath: 'src/app/core/di/unreviewed.token.ts' }), /composition root/);
+});

@@ -36,3 +36,7 @@ CI for this slice is pending. No integration.
 ## Third slice: portability
 
 Persistence passed CI and quality audit. The wire envelope now owns size limits, base64url, JSON and checksum handling, independently of profile validation. Application owns validated export preparation and validation error detail. All legacy decoders share the same envelope/version workflow, with P1/P2 retaining their historical allowed keys and P1 retaining its metadata filter validation. Added exact P6 wire-format, size boundary, error precedence and legacy contract checks. The FNV checksum is not encryption or authentication. No P1–P6 format change. Two direct domain validation imports removed; debt 70. Final verification pending.
+
+## Adapter composition review
+
+CatalogueProvider and CatalogueInsightSource now resolve the same static adapter; the application publication boundary validates its snapshot. The exact four existing codec/catalogue/identity/clock wiring edges are reclassified as legitimate composition, with a negative tooling test for cross-wiring and unreviewed tokens. The direct static-provider domain validation import is removed. Remaining debt: 65 (30 infrastructure, 35 presentation). UUID fallback behavior is covered without changing its sources. The catalogue fingerprint uses FNV-1a 64 plus serialized length rather than Node-only crypto, after the initial verification caught an unsupported test import. Catalogue editorial data and projection order are still unchanged at this commit; this is the reference point for the equivalence guard.

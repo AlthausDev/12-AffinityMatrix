@@ -17,6 +17,10 @@ describe('generateCompatibleUuid', () => {
     expect(uuid).toBe('00010203-0405-4607-8809-0a0b0c0d0e0f');
   });
 
+  it('preserves the version and variant bits when only the compatibility source exists', () => {
+    expect(generateCompatibleUuid({})).toMatch(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+  });
+
   it('falls back when randomUUID exists but is rejected by the browser context', () => {
     const uuid = generateCompatibleUuid({
       randomUuid: () => { throw new DOMException('Not allowed', 'SecurityError'); },

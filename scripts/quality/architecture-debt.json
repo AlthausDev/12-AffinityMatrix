@@ -1,8 +1,4 @@
 [
-  "src/app/core/di/catalogue-provider.token.ts -> src/infrastructure/catalogue/static-catalogue.provider.ts",
-  "src/app/core/di/profile-codec.token.ts -> src/infrastructure/serialization/versioned-profile-codec.ts",
-  "src/app/core/di/profile-service.token.ts -> src/infrastructure/identity/crypto-id-generator.ts",
-  "src/app/core/di/profile-service.token.ts -> src/infrastructure/time/system-clock.ts",
   "src/app/core/state/catalogue.store.ts -> src/domain/catalogue/models/catalogue-snapshot.ts",
   "src/app/core/state/profile.store.ts -> src/domain/catalogue/models/catalogue-version.ts",
   "src/app/core/state/profile.store.ts -> src/domain/profile/models/physical-preferences.ts",
@@ -43,7 +39,6 @@
   "src/infrastructure/catalogue/legacy/catalogue-v2.ts -> src/domain/catalogue/models/catalogue-snapshot.ts",
   "src/infrastructure/catalogue/legacy/catalogue-v2.ts -> src/domain/catalogue/models/catalogue-version.ts",
   "src/infrastructure/catalogue/legacy/catalogue-v2.ts -> src/domain/catalogue/models/practice.ts",
-  "src/infrastructure/catalogue/static-catalogue.provider.ts -> src/domain/catalogue/models/catalogue-snapshot.ts",
   "src/infrastructure/catalogue/v3/catalogue.ts -> src/domain/catalogue/models/catalogue-snapshot.ts",
   "src/infrastructure/catalogue/v3/catalogue.ts -> src/domain/catalogue/models/catalogue-version.ts",
   "src/infrastructure/catalogue/v3/content/catalogue-seed.ts -> src/domain/catalogue/models/practice.ts",

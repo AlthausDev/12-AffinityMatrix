@@ -31,17 +31,28 @@ export function dependencyViolation({ sourceLayer, targetLayer, specifier, isInt
 }
 
 /** Target policy, measured separately until legacy edges are migrated. */
-const persistenceCompositionTargets = new Set([
-  'src/infrastructure/persistence/browser-profile-storage.ts',
-  'src/infrastructure/persistence/local-storage-profile.repository.ts',
+const compositionTargets = new Map([
+  ['src/app/core/di/profile-repository.token.ts', new Set([
+    'src/infrastructure/persistence/browser-profile-storage.ts',
+    'src/infrastructure/persistence/local-storage-profile.repository.ts',
+  ])],
+  ['src/app/core/di/catalogue-provider.token.ts', new Set([
+    'src/infrastructure/catalogue/static-catalogue.provider.ts',
+  ])],
+  ['src/app/core/di/profile-codec.token.ts', new Set([
+    'src/infrastructure/serialization/versioned-profile-codec.ts',
+  ])],
+  ['src/app/core/di/profile-service.token.ts', new Set([
+    'src/infrastructure/identity/crypto-id-generator.ts',
+    'src/infrastructure/time/system-clock.ts',
+  ])],
 ]);
 
 export function targetDependencyViolation({ sourceLayer, targetLayer, isInternal, isTest, sourcePath, targetPath }) {
   if (!isInternal || isTest) return undefined;
   if (sourceLayer === 'app' && (targetLayer === 'domain' || targetLayer === 'infrastructure')) {
     // Only the reviewed composition edges are allowed, not an entire DI folder.
-    if (targetLayer === 'infrastructure' && sourcePath === 'src/app/core/di/profile-repository.token.ts'
-      && persistenceCompositionTargets.has(targetPath)) return undefined;
+    if (targetLayer === 'infrastructure' && compositionTargets.get(sourcePath)?.has(targetPath)) return undefined;
     return 'presentation must consume application contracts; move adapter wiring into the composition root';
   }
   if (sourceLayer === 'infrastructure' && targetLayer === 'domain') {
