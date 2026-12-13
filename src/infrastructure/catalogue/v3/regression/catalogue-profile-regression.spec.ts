@@ -44,7 +44,7 @@ function completeProfile(id: string, sex: Sex, offset: number): Profile {
 describe('Full catalogue profile regression', () => {
   it('validates and round-trips every canonical question through the unchanged P6 contract', () => {
     const source = completeProfile('left', 'female', 0);
-    expect(Object.keys(source.answers)).toHaveLength(1435);
+    expect(Object.keys(source.answers)).toHaveLength(1442);
     expect(profileValidator.validate(source)).toEqual([]);
     const portable = codec.decode(codec.encode(source, { includeSensitiveMetadata: true }));
     expect(portableProfileValidator.validate(portable)).toEqual([]);

@@ -129,7 +129,8 @@ export function applyFinalQuestionnaireFollowup(
       return { ...category, practices: [...practices, ...RELATIONAL_CONTEXT_ADDITIONS.filter(p => !existingIds.has(p.id))] };
     }
     if (category.id === 'power' && !existingIds.has(DEVOTIONAL_SERVICE.id)) {
-      return { ...category, practices: [...practices, DEVOTIONAL_SERVICE] };
+      const index = practices.findIndex(p => p.id === 'toilet-service-fantasy') + 1;
+      return { ...category, practices: [...practices.slice(0, index), DEVOTIONAL_SERVICE, ...practices.slice(index)] };
     }
 
     if (category.id === 'sexual-positions') {

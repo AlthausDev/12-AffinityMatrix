@@ -40,6 +40,8 @@ const SEXUAL_STYLE_RELEASE_ORDER = [
   'vocal-expressive-sex',
   'immersive-focused-sex',
   'novelty-focused-sex',
+  'familiar-partner-context',
+  'exclusive-partner-context',
 ];
 
 const SEXUAL_POSITIONS_RELEASE_ORDER = [
@@ -108,6 +110,7 @@ const POWER_RELEASE_ORDER = insertAfter(
     'intimate-grooming-service',
     'fetish-scent-service',
     'toilet-service-fantasy',
+    'devotional-service',
   ],
 );
 
