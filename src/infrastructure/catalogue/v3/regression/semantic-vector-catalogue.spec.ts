@@ -119,6 +119,14 @@ describe('complete vector catalogue and live analysis', () => {
       .toMatchObject({ service: 1, control: -0.75 });
     expect(defs.find(d => d.practiceId === 'sexual-service' && d.roleId === 'receive-sexual-service')?.weights)
       .toMatchObject({ service: -1, control: 0.75 });
+    const services = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.filter(p =>
+      p.categoryId === 'power' && /(^|-)service(-fantasy)?$/.test(p.id));
+    expect(services).toHaveLength(13);
+    for (const practice of services) {
+      const roles = defs.filter(d => d.practiceId === practice.id);
+      expect(roles.some(d => d.weights.service === 1 && (d.weights.control ?? 0) < 0), practice.id).toBe(true);
+      expect(roles.some(d => d.weights.service === -1 && (d.weights.control ?? 0) > 0), practice.id).toBe(true);
+    }
     expect(defs.find(d => d.practiceId === 'praise-kink')?.weights).toMatchObject({ valuation: 1, affectivity: 0.75 });
     expect(defs.find(d => d.practiceId === 'multiple-orgasms')?.weights.control).toBeUndefined();
   });

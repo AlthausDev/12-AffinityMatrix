@@ -100,11 +100,11 @@ export function refineDynamicRole(id: string, role: string, perspective: Perspec
   if (role === 'lead' && weights.hierarchy) weights.initiative = 0.75;
   if (role === 'follow' && weights.hierarchy) weights.initiative = -0.75;
 
-  if (id in POWER_WEIGHTS && /(^|-)service$/.test(id)) {
-    if (role.startsWith('provide-')) {
+  if (id in POWER_WEIGHTS && /(^|-)service(-fantasy)?$/.test(id)) {
+    if (role.startsWith('provide-') || role === 'give') {
       weights.service = 1;
       weights.control = -(weights.hierarchy ?? 0);
-    } else if (role.startsWith('receive-')) {
+    } else if (role.startsWith('receive-') || role === 'receive') {
       weights.service = -1;
       weights.control = weights.hierarchy ?? 0;
     }
