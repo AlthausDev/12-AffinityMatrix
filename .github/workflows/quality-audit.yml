@@ -6,6 +6,7 @@ on:
       - 'develop_0.4.*'
     paths:
       - 'src/**'
+      - 'scripts/**'
       - 'angular.json'
       - 'tsconfig*.json'
       - 'package*.json'
@@ -35,7 +36,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install matching coverage provider for this audit only
         run: |
-          npm install --no-save --ignore-scripts --no-audit --no-fund @vitest/coverage-v8@4.1.10
+          npm install --no-save --ignore-scripts --no-audit --no-fund @vitest/coverage-v8@4.1.12
           git diff --exit-code -- package.json package-lock.json
           npm ls vitest @vitest/coverage-v8
       - name: Coverage baseline
@@ -81,9 +82,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24.15.0'
-      - name: Dependency advisory inventory (informational)
+      - name: Dependency advisory inventory and high-severity gate
         shell: bash
         run: |
+          failed=0
           for scope in runtime all; do
             args=()
             if [ "$scope" = runtime ]; then args+=(--omit=dev); fi
@@ -97,48 +99,9 @@ jobs:
                 console.error(result.error ?? "Missing audit metadata");
                 process.exitCode = 1;
               } else {
-                console.log(JSON.stringify({ counts: result.metadata.vulnerabilities, advisories: Object.values(result.vulnerabilities ?? {}).map(v => ({ name: v.name, severity: v.severity, direct: v.isDirect, range: v.range, fixAvailable: v.fixAvailable })) }, null, 2));
-              }' "audit-$scope.json"
+                const counts = result.metadata.vulnerabilities;
+                console.log(JSON.stringify({ counts, advisories: Object.values(result.vulnerabilities ?? {}).map(v => ({ name: v.name, severity: v.severity, direct: v.isDirect, range: v.range, fixAvailable: v.fixAvailable })) }, null, 2));
+                if (counts.high > 0 || counts.critical > 0) process.exitCode = 1;
+              }' "audit-$scope.json" || failed=1
           done
-
-  dependency-refresh-candidate:
-    if: github.ref == 'refs/heads/develop_0.4.9.0'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24.15.0'
-      - name: Resolve compatible security updates without executing package scripts
-        run: |
-          status=0
-          node --input-type=module -e '
-            import { readFileSync, writeFileSync } from "node:fs";
-            const manifest = JSON.parse(readFileSync("package.json", "utf8"));
-            for (const name of Object.keys(manifest.dependencies)) {
-              if (name.startsWith("@angular/")) manifest.dependencies[name] = "22.3.3";
-            }
-            manifest.devDependencies["@angular/compiler-cli"] = "22.3.3";
-            manifest.devDependencies["@angular/build"] = "22.3.1";
-            manifest.devDependencies["@angular/cli"] = "22.3.1";
-            manifest.devDependencies.vitest = "4.1.12";
-            writeFileSync("package.json", JSON.stringify(manifest, null, 2) + "\n");'
-          if ! npm install --package-lock-only --ignore-scripts --no-audit --no-fund; then
-            # This is an isolated read-only candidate workspace, never the tracked lockfile.
-            rm package-lock.json
-            npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          fi
-          npm audit fix --package-lock-only --ignore-scripts --no-fund || status=$?
-          echo "Candidate resolution exit: $status"
-          node --input-type=module -e '
-            import { readFileSync } from "node:fs";
-            for (const file of ["package.json", "package-lock.json"]) {
-              const content = readFileSync(file, "utf8");
-              for (let offset = 0; offset < content.length; offset += 4000) {
-                console.log("LOCK_CANDIDATE " + JSON.stringify({file, offset, chunk: content.slice(offset, offset + 4000)}));
-              }
-              console.log("LOCK_CANDIDATE_END " + JSON.stringify({file, length: content.length}));
-            }'
+          exit "$failed"

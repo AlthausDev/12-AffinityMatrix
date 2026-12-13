@@ -16,22 +16,22 @@
     "verify": "npm run architecture:check && npm run domain:check && npm run application:check && npm run quality:test && npm run quality:report && npm test && npm run build"
   },
   "dependencies": {
-    "@angular/common": "^22.0.0",
-    "@angular/compiler": "^22.0.0",
-    "@angular/core": "^22.0.0",
-    "@angular/forms": "^22.0.0",
-    "@angular/platform-browser": "^22.0.0",
-    "@angular/router": "^22.0.0",
+    "@angular/common": "22.3.3",
+    "@angular/compiler": "22.3.3",
+    "@angular/core": "22.3.3",
+    "@angular/forms": "22.3.3",
+    "@angular/platform-browser": "22.3.3",
+    "@angular/router": "22.3.3",
     "rxjs": "~7.8.0",
     "tslib": "^2.8.0"
   },
   "devDependencies": {
-    "@angular/build": "^22.0.0",
-    "@angular/cli": "^22.0.0",
-    "@angular/compiler-cli": "^22.0.0",
+    "@angular/build": "22.3.1",
+    "@angular/cli": "22.3.1",
+    "@angular/compiler-cli": "22.3.3",
     "jsdom": "^26.0.0",
     "typescript": "~6.0.0",
-    "vitest": "^4.0.8"
+    "vitest": "4.1.12"
   },
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
