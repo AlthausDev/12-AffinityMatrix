@@ -50,6 +50,10 @@ export function refineEquipmentRole(id: string, role: string, weights: MutableWe
     // Shared use and solo use are different contexts.
     if (id === 'double-ended-dildo') weights.reciprocity = 0;
   }
+  if (id === 'chastity-device') {
+    if (role === 'wear-chastity') { weights.control = -0.75; weights.hierarchy = 0.75; }
+    if (role === 'control-chastity') { weights.control = 0.75; weights.hierarchy = 0.75; }
+  }
   if (id === 'remote-control-toy') {
     if (role === 'use-on-partner') { weights.control = 0.75; weights.hierarchy = 0.75; }
     if (role === 'partner-uses-on-me') { weights.control = -0.75; weights.hierarchy = 0.75; }

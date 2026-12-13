@@ -65,16 +65,19 @@ describe('complete vector catalogue and live analysis', () => {
 
   it('resolves a real catalogue specialization only in its matching answer scope', () => {
     const analysis = new VectorProfileAnalysis(CATALOGUE_V3_VECTOR_SOURCE);
-    const blank = createProfile({ id: 'synthetic', now: '2026-12-13T00:00:00Z' });
+    const blank = createProfile({ id: 'synthetic', now: '2026-12-13T00:00:00Z',
+      metadata: { sex: 'female', orientation: 'bisexual' } });
     const initial = analysis.prepare(CURRENT_CATALOGUE_SNAPSHOT, blank);
     const variant = initial.questions.find(q => q.practiceId === 'wand-vibrator' && q.roleId === 'use-on-self'
       && q.scope?.targetSite === 'external-genitals');
     const general = initial.questions.find(q => q.practiceId === 'vibrator' && q.roleId === 'use-on-self'
       && q.scope?.targetSite === 'external-genitals');
     const other = initial.questions.find(q => q.practiceId === 'vibrator' && q.roleId === 'use-on-self'
-      && q.scope?.targetSite === 'nipples');
+      && q.scope?.targetSite === 'vaginal');
     if (!variant || !general || !other) throw new Error('Missing specialization test rows');
     expect(variant.requires).toContain(general.key);
+    const known = new Set(initial.questions.map(q => q.key));
+    expect(initial.questions.every(q => (q.requires ?? []).every(key => known.has(key)))).toBe(true);
     const profile = { ...blank, answers: {
       [variant.key]: { practiceId: variant.practiceId, roleId: variant.roleId, ...(variant.scope ? { scope: variant.scope } : {}), preference: 'favorite' as const },
       [general.key]: { practiceId: general.practiceId, roleId: general.roleId, ...(general.scope ? { scope: general.scope } : {}), preference: 'not-interested' as const },

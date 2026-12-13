@@ -70,7 +70,14 @@ export class VectorProfileAnalysis {
         }
       }
     }
-    return { questions, unreviewedKeys, evidence: resolveSemanticEvidence(questions, profile.answers) };
+    // A role-level requirement can cover fewer target sites than its specialization.
+    // Only keep the exact applicable, reviewed question keys in this projection.
+    const keys = new Set(questions.map(question => question.key));
+    const applicableQuestions = questions.map(question => question.requires?.length
+      ? { ...question, requires: question.requires.filter(key => key !== question.key && keys.has(key)) }
+      : question);
+    return { questions: applicableQuestions, unreviewedKeys,
+      evidence: resolveSemanticEvidence(applicableQuestions, profile.answers) };
   }
 
   private indexDefinitions(snapshot: CatalogueSnapshot): ReadonlyMap<string, CompiledDefinition> {
