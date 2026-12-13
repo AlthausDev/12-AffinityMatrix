@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { AnalysisProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-service.token';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints, metricReading } from '../analysis/semantic-presentation';
+import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints, resolveMetricPoint } from '../analysis/semantic-presentation';
 import { TranslationService } from '../../../i18n/translation.service';
 import {
   SemanticAxisDefinition,
@@ -168,10 +168,15 @@ import {
             </div>
             @if (activeMetricPoint(); as point) {
               <div class="semantic-metric-reading" aria-live="polite">
-                <strong>{{ metricLabel(point) }} · {{ text('Afinidad', 'Affinity') }}: {{ roundedCoverage(point.affinity) }}</strong>
-                <span>{{ text('Alcance del interés', 'Range of interest') }}: {{ roundedCoverage(point.amplitude) }}</span>
-                <span>{{ text('Diferencias entre gustos', 'Differences in preferences') }}: {{ roundedCoverage(point.selectivity) }}</span>
-                <p>{{ metricCombinedReading(point) }}</p>
+                <div class="semantic-metric-reading-copy">
+                  <strong>{{ metricLabel(point) }}</strong>
+                  <p>{{ metricDescription(point) }}</p>
+                </div>
+                <dl class="semantic-metric-values">
+                  <div><dt>{{ text('Cuánto te gusta', 'How much you like it') }}</dt><dd>{{ roundedCoverage(point.affinity) }}</dd></div>
+                  <div><dt>{{ text('Prácticas que te interesan', 'Practices that interest you') }}</dt><dd>{{ roundedCoverage(point.amplitude) }}</dd></div>
+                  <div><dt>{{ text('Contraste entre valoraciones', 'Contrast between ratings') }}</dt><dd>{{ roundedCoverage(point.selectivity) }}</dd></div>
+                </dl>
               </div>
             }
           </section>
@@ -245,10 +250,10 @@ export class DashboardSemanticMapComponent {
   readonly dimensionHighlights = computed(() => selectDimensionHighlights(this.dimensions()));
   readonly metricPoints = computed(() => selectMetricMapPoints(this.dimensions()));
   readonly selectedMetricDimension = signal<MetricMapPoint['dimension'] | null>(null);
-  readonly activeMetricPoint = computed(() => this.metricPoints().find(point => point.dimension === this.selectedMetricDimension()) ?? this.metricPoints()[0]);
+  readonly activeMetricPoint = computed<MetricMapPoint | null>(() => resolveMetricPoint(this.metricPoints(), this.selectedMetricDimension()));
   readonly metricCharts = [
-    { key: 'amplitude', titleEs: '¿Cuánto abarca tu interés?', titleEn: 'How broad is your interest?', labelEs: 'Alcance del interés', labelEn: 'Range of interest', descriptionEs: 'Arriba, muchas prácticas despiertan tu interés. Abajo, pocas o ninguna.', descriptionEn: 'Higher up, many practices appeal to you. Lower down, few or none do.' },
-    { key: 'selectivity', titleEs: '¿Hay prácticas que te gustan mucho más que otras?', titleEn: 'Do some practices appeal to you much more than others?', labelEs: 'Diferencias entre gustos', labelEn: 'Differences in preferences', descriptionEs: 'Arriba, tus valoraciones son muy distintas. Abajo, son parecidas, tanto si te gustan como si no.', descriptionEn: 'Higher up, your ratings differ greatly. Lower down, they are similar, whether you like the practices or not.' },
+    { key: 'amplitude', titleEs: '¿Te interesan muchas prácticas?', titleEn: 'Are you interested in many practices?', labelEs: 'Prácticas que te interesan', labelEn: 'Practices that interest you', descriptionEs: 'Cuanto más arriba, mayor es la variedad de prácticas que te interesan.', descriptionEn: 'Higher points indicate interest in a broader range of practices.' },
+    { key: 'selectivity', titleEs: '¿Cuánto varían tus gustos según la práctica?', titleEn: 'How much do your preferences vary by practice?', labelEs: 'Contraste entre valoraciones', labelEn: 'Contrast between ratings', descriptionEs: 'Arriba, gustos muy distintos. Abajo, valoraciones similares, sean altas o bajas.', descriptionEn: 'Higher up, ratings differ greatly. Lower down, ratings are similar, whether high or low.' },
   ] as const;
   readonly coordinateMaps = computed(() =>
     this.analysis().coordinateMaps.filter((entry) => entry.evidenceCount >= 3),
@@ -298,8 +303,8 @@ export class DashboardSemanticMapComponent {
     return DIMENSION_COPY[point.dimension].label[this.i18n.locale() === 'es' ? 0 : 1];
   }
 
-  metricCombinedReading(point: MetricMapPoint): string {
-    return metricReading(point, this.i18n.locale() === 'es');
+  metricDescription(point: MetricMapPoint): string {
+    return DIMENSION_COPY[point.dimension].description[this.i18n.locale() === 'es' ? 0 : 1];
   }
 
   metricChartAriaLabel(metric: 'amplitude' | 'selectivity'): string {

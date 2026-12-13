@@ -531,16 +531,62 @@
 .profile-dashboard .semantic-metric-point:focus-visible { z-index: 3; opacity: 1; outline: 2px solid white; outline-offset: 2px; }
 
 .profile-dashboard .semantic-metric-reading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.85rem;
-  padding-top: 0.35rem;
-  font-size: 0.8em;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 0.7rem 1.1rem;
+  margin-top: 0.75rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: 0.55rem;
+  background: rgba(10, 23, 52, 0.24);
 }
-.profile-dashboard .semantic-metric-reading > span { color: var(--text-secondary); }
-.profile-dashboard .semantic-metric-reading > p { flex-basis: 100%; margin: 0; color: var(--text-secondary); }
-.profile-dashboard .semantic-metric-reading { padding: 0.7rem 0.2rem 0.1rem; }
+
+.profile-dashboard .semantic-metric-reading-copy {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.profile-dashboard .semantic-metric-reading-copy p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.82em;
+  line-height: 1.45;
+}
+
+.profile-dashboard .semantic-metric-values {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.profile-dashboard .semantic-metric-values > div {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.profile-dashboard .semantic-metric-values dt {
+  color: var(--text-secondary);
+  font-size: 0.76em;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+
+.profile-dashboard .semantic-metric-values dd {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: 1.05em;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 760px) {
+  .profile-dashboard .semantic-metric-reading { grid-template-columns: 1fr; }
+}
 
 @media (forced-colors: active) {
   .profile-dashboard .semantic-metric-point { border-color: CanvasText; background: Canvas; color: CanvasText; opacity: 1; }

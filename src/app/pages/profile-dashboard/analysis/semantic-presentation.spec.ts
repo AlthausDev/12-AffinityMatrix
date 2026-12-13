@@ -1,6 +1,6 @@
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS } from '../../../../domain/catalogue/models/semantic-vector';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, DIMENSION_COPY, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, metricReading } from './semantic-presentation';
+import { affinityLabel, DIMENSION_COPY, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, resolveMetricPoint } from './semantic-presentation';
 
 function dimension(dimension: DimensionResult['dimension'], score: number | null): DimensionResult {
   return { dimension, score, points: 0, maximum: 1, evidenceCount: 1, practiceCount: 1, boundaryCount: 0,
@@ -67,13 +67,13 @@ describe('semantic presentation', () => {
     expect(selectMetricMapPoints([])).toEqual([]);
   });
 
-  it('distinguishes no interest, broad moderate interest and contrasting preferences in the combined reading', () => {
-    expect(metricReading({ dimension: 'setting', affinity: 0, amplitude: 0, selectivity: 0 }, true))
-      .toBe('Ninguna de las prácticas valoradas despierta tu interés.');
-    expect(metricReading({ dimension: 'setting', affinity: 50, amplitude: 100, selectivity: 0 }, true))
-      .toContain('bastante parecidas');
-    expect(metricReading({ dimension: 'setting', affinity: 50, amplitude: 50, selectivity: 100 }, true))
-      .toContain('muy diferentes');
+  it('resolves the selected map point and safely handles empty or stale selections', () => {
+    const points = selectMetricMapPoints([dimension('setting', 90), dimension('privacy', 60)]);
+    expect(resolveMetricPoint(points, 'privacy')?.dimension).toBe('privacy');
+    expect(resolveMetricPoint(points, 'fantasy')).toBe(points[0]);
+    expect(resolveMetricPoint(points, null)).toBe(points[0]);
+    expect(resolveMetricPoint([], 'privacy')).toBeNull();
+    expect(resolveMetricPoint([], null)).toBeNull();
   });
 
   it('limits the map to eight dimensions and orders them independently of input order', () => {

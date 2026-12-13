@@ -181,21 +181,7 @@ export function selectMetricMapPoints(dimensions: readonly DimensionResult[]): r
   }));
 }
 
-/** A short combined reading, based on the actual three measurements.
- * A uniform lack of interest must not sound like a uniform liking. */
-export function metricReading(point: MetricMapPoint, es: boolean): string {
-  if (point.affinity === 0 && point.amplitude === 0) {
-    return es ? 'Ninguna de las prácticas valoradas despierta tu interés.' : 'None of the rated practices appeals to you.';
-  }
-  const breadth = point.amplitude >= 75
-    ? (es ? 'Te interesa gran parte del tema.' : 'Much of this theme interests you.')
-    : point.amplitude <= 25
-      ? (es ? 'Tu interés se concentra en pocas prácticas.' : 'Your interest is limited to a few practices.')
-      : (es ? 'Te interesa una parte del tema.' : 'Part of this theme interests you.');
-  const contrast = point.selectivity >= 60
-    ? (es ? ' Tus valoraciones son muy diferentes entre sí.' : ' Your ratings differ considerably.')
-    : point.selectivity <= 25
-      ? (es ? ' Tus valoraciones son bastante parecidas.' : ' Your ratings are quite similar.')
-      : (es ? ' Tus valoraciones presentan algunas diferencias.' : ' Your ratings show some differences.');
-  return breadth + contrast;
+/** A selection can become empty or stale when the profile changes. */
+export function resolveMetricPoint(points: readonly MetricMapPoint[], selected: SemanticDimension | null): MetricMapPoint | null {
+  return points.find(point => point.dimension === selected) ?? points[0] ?? null;
 }
