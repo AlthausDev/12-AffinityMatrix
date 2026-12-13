@@ -5,7 +5,7 @@ import { AnswerKey, AnswerScope, EXPERIENCE_CONTEXT_VALUES, ExperienceContext, c
 import { SemanticRoleDefinition, SemanticVectorSource } from '../../catalogue/semantic-vector-source';
 import { QuestionnaireService } from '../../questionnaire/questionnaire-service';
 import { SemanticEvidence, SemanticQuestion, resolveSemanticEvidence } from './semantic-evidence';
-import { Coordinate, DimensionResult, WeightedResult, aggregateSemantic, analyzeDimension, coordinateWeight } from './vector-statistics';
+import { Coordinate, DimensionResult, WeightedResult, aggregateSemantic, analyzeDimension, analyzeInteraction, coordinateWeight } from './vector-statistics';
 
 export interface ProjectedSemanticQuestion extends SemanticQuestion {
   readonly practiceId: string;
@@ -118,4 +118,35 @@ export function dimensionMaterialization(
 /** Signed percentage-point contrast between explicitly comparable projections. */
 export function contrastScores(left: WeightedResult, right: WeightedResult): number | null {
   return left.score === null || right.score === null ? null : right.score - left.score;
+}
+
+/** A shared tag identifies a subject without supplying any additional score. */
+export function projectVectorTag(projection: VectorProjection, tag: string): VectorProjection {
+  return projectVectorProfile(projection, question => question.tags.includes(tag));
+}
+
+export interface ContextualInteraction {
+  readonly combined: WeightedResult;
+  readonly leftOnly: WeightedResult;
+  readonly rightOnly: WeightedResult;
+  readonly combinedVsLeft: number | null;
+  readonly combinedVsRight: number | null;
+}
+
+/** Comparisons use matched rows in the selected projection, not unrelated global means. */
+export function compareVectorInteraction(
+  projection: VectorProjection,
+  left: Coordinate,
+  right: Coordinate,
+): ContextualInteraction {
+  const combined = analyzeInteraction(projection.evidence, left, right);
+  const leftOnly = aggregateSemantic(projection.evidence, entry =>
+    coordinateWeight(entry.question, right) === 0 ? coordinateWeight(entry.question, left) : 0);
+  const rightOnly = aggregateSemantic(projection.evidence, entry =>
+    coordinateWeight(entry.question, left) === 0 ? coordinateWeight(entry.question, right) : 0);
+  return {
+    combined, leftOnly, rightOnly,
+    combinedVsLeft: contrastScores(leftOnly, combined),
+    combinedVsRight: contrastScores(rightOnly, combined),
+  };
 }

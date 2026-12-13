@@ -4,6 +4,7 @@ import { ProfileAnswers } from '../../../domain/profile/models/profile-answer';
 import { SemanticQuestion, resolveSemanticEvidence } from './semantic-evidence';
 import { analyzeDimension, analyzeInteraction, analyzeWithout } from './vector-statistics';
 import { affinityBand, analyzeComplex } from './semantic-complex';
+import { VectorProjection, compareVectorInteraction, projectVectorTag } from './vector-profile-analysis';
 
 function question(id: string, weights: SemanticWeights, extra: Partial<SemanticQuestion> = {}): SemanticQuestion {
   return { key: id + '::role' as SemanticQuestion['key'], vector: createSemanticVector(weights), tags: [], ...extra };
@@ -76,6 +77,24 @@ describe('versioned vector analysis', () => {
     expect(result.necessity).toBeCloseTo(22);
     expect(result.contrastEvidenceCount).toBe(1);
     expect(analyzeDimension(qs, evidence.slice(0, 1), { dimension: 'intimacy' }).necessity).toBe(100);
+  });
+
+  it('compares tagged interactions using resolved answers instead of unrelated subjects', () => {
+    const qs = [
+      question('a', { consumption: 1 }, { tags: ['subject'] }),
+      question('b', { consumption: 1, food: 1 }, { tags: ['subject'], requires: ['a::role'] }),
+      question('c', { consumption: 1 }, { tags: ['other'] }),
+    ];
+    const evidence = resolveSemanticEvidence(qs, answers({ a: 'not-interested', b: 'favorite', c: 'favorite' }));
+    const projection: VectorProjection = {
+      questions: qs.map((q, i) => ({ ...q, practiceId: ['a', 'b', 'c'][i] ?? '', roleId: 'role' })), evidence,
+    };
+    const result = compareVectorInteraction(projectVectorTag(projection, 'subject'),
+      { dimension: 'consumption' }, { dimension: 'food' });
+    expect(result.leftOnly.score).toBe(38);
+    expect(result.combined.score).toBe(100);
+    expect(result.combinedVsLeft).toBe(62);
+    expect(result.combinedVsRight).toBeNull();
   });
 
   it('keeps distribution, coverage and affinity distinct and composes measured complexes', () => {

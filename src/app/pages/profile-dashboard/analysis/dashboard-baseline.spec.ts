@@ -1,6 +1,7 @@
 import { SemanticAnalysisService } from '../../../../application/profile/analysis/semantic-analysis-service';
 import { StaticCatalogueProvider } from '../../../../infrastructure/catalogue/static-catalogue.provider';
 import { QuestionnaireService } from '../../../../application/questionnaire/questionnaire-service';
+import { defaultQuestionVisibilityPolicy } from '../../../../domain/catalogue/policies/question-visibility-policy';
 import { defaultQuestionScopePolicy } from '../../../../domain/catalogue/policies/question-scope-policy';
 import { createProfile } from '../../../../domain/profile/models/profile';
 import { AnswerKey, createAnswerKey, PracticeAnswer } from '../../../../domain/profile/models/profile-answer';
@@ -51,7 +52,11 @@ describe('0.4 synthetic calculation baseline', () => {
       expect(current.tagCount).toBe(49);
       expect(current.dimensions).toHaveLength(49);
       expect(current.vectorProfile?.unreviewedKeys).toEqual([]);
-      expect(current.vectorProfile?.evidence).toHaveLength(Object.keys(profile.answers).length);
+      const applicableAnswered = practices.flatMap(practice => practice.roles.flatMap(role =>
+        defaultQuestionScopePolicy.getScopes(role).filter(scope =>
+          defaultQuestionVisibilityPolicy.isRoleApplicable(role, profile, scope)
+          && profile.answers[createAnswerKey(practice.id, role.id, scope)] !== undefined)));
+      expect(current.vectorProfile?.evidence).toHaveLength(applicableAnswered.length);
       expect(current.complexes).toHaveLength(12);
       // Independent reference calculation over resolved rows for every signed coordinate.
       current.dimensions?.forEach((dimension, coordinate) => {
