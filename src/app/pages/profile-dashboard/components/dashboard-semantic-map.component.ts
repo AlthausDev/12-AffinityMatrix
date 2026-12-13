@@ -110,7 +110,7 @@ import {
           @if (otherDimensions().length > 0) {
             <details class="semantic-dimension-details">
               <summary>{{ text('Consultar las demás dimensiones', 'View remaining dimensions') }} ({{ otherDimensions().length }})</summary>
-              <p>{{ text('El signo indica qué dirección predomina. Un 0% en estas dimensiones no implica rechazo.', 'The sign indicates which direction predominates. A net 0% in these dimensions does not imply rejection.') }}</p>
+              <p>{{ text('El signo indica la dirección en los ejes bipolares. En las demás dimensiones, la etiqueta resume el interés y el porcentaje indica su intensidad; no es una comparación entre dimensiones.', 'The sign indicates direction on bipolar axes. In other dimensions, the label summarizes the interest and the percentage shows its strength; it is not a comparison between dimensions.') }}</p>
               <div class="semantic-highlight-grid">
                 @for (entry of otherDimensions(); track entry.dimension; let i = $index) {
                   <article class="semantic-highlight" appPointerGlow [style.--dimension-index]="dimensionHighlights().length + i">

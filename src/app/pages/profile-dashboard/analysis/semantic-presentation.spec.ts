@@ -1,4 +1,6 @@
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS } from '../../../../domain/catalogue/models/semantic-vector';
+import { DIMENSION_INTEREST_LABELS } from './semantic-dimension-labels';
+import { DIRECTION_TONE } from './semantic-dimension-direction-tone';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
 import { affinityLabel, DIMENSION_COPY, dimensionDescription, orderDimensionsBySimilarity, remainingDimensions, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, resolveMetricPoint } from './semantic-presentation';
 
@@ -156,5 +158,28 @@ describe('semantic presentation', () => {
     });
     expect(hasComparableEvidence(axis, [entry('connection', 90)])).toBe(false);
     expect(hasComparableEvidence(axis, [entry('connection', 90), entry('exploration', 0)])).toBe(true);
+  });
+});
+
+
+describe('thematic dimension readings', () => {
+  it('covers every unipolar and bipolar dimension with localized editorial copy', () => {
+    expect(Object.keys(DIMENSION_INTEREST_LABELS).sort()).toEqual(SEMANTIC_DIMENSIONS.filter(id => !BIPOLAR_DIMENSIONS.has(id)).sort());
+    expect(Object.keys(DIRECTION_TONE).sort()).toEqual([...BIPOLAR_DIMENSIONS].sort());
+    for (const id of SEMANTIC_DIMENSIONS) {
+      for (const es of [true, false]) {
+        expect(dimensionReading(dimension(id, null), es)).toBe(es ? 'Sin datos' : 'No data');
+        expect(dimensionReading(dimension(id, 0), es)).toBe(BIPOLAR_DIMENSIONS.has(id)
+          ? (es ? 'Sin predominio neto' : 'No net predominance') : (es ? 'Sin interés positivo' : 'No positive interest'));
+        for (const score of [10, 30, 50, 70, 95]) {
+          const label = dimensionReading(dimension(id, score), es);
+          expect(label.startsWith(es ? 'Predomina: ' : 'Leans toward: ')).toBe(true);
+          expect(label).not.toMatch(/Afinidad|affinity/);
+        }
+      }
+    }
+    expect(dimensionReading(dimension('seduction', 81), true)).toBe('Predomina: Juego de la seducción');
+    expect(dimensionReading(dimension('sensuality', 67), true)).toBe('Predomina: Placer sensorial');
+    expect(dimensionReading(dimension('play', 100), true)).toBe('Predomina: Picardía y complicidad');
   });
 });

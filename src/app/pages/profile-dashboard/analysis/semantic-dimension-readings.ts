@@ -1,6 +1,7 @@
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
 import { affinityBand } from '../../../../application/profile/analysis/semantic-complex';
 import { DIMENSION_TONE } from './semantic-dimension-tone';
+import { DIRECTION_TONE } from './semantic-dimension-direction-tone';
 
 type Copy = readonly [es: string, en: string];
 type Dimension = DimensionResult['dimension'];
@@ -79,17 +80,19 @@ export function describeDimensionPreference(
       : 'Your answers show no net predominance between ' + negative + ' and ' + positive + '.';
     const direction = score < 0 ? negative : positive;
     const magnitude = Math.abs(score);
-    if (magnitude < 20) return es ? 'Se aprecia una inclinación muy ligera hacia ' + direction + '.' : 'Your answers show a very slight lean toward ' + direction + '.';
-    if (magnitude < 40) return es ? 'Tus respuestas se inclinan ligeramente hacia ' + direction + '.' : 'Your answers lean slightly toward ' + direction + '.';
-    if (magnitude < 60) return es ? 'Entre ambas posibilidades, tus respuestas se inclinan hacia ' + direction + '.' : 'Between the two possibilities, your answers lean toward ' + direction + '.';
-    if (magnitude < 80) return es ? 'En tus gustos destaca una inclinación clara hacia ' + direction + '.' : 'A clear lean toward ' + direction + ' stands out among your tastes.';
-    return es ? 'Entre los dos extremos, tus respuestas se decantan con claridad por ' + direction + '.' : 'Between the two directions, your answers lean strongly toward ' + direction + '.';
+    if (magnitude < 20) return es ? 'Asoma apenas una inclinación hacia ' + direction + '.' : 'A faint lean toward ' + direction + ' emerges.';
+    if (magnitude < 40) return es ? 'Entre ambas posibilidades, parece atraerte algo más ' + direction + '.' : 'Of the two possibilities, ' + direction + ' seems to have slightly more appeal.';
+    const authored = DIRECTION_TONE[entry.dimension]?.[score < 0 ? 0 : 1]?.[language];
+    if (!authored) return definition[language];
+    if (magnitude < 60) return (es ? 'Tus respuestas se inclinan hacia ' : 'Your answers lean toward ') + direction + '. ' + authored;
+    if (magnitude < 80) return authored;
+    return authored + (es ? ' Esa dirección destaca con claridad en tus respuestas.' : ' That direction stands out clearly in your answers.');
   }
   const interest = INTEREST[entry.dimension]?.[language];
   if (!interest) return definition[language];
   if (score === 0) return es
-    ? 'Por ahora, tus respuestas no muestran interés por ' + interest + '.'
-    : 'So far, your answers show no interest in ' + interest + '.';
+    ? 'En lo que has respondido hasta ahora, tus respuestas no muestran interés por ' + interest + '.'
+    : 'In the answers given so far, no positive interest emerges in ' + interest + '.';
   const band = affinityBand(score);
   const tone = DIMENSION_TONE[entry.dimension];
   if (tone) {
@@ -101,7 +104,7 @@ export function describeDimensionPreference(
     }
   }
   switch (band) {
-    case 'very-low': return es ? 'Apenas muestras interés por ' + interest + '.' : 'Your answers show very little interest in ' + interest + '.';
+    case 'very-low': return es ? 'En tus respuestas apenas asoma interés por ' + interest + '.' : 'Only a faint interest in ' + interest + ' emerges from your answers.';
     case 'low': return es ? 'No parece atraerte demasiado ' + interest + '.' : 'You appear to have little interest in ' + interest + '.';
     case 'moderate': return es ? 'Muestras cierto interés por ' + interest + '.' : 'You show some interest in ' + interest + '.';
     case 'high': return es ? 'Te atrae bastante ' + interest + '.' : 'You show considerable interest in ' + interest + '.';

@@ -2,6 +2,7 @@ import { DimensionResult } from '../../../../application/profile/analysis/vector
 import { SemanticAxisDefinition, SemanticInsightEntry, SemanticThemeEntry } from '../../../../application/profile/analysis/semantic-analysis';
 import { affinityBand } from '../../../../application/profile/analysis/semantic-complex';
 import { describeDimensionPreference } from './semantic-dimension-readings';
+import { unipolarDimensionReading } from './semantic-dimension-labels';
 
 type SemanticDimension = DimensionResult['dimension'];
 
@@ -103,7 +104,7 @@ export function dimensionScoreLabel(entry: DimensionResult, es: boolean): string
 export function dimensionReading(entry: DimensionResult, es: boolean): string {
   if (entry.score === null) return es ? 'Sin datos' : 'No data';
   const poles = DIMENSION_COPY[entry.dimension].poles;
-  if (!poles) return affinityLabel(Math.round(entry.score), es);
+  if (!poles) return unipolarDimensionReading(entry, es);
   if (Math.round(entry.score) === 0) return es ? 'Sin predominio neto' : 'No net predominance';
   return (es ? 'Predomina: ' : 'Leans toward: ') + poles[entry.score < 0 ? 0 : 1][es ? 0 : 1];
 }

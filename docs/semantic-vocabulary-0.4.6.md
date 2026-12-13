@@ -19,3 +19,7 @@ Add an executable inventory of the current role-vector projection. It checks exa
 ## Remaining editorial work
 
 Review definition wording, thematic tag provenance and ambiguous pattern matches, low-support dimensions and role-specific asymmetries. Decide any vocabulary additions or corrections using explicit evidence; preserve stable ids. Review glossary terminology in both locales. Document accepted changes separately from observations. Scoring and normalization belong to 0.4.7; interpretation to 0.4.8.
+
+## Dimension-card language consolidation
+
+All 49 dimensions use thematic or directional readings rather than generic affinity-band badges. Unipolar low scores explicitly describe limited interest; zero and missing evidence remain distinct. The 11 signed coordinates have individual bilingual directional readings, and the unipolar copy is refined without changing affinity bands, scores, evidence or ordering. The general affinity labels remain for charts where they describe an actual magnitude. The dashboard explains that a thematic label does not rank dimensions or define an opposite pole. Regression tests cover the complete vocabulary in both languages.
