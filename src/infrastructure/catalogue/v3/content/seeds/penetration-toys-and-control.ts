@@ -116,7 +116,7 @@ export const ORGASM_CONTROL: CatalogueCategorySeed = {
     { id: "orgasm-through-toys", en: "Orgasm through toys", es: "Orgasmo mediante juguetes", kind: 'mutual' },
     { id: "hands-free-orgasm", en: "Hands-free orgasm", es: "Orgasmo sin manos", kind: 'mutual' },
     { id: "partner-decides-orgasm", en: "Partner decides when I orgasm", es: "Que la pareja decida cuándo me corro", kind: 'power' },
-    { id: "decide-partner-orgasm", en: "Deciding when my partner orgasms", es: "Decidir cuándo se corre mi pareja", kind: 'power' },
+    { id: "decide-partner-orgasm", en: "Deciding when the other person orgasms", es: "Decidir cuándo se corre la otra persona", kind: 'power' },
     { id: "post-orgasm-stimulation", en: "Stimulation after orgasm", es: "Estimulación después del orgasmo", kind: 'directed' },
     { id: "overstimulation", en: "Overstimulation", es: "Sobreestimulación", kind: 'directed' },
   ],

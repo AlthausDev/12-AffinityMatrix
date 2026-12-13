@@ -113,7 +113,7 @@ function state(seed: CataloguePracticeSeed, categoryId: string): Practice {
       ...(selfApplicability ? { applicability: selfApplicability } : {}),
     },
     {
-      id: 'partner-state', label: roleLabel(seed, 'partner-state', 'For my partner'), perspective: 'neutral', contextAxes: ['counterpartSex'],
+      id: 'partner-state', label: roleLabel(seed, 'partner-state', 'For someone else'), perspective: 'neutral', contextAxes: ['counterpartSex'],
       ...(partnerApplicability ? { applicability: partnerApplicability } : {}),
     },
   ], [{ leftRoleId: 'self-state', rightRoleId: 'partner-state' }]);
@@ -128,7 +128,7 @@ function wear(seed: CataloguePracticeSeed, categoryId: string): Practice {
       ...(wearApplicability ? { applicability: wearApplicability } : {}),
     },
     {
-      id: 'partner-wears', label: roleLabel(seed, 'partner-wears', 'Have my partner wear it'), perspective: 'neutral', contextAxes: ['counterpartSex'],
+      id: 'partner-wears', label: roleLabel(seed, 'partner-wears', 'Have someone else wear it'), perspective: 'neutral', contextAxes: ['counterpartSex'],
       ...(partnerApplicability ? { applicability: partnerApplicability } : {}),
     },
   ], [{ leftRoleId: 'wear', rightRoleId: 'partner-wears' }]);
