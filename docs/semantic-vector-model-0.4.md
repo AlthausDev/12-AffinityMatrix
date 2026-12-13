@@ -51,3 +51,8 @@ Scoped requirements are intersected with the actual applicable, reviewed questio
 The dynamics batch replaces inherited values for the authority/service, orgasm-preference and psychological categories. Signed control follows an identified hierarchical relation; service direction follows named provision and reception roles, rather than generic active/receptive perspective. Positive valuation is distinct from authority. Weights remain editorial parameters rather than measured population values.
 
 The last editorial batch covers restraint, sensation, roleplay, fictional themes and special-risk entries. Fictional themes remain descriptions of fiction and are not evidence of real conduct, permission or willingness to take risks. Coverage regression now requires an explicit vector for every practice in the final catalogue. Legacy conversion remains only until the full-catalogue coverage run verifies that no IDs are missing.
+
+
+## Explicit catalogue completion
+
+The full-catalogue regression confirmed 507/507 practices with explicit weights and no pending IDs, with CI and quality audit passing (420 tests). The temporary legacy-to-vector conversion has therefore been removed. The active vector registry rejects missing, duplicate and orphan IDs at construction; risk/extremity remain separate explicit editorial properties. Legacy insight data is retained solely for old adapters, labels and historical comparisons. A coordinate inventory records actual positive/negative support without balancing it artificially. The 49 coordinate definitions and all current role-specific weights still require qualitative validation against representative profiles; coverage is not psychometric validation.

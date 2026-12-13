@@ -1,4 +1,4 @@
-import { createSemanticVector } from '../../../../domain/catalogue/models/semantic-vector';
+import { SEMANTIC_DIMENSIONS, createSemanticVector } from '../../../../domain/catalogue/models/semantic-vector';
 import { createProfile } from '../../../../domain/profile/models/profile';
 import { createAnswerKey } from '../../../../domain/profile/models/profile-answer';
 import { SemanticAnalysisService } from '../../../../application/profile/analysis/semantic-analysis-service';
@@ -13,6 +13,7 @@ describe('complete vector catalogue and live analysis', () => {
     const reviewed = practices.filter(p => explicitPracticeWeights(p.id) !== undefined);
     expect(practices.filter(p => !explicitPracticeWeights(p.id)).map(p => p.id)).toEqual([]);
     expect(reviewed.length).toBe(practices.length);
+    expect(reviewed).toHaveLength(507);
     for (const practice of practices.filter(p => p.categoryId === 'affection-intimacy' || p.categoryId === 'sexual-style')) {
       expect(explicitPracticeWeights(practice.id), practice.id).toBeDefined();
     }
@@ -145,6 +146,18 @@ describe('complete vector catalogue and live analysis', () => {
     expect(definitions.filter(d => d.contrasts?.includes('intimacy')).every(d => d.practiceId === 'anonymous-group-scene')).toBe(true);
     expect(definitions.filter(d => d.practiceId === 'kissing').every(d => d.weights.control === 0)).toBe(true);
   });
+  it('records actual coordinate support without balancing the editorial distribution', () => {
+    const vectors = CATALOGUE_V3_SEMANTIC_DEFINITIONS.map(d => createSemanticVector(d.weights));
+    const inventory = SEMANTIC_DIMENSIONS.map((id, index) => {
+      const weights = vectors.map(v => v[index] ?? 0);
+      return { id, positive: weights.filter(w => w > 0).length,
+        negative: weights.filter(w => w < 0).length,
+        mass: weights.reduce((sum, w) => sum + Math.abs(w), 0) };
+    });
+    expect(vectors.every(v => v.some(w => w !== 0))).toBe(true);
+    console.log('SEMANTIC_DIMENSION_INVENTORY ' + JSON.stringify(inventory));
+  });
+
   it('covers every actual practice and role with valid 49-coordinate vectors', () => {
     const practices = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices;
     const keys = practices.flatMap(p => p.roles.map(r => createAnswerKey(p.id, r.id)));
