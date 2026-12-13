@@ -269,6 +269,7 @@ import {
                 @for (summary of categorySummaries(); track summary.category.id) {
                   <div
                     class="dashboard-category-row"
+                    [attr.data-category-id]="summary.category.id"
                     [class.dashboard-category-row-expanded]="isCategoryExpanded(summary.category.id)"
                     (keydown.escape)="closeCategoryAndReturnFocus($event)"
                     (focusout)="closeCategoryOnFocusOut($event, summary.category.id)"
@@ -435,9 +436,11 @@ export class ProfileDashboardPageComponent {
   }
 
   closeCategoryOnOutsideClick(event: Event): void {
-    if (!this.expandedCategoryId()) return;
+    const open = this.expandedCategoryId();
+    if (!open) return;
     const target = event.target;
-    if (!(target instanceof Element) || !target.closest('.dashboard-category-row-expanded')) this.closeCategory();
+    const row = target instanceof Element ? target.closest('.dashboard-category-row') : null;
+    if (row?.getAttribute('data-category-id') !== open) this.closeCategory();
   }
 
   closeCategoryOnFocusOut(event: FocusEvent, categoryId: string): void {
