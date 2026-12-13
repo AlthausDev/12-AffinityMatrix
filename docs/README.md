@@ -17,9 +17,11 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 
 ## Current increment
 
-- [0.4.6 semantic vocabulary and tagging audit](semantic-vocabulary-0.4.6.md)
+- [0.4.7 scoring and evidence review](scoring-review-0.4.7.md)
 
 ## Versioned review evidence
+
+- [0.4.6 semantic vocabulary and tagging audit](semantic-vocabulary-0.4.6.md)
 
 - [0.4.5 styles and visual regression](styles-refactor-0.4.5.md)
 
