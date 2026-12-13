@@ -10,6 +10,7 @@ import { VISIBILITY_WEIGHTS, SETTING_WEIGHTS, refineVisibilityRole } from './sem
 import { EQUIPMENT_WEIGHTS, EQUIPMENT_TAGS, refineEquipmentRole } from './semantic-vectors-equipment';
 import { BODY_WEIGHTS } from './semantic-vectors-body';
 import { MANUAL_WEIGHTS, ORAL_WEIGHTS, PENETRATION_WEIGHTS, POSITION_WEIGHTS, refinePhysicalRole } from './semantic-vectors-physical';
+import { POWER_WEIGHTS, ORGASM_WEIGHTS, PSYCHOLOGICAL_WEIGHTS, refineDynamicRole } from './semantic-vectors-dynamics';
 
 type Practice = (typeof CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices)[number];
 type Role = Practice['roles'][number];
@@ -45,7 +46,8 @@ function roleDirection(role: Role): number {
 export function explicitPracticeWeights(practiceId: string): SemanticRoleDefinition['weights'] | undefined {
   return AFFECTION.get(practiceId)?.weights ?? STYLE_WEIGHTS[practiceId] ?? APPEARANCE_WEIGHTS[practiceId] ?? GROUP_WEIGHTS[practiceId] ?? FLUID_EDITORIAL[practiceId]?.weights
     ?? VISIBILITY_WEIGHTS[practiceId] ?? SETTING_WEIGHTS[practiceId] ?? EQUIPMENT_WEIGHTS[practiceId] ?? BODY_WEIGHTS[practiceId]
-    ?? MANUAL_WEIGHTS[practiceId] ?? ORAL_WEIGHTS[practiceId] ?? PENETRATION_WEIGHTS[practiceId] ?? POSITION_WEIGHTS[practiceId];
+    ?? MANUAL_WEIGHTS[practiceId] ?? ORAL_WEIGHTS[practiceId] ?? PENETRATION_WEIGHTS[practiceId] ?? POSITION_WEIGHTS[practiceId]
+    ?? POWER_WEIGHTS[practiceId] ?? ORGASM_WEIGHTS[practiceId] ?? PSYCHOLOGICAL_WEIGHTS[practiceId];
 }
 
 function deriveWeights(practice: Practice, role: Role, signals: Signals): Weights {
@@ -57,6 +59,7 @@ function deriveWeights(practice: Practice, role: Role, signals: Signals): Weight
     if (practice.categoryId === 'exhibitionism') refineVisibilityRole(practice.id, role.id, weights);
     if (practice.categoryId === 'toys' || practice.categoryId === 'sexual-accessories') refineEquipmentRole(practice.id, role.id, weights);
     if (['manual-masturbation', 'oral', 'penetration', 'sexual-positions'].includes(practice.categoryId)) refinePhysicalRole(practice.id, role.id, weights);
+    if (['power', 'orgasm-control', 'psychological'].includes(practice.categoryId)) refineDynamicRole(practice.id, role.id, role.perspective, weights);
     // Preserve the distinction between an explicitly absent feature and an unknown feature.
     if (practice.categoryId === 'affection-intimacy') { weights.control = 0; weights.hierarchy = 0; }
     return weights;

@@ -11,7 +11,7 @@ describe('complete vector catalogue and live analysis', () => {
   it('replaces legacy signals for the explicitly calibrated categories', () => {
     const categories = new Set(['affection-intimacy', 'sexual-style', 'clothing-appearance', 'groups', 'fluids',
       'exhibitionism', 'places-settings', 'toys', 'sexual-accessories', 'body-fetishes',
-      'manual-masturbation', 'oral', 'penetration', 'sexual-positions']);
+      'manual-masturbation', 'oral', 'penetration', 'sexual-positions', 'power', 'orgasm-control', 'psychological']);
     const practices = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.filter(p => categories.has(p.categoryId));
     const reviewed = practices.filter(p => explicitPracticeWeights(p.id) !== undefined);
     expect(practices.filter(p => !explicitPracticeWeights(p.id)).map(p => p.id)).toEqual([]);
@@ -111,6 +111,18 @@ describe('complete vector catalogue and live analysis', () => {
     expect(defs.find(d => d.practiceId === 'slow-penetration')?.weights.pace).toBe(-1);
     expect(defs.find(d => d.practiceId === 'sixty-nine')?.weights.reciprocity).toBe(1);
     expect(defs.find(d => d.practiceId === 'solo-masturbation')?.weights['self-exploration']).toBe(1);
+  });
+
+  it('separates deliberate service, positive valuation and hierarchical control', () => {
+    const defs = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
+    expect(defs.find(d => d.practiceId === 'domination' && d.roleId === 'dominant')?.weights.control).toBe(1);
+    expect(defs.find(d => d.practiceId === 'domination' && d.roleId === 'submissive')?.weights.control).toBe(-1);
+    expect(defs.find(d => d.practiceId === 'sexual-service' && d.roleId === 'provide-sexual-service')?.weights)
+      .toMatchObject({ service: 1, control: -0.75 });
+    expect(defs.find(d => d.practiceId === 'sexual-service' && d.roleId === 'receive-sexual-service')?.weights)
+      .toMatchObject({ service: -1, control: 0.75 });
+    expect(defs.find(d => d.practiceId === 'praise-kink')?.weights).toMatchObject({ valuation: 1, affectivity: 0.75 });
+    expect(defs.find(d => d.practiceId === 'multiple-orgasms')?.weights.control).toBeUndefined();
   });
 
   it('distinguishes service, authority, initiative and compersion by actual role', () => {
