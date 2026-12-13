@@ -43,3 +43,5 @@ Corrected the ingestion actor mappings against the final catalogue roles (`self-
 
 
 The next explicit editorial batch covers visibility/media, settings, equipment/accessories and body focus. It separates private recording from public visibility, use of equipment from power exchange, and body-area preference from inferred specialization. Prerequisite references now use the current general/specialized IDs rather than retired variants. The regression fixture exercises a current scoped vibrator specialization, and checks that the unrelated target site is not corrected.
+
+The physical activity batch provides explicit vectors for manual, oral, penetration and position categories. Physicality, rhythm, intensity, sensory focus and reciprocity describe the practice; agency in a physical role does not automatically imply a power relation. All category coverage is asserted against the final catalogue rather than historical seed IDs.

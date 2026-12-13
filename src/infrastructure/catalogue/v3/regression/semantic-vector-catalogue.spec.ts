@@ -10,7 +10,8 @@ import { CATALOGUE_V3_SEMANTIC_DEFINITIONS, CATALOGUE_V3_VECTOR_SOURCE, explicit
 describe('complete vector catalogue and live analysis', () => {
   it('replaces legacy signals for the explicitly calibrated categories', () => {
     const categories = new Set(['affection-intimacy', 'sexual-style', 'clothing-appearance', 'groups', 'fluids',
-      'exhibitionism', 'places-settings', 'toys', 'sexual-accessories', 'body-fetishes']);
+      'exhibitionism', 'places-settings', 'toys', 'sexual-accessories', 'body-fetishes',
+      'manual-masturbation', 'oral', 'penetration', 'sexual-positions']);
     const practices = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.filter(p => categories.has(p.categoryId));
     const reviewed = practices.filter(p => explicitPracticeWeights(p.id) !== undefined);
     expect(practices.filter(p => !explicitPracticeWeights(p.id)).map(p => p.id)).toEqual([]);
@@ -95,6 +96,18 @@ describe('complete vector catalogue and live analysis', () => {
     expect(defs.find(d => d.practiceId === 'vibrator' && d.roleId === 'use-on-partner')?.weights.control).toBeUndefined();
     expect(defs.find(d => d.practiceId === 'feet')?.weights).toEqual({ focus: 1 });
     expect(defs.find(d => d.practiceId === 'sex-in-hotel')?.weights.publicity).toBeUndefined();
+  });
+
+  it('does not equate physical activity with authority', () => {
+    const defs = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
+    for (const id of ['missionary', 'cowgirl', 'doggy-style', 'fellatio', 'handjob']) {
+      const roles = defs.filter(d => d.practiceId === id);
+      expect(roles.length, id).toBeGreaterThan(0);
+      expect(roles.every(d => !d.weights.control && !d.weights.hierarchy), id).toBe(true);
+    }
+    expect(defs.find(d => d.practiceId === 'slow-penetration')?.weights.pace).toBe(-1);
+    expect(defs.find(d => d.practiceId === 'sixty-nine')?.weights.reciprocity).toBe(1);
+    expect(defs.find(d => d.practiceId === 'solo-masturbation')?.weights['self-exploration']).toBe(1);
   });
 
   it('distinguishes service, authority, initiative and compersion by actual role', () => {
