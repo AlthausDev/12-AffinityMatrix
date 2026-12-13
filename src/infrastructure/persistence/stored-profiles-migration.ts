@@ -20,7 +20,16 @@ export abstract class ProfileStoreMigration {
     return this.isRecord(value) && value['version'] === this.fromVersion;
   }
 
-  abstract migrate(value: unknown): unknown;
+  /** One envelope traversal; each historical migration owns only its profile transformation. */
+  migrate(value: unknown): unknown {
+    if (!this.isRecord(value) || !Array.isArray(value['profiles'])) return value;
+    return {
+      version: this.toVersion,
+      profiles: value['profiles'].map((profile) => this.migrateProfile(profile)),
+    };
+  }
+
+  protected abstract migrateProfile(value: unknown): unknown;
 
   protected isRecord(value: unknown): value is Record<string, unknown> {
     return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -30,15 +39,7 @@ export abstract class ProfileStoreMigration {
 export class ProfilesV1ToV2Migration extends ProfileStoreMigration {
   constructor() { super(1, 2); }
 
-  override migrate(value: unknown): unknown {
-    if (!this.isRecord(value) || !Array.isArray(value['profiles'])) return value;
-    return {
-      version: this.toVersion,
-      profiles: value['profiles'].map((profile) => this.migrateProfile(profile)),
-    };
-  }
-
-  private migrateProfile(value: unknown): unknown {
+  protected override migrateProfile(value: unknown): unknown {
     if (!this.isRecord(value) || !this.isRecord(value['metadata'])) return value;
 
     const legacyMetadata = value['metadata'];
@@ -62,15 +63,7 @@ export class ProfilesV1ToV2Migration extends ProfileStoreMigration {
 export class ProfilesV2ToV3Migration extends ProfileStoreMigration {
   constructor() { super(2, 3); }
 
-  override migrate(value: unknown): unknown {
-    if (!this.isRecord(value) || !Array.isArray(value['profiles'])) return value;
-    return {
-      version: this.toVersion,
-      profiles: value['profiles'].map((profile) => this.migrateProfile(profile)),
-    };
-  }
-
-  private migrateProfile(value: unknown): unknown {
+  protected override migrateProfile(value: unknown): unknown {
     if (!this.isRecord(value)) return value;
     return {
       ...value,
@@ -89,16 +82,10 @@ export class ProfilesV2ToV3Migration extends ProfileStoreMigration {
 export class ProfilesV3ToV4Migration extends ProfileStoreMigration {
   constructor() { super(3, 4); }
 
-  override migrate(value: unknown): unknown {
-    if (!this.isRecord(value) || !Array.isArray(value['profiles'])) return value;
-    return {
-      version: this.toVersion,
-      profiles: value['profiles'].map((profile) =>
-        this.isRecord(profile)
-          ? { ...profile, schemaVersion: PROFILE_SCHEMA_VERSION_V4 }
-          : profile,
-      ),
-    };
+  protected override migrateProfile(value: unknown): unknown {
+    return this.isRecord(value)
+      ? { ...value, schemaVersion: PROFILE_SCHEMA_VERSION_V4 }
+      : value;
   }
 }
 
@@ -109,15 +96,7 @@ export class ProfilesV3ToV4Migration extends ProfileStoreMigration {
 export class ProfilesV4ToV5Migration extends ProfileStoreMigration {
   constructor() { super(4, 5); }
 
-  override migrate(value: unknown): unknown {
-    if (!this.isRecord(value) || !Array.isArray(value['profiles'])) return value;
-    return {
-      version: this.toVersion,
-      profiles: value['profiles'].map((profile) => this.migrateProfile(profile)),
-    };
-  }
-
-  private migrateProfile(value: unknown): unknown {
+  protected override migrateProfile(value: unknown): unknown {
     if (!this.isRecord(value)) return value;
     return {
       ...value,
@@ -144,21 +123,15 @@ export class ProfilesV4ToV5Migration extends ProfileStoreMigration {
 export class ProfilesV5ToV6Migration extends ProfileStoreMigration {
   constructor() { super(5, 6); }
 
-  override migrate(value: unknown): unknown {
-    if (!this.isRecord(value) || !Array.isArray(value['profiles'])) return value;
-    return {
-      version: this.toVersion,
-      profiles: value['profiles'].map((profile) =>
-        this.isRecord(profile)
-          ? {
-              ...profile,
-              schemaVersion: PROFILE_SCHEMA_VERSION_V6,
-              catalogueVersion: CATALOGUE_VERSION_V3,
-              answers: {},
-            }
-          : profile,
-      ),
-    };
+  protected override migrateProfile(value: unknown): unknown {
+    return this.isRecord(value)
+      ? {
+          ...value,
+          schemaVersion: PROFILE_SCHEMA_VERSION_V6,
+          catalogueVersion: CATALOGUE_VERSION_V3,
+          answers: {},
+        }
+      : value;
   }
 }
 

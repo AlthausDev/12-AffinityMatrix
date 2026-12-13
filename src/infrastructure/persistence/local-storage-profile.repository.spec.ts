@@ -152,6 +152,51 @@ describe('LocalStorageProfileRepository', () => {
     await expect(new LocalStorageProfileRepository(duplicate).findAll()).rejects.toBeInstanceOf(ProfileStorageError);
   });
 
+  it('never removes legacy data if writing the migrated store fails', async () => {
+    class WriteFailureStorage extends MemoryStorage {
+      override setItem(key: string, value: string): void {
+        if (key === DEFAULT_PROFILE_STORAGE_KEY) throw new Error('quota exceeded');
+        super.setItem(key, value);
+      }
+    }
+    const storage = new WriteFailureStorage();
+    const raw = JSON.stringify({ version: 6, profiles: [profile('one', 'Legacy')] });
+    storage.setItem('profiles.v1', raw);
+    await expect(new LocalStorageProfileRepository(storage).findAll()).rejects.toBeInstanceOf(ProfileStorageError);
+    expect(storage.getItem('profiles.v1')).toBe(raw);
+    expect(storage.getItem(DEFAULT_PROFILE_STORAGE_KEY)).toBeNull();
+  });
+
+  it('keeps the successful copy when legacy cleanup fails', async () => {
+    class CleanupFailureStorage extends MemoryStorage {
+      override removeItem(): void { throw new Error('cleanup denied'); }
+    }
+    const storage = new CleanupFailureStorage();
+    const raw = JSON.stringify({ version: 6, profiles: [profile('one', 'Legacy')] });
+    storage.setItem('profiles.v1', raw);
+    const repository = new LocalStorageProfileRepository(storage);
+    await expect(repository.findAll()).rejects.toBeInstanceOf(ProfileStorageError);
+    expect(storage.getItem('profiles.v1')).toBe(raw);
+    expect(storage.getItem(DEFAULT_PROFILE_STORAGE_KEY)).toBe(raw);
+    await expect(repository.findById('one')).resolves.toEqual(profile('one', 'Legacy'));
+  });
+
+  it('prefers the current store and does not silently fall back on corrupted current data', async () => {
+    const storage = new MemoryStorage();
+    const legacy = JSON.stringify({ version: 6, profiles: [profile('legacy', 'Legacy')] });
+    const current = JSON.stringify({ version: 6, profiles: [profile('current', 'Current')] });
+    storage.setItem('profiles.v1', legacy);
+    storage.setItem(DEFAULT_PROFILE_STORAGE_KEY, current);
+    const repository = new LocalStorageProfileRepository(storage);
+    await expect(repository.findAll()).resolves.toEqual([profile('current', 'Current')]);
+    expect(storage.getItem(DEFAULT_PROFILE_STORAGE_KEY)).toBe(current);
+    expect(storage.getItem('profiles.v1')).toBe(legacy);
+    storage.setItem(DEFAULT_PROFILE_STORAGE_KEY, '{broken');
+    await expect(repository.findAll()).rejects.toBeInstanceOf(ProfileStorageError);
+    expect(storage.getItem(DEFAULT_PROFILE_STORAGE_KEY)).toBe('{broken');
+    expect(storage.getItem('profiles.v1')).toBe(legacy);
+  });
+
   it('runs full domain validation before accepting locally stored profiles', async () => {
     const storage = new MemoryStorage();
     storage.setItem(DEFAULT_PROFILE_STORAGE_KEY, JSON.stringify({

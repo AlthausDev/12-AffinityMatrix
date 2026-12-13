@@ -17,7 +17,7 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 
 ## Current increment
 
-- [0.4.2 application refactoring scope](application-refactor-0.4.2.md)
+- [0.4.3 infrastructure refactoring](infrastructure-refactor-0.4.3.md)
 
 ## Versioned review evidence
 
@@ -27,5 +27,6 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 - [Catalogue inventory and semantic audit](catalogue-audit-0.4.md)
 - [Quality controls and initial metrics](quality-controls-0.4.md)
 - [0.4.1 domain refactor and second review](domain-refactor-0.4.1.md)
+- [0.4.2 application and semantic/dashboard review](application-refactor-0.4.2.md)
 
 For the current local quality gate run `npm run verify`. No historical audit is rewritten solely to make its recorded evidence look current.
