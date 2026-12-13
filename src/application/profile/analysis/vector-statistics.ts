@@ -57,6 +57,9 @@ export interface DimensionResult extends WeightedResult {
   readonly coverage: number | null;
   readonly necessity: number | null;
   readonly contrastEvidenceCount: number;
+  readonly necessityProvisional: boolean;
+  /** Dispersion-derived selectivity (0..100); not a measure of consent. */
+  readonly selectivity: number | null;
 }
 
 /** Keep the global signed score; a particular pole can be inspected internally without rebalancing it. */
@@ -89,6 +92,8 @@ export function analyzeDimension(
     coverage: eligible > 0 ? 100 * result.maximum / eligible : null,
     necessity,
     contrastEvidenceCount: contrast.evidenceCount,
+    necessityProvisional: contrast.evidenceCount === 0,
+    selectivity: result.dispersion === null ? null : 200 * result.dispersion,
   };
 }
 

@@ -60,7 +60,8 @@ export function buildVectorDashboardInsights(
         .map(entry => entry.answer.practiceId))].sort(),
       weightedEvidence: result.maximum,
     }];
-  }).sort((a, b) => b.score - a.score || b.evidenceCount - a.evidenceCount || a.tag.id.localeCompare(b.tag.id));
+  }).sort((a, b) => b.score * Math.min(1, b.evidenceCount / 4) - a.score * Math.min(1, a.evidenceCount / 4)
+    || b.score - a.score || b.evidenceCount - a.evidenceCount || a.tag.id.localeCompare(b.tag.id));
 }
 
 /** A row contributes once to a theme, even if several display labels describe it. */

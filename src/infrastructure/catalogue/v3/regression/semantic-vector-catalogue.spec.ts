@@ -8,6 +8,19 @@ import { CURRENT_CATALOGUE_SNAPSHOT } from '../catalogue';
 import { CATALOGUE_V3_SEMANTIC_DEFINITIONS, CATALOGUE_V3_VECTOR_SOURCE } from '../insights/semantic-vectors';
 
 describe('complete vector catalogue and live analysis', () => {
+  it('distinguishes service, authority, initiative and compersion by actual role', () => {
+    const definitions = CATALOGUE_V3_SEMANTIC_DEFINITIONS;
+    const provider = definitions.find(d => d.roleId === 'provide-service');
+    const recipient = definitions.find(d => d.roleId === 'receive-service' && d.practiceId === provider?.practiceId);
+    expect(provider?.weights).toMatchObject({ service: 1, control: -0.75 });
+    expect(recipient?.weights).toMatchObject({ service: -1, control: 0.75 });
+    expect(definitions.find(d => d.roleId === 'lead')?.weights).toMatchObject({ control: 1, initiative: 0.75 });
+    expect(definitions.find(d => d.roleId === 'follow')?.weights).toMatchObject({ control: -1, initiative: -0.75 });
+    expect(definitions.find(d => d.practiceId === 'erotic-compersion' && d.roleId === 'experience-compersion')?.weights)
+      .toMatchObject({ compersion: 1, exposure: 0, valuation: 0 });
+    expect(definitions.filter(d => d.contrasts?.includes('intimacy')).every(d => d.practiceId === 'anonymous-group-scene')).toBe(true);
+    expect(definitions.filter(d => d.practiceId === 'kissing').every(d => d.weights.control === 0)).toBe(true);
+  });
   it('covers every actual practice and role with valid 49-coordinate vectors', () => {
     const practices = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices;
     const keys = practices.flatMap(p => p.roles.map(r => createAnswerKey(p.id, r.id)));

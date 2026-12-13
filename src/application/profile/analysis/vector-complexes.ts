@@ -5,7 +5,7 @@ import { Coordinate, analyzeDimension, analyzeInteraction } from './vector-stati
 interface Component {
   readonly coordinate: Coordinate;
   readonly with?: Coordinate;
-  readonly measure?: 'necessity' | 'amplitude' | 'concentration';
+  readonly measure?: 'necessity' | 'amplitude' | 'selectivity';
   readonly weight: number;
 }
 
@@ -27,7 +27,7 @@ const DEFINITIONS: readonly Definition[] = [
   { id: 'ceremonial', components: [c('rituality'), c('symbolism', 0.75), c('structure', 0.75, 1)] },
   { id: 'romantic', components: [c('affectivity'), c('intimacy'), c('seduction', 0.75)] },
   { id: 'sensual', components: [c('sensuality'), c('pace', 0.5, -1), c('aesthetics', 0.5)] },
-  { id: 'specialized', components: [c('focus'), c('singularity', 0.75), { ...c('focus', 0.75), measure: 'concentration' }] },
+  { id: 'specialized', components: [c('focus'), c('singularity', 0.75), { ...c('focus', 0.75), measure: 'selectivity' }] },
   { id: 'surrealist', components: [c('unreality'), c('transformation', 0.75), c('immersion', 0.75)] },
   { id: 'dominant', components: [c('control', 1, 1), c('hierarchy', 0.75), c('initiative', 0.5, 1)] },
   { id: 'submissive', components: [c('control', 1, -1), c('hierarchy', 0.75), c('service', 0.5, 1)] },
@@ -49,7 +49,7 @@ export function buildVectorComplexes(projection: VectorProjection): readonly Vec
       const value = component.with ? analyzeInteraction(projection.evidence, component.coordinate, component.with).score
         : component.measure === 'necessity' ? result.necessity
         : component.measure === 'amplitude' ? result.amplitude
-        : component.measure === 'concentration' ? (result.amplitude === null ? null : 100 - result.amplitude)
+        : component.measure === 'selectivity' ? result.selectivity
         : result.score;
       return { value, weight: component.weight };
     });

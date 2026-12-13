@@ -2,6 +2,7 @@ import { SemanticRoleDefinition, SemanticVectorSource } from '../../../../applic
 import { CURRENT_CATALOGUE_SNAPSHOT } from '../catalogue';
 import { CATALOGUE_V3_PRACTICE_INSIGHTS } from './insights';
 import { AFFECTION_SEMANTIC_DEFINITIONS } from './semantic-vectors-affection';
+import { refineSemanticWeights, explicitContrasts } from './semantic-vector-calibration';
 
 type Practice = (typeof CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices)[number];
 type Role = Practice['roles'][number];
@@ -164,6 +165,7 @@ function deriveWeights(practice: Practice, role: Role, signals: Signals): Weight
     magnitude(weights, 'intensity', 0.75);
     if (role.perspective === 'receptive') magnitude(weights, 'vulnerability', 0.75);
   }
+  refineSemanticWeights(practice, role, weights);
   // Familiarity or plural participation are distinct from a need for a private dyad.
   // Optional or fictional circumstances do not establish an opposite preference.
   if (weights.control) magnitude(weights, 'hierarchy', Math.abs(weights.control));
@@ -200,11 +202,7 @@ function requirements(practice: Practice, role: Role): NonNullable<SemanticRoleD
 function definition(practice: Practice, role: Role): SemanticRoleDefinition {
   const signals = LEGACY.get(practice.id) ?? {};
   const weights = deriveWeights(practice, role, signals);
-  const contrasts: Dimension[] = [];
-  if (practice.categoryId === 'groups' && (weights.plurality ?? 0) >= 0.75) contrasts.push('intimacy', 'exclusivity');
-  if (practice.id === 'solo-masturbation') contrasts.push('reciprocity');
-  if (practice.id === 'quickies') contrasts.push('seduction');
-  if (practice.id === 'strangers-roleplay') contrasts.push('familiarity');
+  const contrasts = explicitContrasts(practice.id);
   return {
     practiceId: practice.id, roleId: role.id, weights, tags: sharedTags(practice),
     requires: requirements(practice, role), contrasts,
