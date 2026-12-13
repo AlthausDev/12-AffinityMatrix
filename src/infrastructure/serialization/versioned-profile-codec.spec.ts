@@ -66,6 +66,39 @@ describe('VersionedProfileCodeCodec', () => {
     expect('settings' in decoded).toBe(false);
   });
 
+  it('keeps the byte-for-byte P6 format and exact length boundary', () => {
+    const profile = sampleProfile();
+    const expected = legacyCode('P6', {
+      formatVersion: 6, profileSchemaVersion: 6, catalogueVersion: 3,
+      metadata: { alias: 'Ána ✓' }, answers: profile.answers,
+    });
+    expect(codec.encode(profile)).toBe(expected);
+    const exact = new VersionedProfileCodeCodec(new ProfilePayloadDecoderRegistry(), expected.length);
+    expect(exact.encode(profile)).toBe(expected);
+    expect(exact.decode('  ' + expected + '  ')).toEqual(codec.decode(expected));
+    const short = new VersionedProfileCodeCodec(new ProfilePayloadDecoderRegistry(), expected.length - 1);
+    expect(() => short.decode(expected)).toThrow(ProfileCodeError);
+    expect(() => short.encode(profile)).toThrow(ProfileCodeError);
+  });
+
+  it('keeps error precedence and accepts uppercase checksum text', () => {
+    const code = codec.encode(sampleProfile());
+    const parts = code.split('.');
+    expect(codec.decode(parts.slice(0, 2).join('.') + '.' + parts[2]?.toUpperCase())).toEqual(codec.decode(code));
+    expect(() => codec.decode('P99.invalid.bad')).toThrow('unsupported format');
+    expect(() => codec.decode('P6.invalid.bad')).toThrow('corrupted');
+    expect(() => codec.decode('P6.!.')).toThrow('corrupted');
+    expect(() => codec.decode('P6.!.' + checksum('!'))).toThrow('payload cannot be decoded');
+    expect(() => codec.encode({ ...sampleProfile(), revision: -1 })).toThrow('local profile cannot be exported');
+  });
+
+  it('preserves legacy format-specific allowed keys and required P1 filter metadata', () => {
+    const old = { formatVersion: 2, profileSchemaVersion: 2, metadata: { alias: 'Legacy' }, answers: {} };
+    expect(() => codec.decode(legacyCode('P2', { ...old, catalogueVersion: 1 }))).toThrow('unsupported property catalogueVersion');
+    expect(() => codec.decode(legacyCode('P1', { ...old, formatVersion: 1, profileSchemaVersion: 1 }))).toThrow('invalid filter metadata');
+    expect(() => codec.decode(legacyCode('P2', { ...old, metadata: { sex: 'invalid' } }))).toThrow('unsupported sex value');
+  });
+
   it('rejects corrupted codes using the checksum', () => {
     const code = codec.encode(sampleProfile());
     const corrupted = `${code.slice(0, -1)}${code.endsWith('0') ? '1' : '0'}`;
@@ -161,7 +194,7 @@ describe('VersionedProfileCodeCodec', () => {
   });
 });
 
-function legacyCode(prefix: 'P1' | 'P2' | 'P3' | 'P4' | 'P5', value: unknown): string {
+function legacyCode(prefix: 'P1' | 'P2' | 'P3' | 'P4' | 'P5' | 'P6', value: unknown): string {
   const json = JSON.stringify(value);
   const bytes = new TextEncoder().encode(json);
   const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');

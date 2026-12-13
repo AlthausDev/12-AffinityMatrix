@@ -37,12 +37,20 @@ export class CurrentProfilePayloadDecoder extends ProfilePayloadDecoder {
 abstract class DiscardingLegacyProfilePayloadDecoder extends ProfilePayloadDecoder {
   abstract readonly formatVersion: number;
   abstract readonly profileSchemaVersion: number;
+  protected readonly includesCatalogueVersion: boolean = true;
+
+  protected migrateMetadata(metadata: unknown): PortableProfile {
+    return migrateLegacyMetadata(metadata, `Legacy ${this.prefix}`);
+  }
 
   override decode(value: unknown): PortableProfile {
     if (!isRecord(value)) {
       throw new ProfilePayloadDecodeError(`Legacy ${this.prefix} portable profile must be an object.`);
     }
-    assertAllowedKeys(value, ['formatVersion', 'profileSchemaVersion', 'catalogueVersion', 'metadata', 'answers']);
+    assertAllowedKeys(value, [
+      'formatVersion', 'profileSchemaVersion',
+      ...(this.includesCatalogueVersion ? ['catalogueVersion'] : []), 'metadata', 'answers',
+    ]);
     if (
       value['formatVersion'] !== this.formatVersion ||
       value['profileSchemaVersion'] !== this.profileSchemaVersion
@@ -50,7 +58,7 @@ abstract class DiscardingLegacyProfilePayloadDecoder extends ProfilePayloadDecod
       throw new ProfilePayloadDecodeError(`The legacy ${this.prefix} profile code uses an unsupported version.`);
     }
 
-    return migrateLegacyMetadata(value['metadata'], `Legacy ${this.prefix}`);
+    return this.migrateMetadata(value['metadata']);
   }
 }
 
@@ -72,30 +80,20 @@ export class LegacyProfilePayloadV3Decoder extends DiscardingLegacyProfilePayloa
   readonly profileSchemaVersion = 3;
 }
 
-export class LegacyProfilePayloadV2Decoder extends ProfilePayloadDecoder {
+export class LegacyProfilePayloadV2Decoder extends DiscardingLegacyProfilePayloadDecoder {
   readonly prefix = LEGACY_PROFILE_CODE_PREFIX_V2;
-
-  override decode(value: unknown): PortableProfile {
-    if (!isRecord(value)) throw new ProfilePayloadDecodeError('Legacy P2 portable profile must be an object.');
-    assertAllowedKeys(value, ['formatVersion', 'profileSchemaVersion', 'metadata', 'answers']);
-    if (value['formatVersion'] !== 2 || value['profileSchemaVersion'] !== 2) {
-      throw new ProfilePayloadDecodeError('The legacy P2 profile code uses an unsupported version.');
-    }
-    return migrateLegacyMetadata(value['metadata'], 'Legacy P2');
-  }
+  readonly formatVersion = 2;
+  readonly profileSchemaVersion = 2;
+  protected override readonly includesCatalogueVersion = false;
 }
 
-export class LegacyProfilePayloadV1Decoder extends ProfilePayloadDecoder {
+export class LegacyProfilePayloadV1Decoder extends DiscardingLegacyProfilePayloadDecoder {
   readonly prefix = LEGACY_PROFILE_CODE_PREFIX_V1;
+  readonly formatVersion = 1;
+  readonly profileSchemaVersion = 1;
+  protected override readonly includesCatalogueVersion = false;
 
-  override decode(value: unknown): PortableProfile {
-    if (!isRecord(value)) throw new ProfilePayloadDecodeError('Legacy P1 portable profile must be an object.');
-    assertAllowedKeys(value, ['formatVersion', 'profileSchemaVersion', 'metadata', 'answers']);
-    if (value['formatVersion'] !== 1 || value['profileSchemaVersion'] !== 1) {
-      throw new ProfilePayloadDecodeError('The legacy P1 profile code uses an unsupported version.');
-    }
-
-    const legacyMetadata = value['metadata'];
+  protected override migrateMetadata(legacyMetadata: unknown): PortableProfile {
     if (!isRecord(legacyMetadata)) {
       throw new ProfilePayloadDecodeError('The legacy P1 profile code contains invalid metadata.');
     }
@@ -108,7 +106,7 @@ export class LegacyProfilePayloadV1Decoder extends ProfilePayloadDecoder {
     for (const key of ['alias', 'sex', 'orientation'] as const) {
       if (legacyMetadata[key] !== undefined) metadata[key] = legacyMetadata[key];
     }
-    return migrateLegacyMetadata(metadata, 'Legacy P1');
+    return super.migrateMetadata(metadata);
   }
 }
 
@@ -159,10 +157,10 @@ function migrateLegacyMetadata(metadata: unknown, sourceName: string): PortableP
   if (alias !== undefined && typeof alias !== 'string') {
     throw new ProfilePayloadDecodeError(`${sourceName} profile code contains an invalid alias.`);
   }
-  if (sex !== undefined && !SEX_VALUES.includes(sex as (typeof SEX_VALUES)[number])) {
+  if (sex !== undefined && !SEX_VALUES.some(value => value === sex)) {
     throw new ProfilePayloadDecodeError(`${sourceName} profile code contains an unsupported sex value.`);
   }
-  if (orientation !== undefined && !ORIENTATION_VALUES.includes(orientation as (typeof ORIENTATION_VALUES)[number])) {
+  if (orientation !== undefined && !ORIENTATION_VALUES.some(value => value === orientation)) {
     throw new ProfilePayloadDecodeError(`${sourceName} profile code contains an unsupported orientation value.`);
   }
 

@@ -68,7 +68,5 @@
   "src/infrastructure/persistence/stored-profiles.validator.ts -> src/domain/shared/validator.ts",
   "src/infrastructure/serialization/profile-payload-decoder.ts -> src/domain/catalogue/models/catalogue-version.ts",
   "src/infrastructure/serialization/profile-payload-decoder.ts -> src/domain/profile/models/profile-metadata.ts",
-  "src/infrastructure/serialization/versioned-profile-codec.ts -> src/domain/profile/models/profile.ts",
-  "src/infrastructure/serialization/versioned-profile-codec.ts -> src/domain/profile/validation/profile.validator.ts",
-  "src/infrastructure/serialization/versioned-profile-codec.ts -> src/domain/shared/validator.ts"
+  "src/infrastructure/serialization/versioned-profile-codec.ts -> src/domain/profile/models/profile.ts"
 ]
