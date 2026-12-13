@@ -46,7 +46,8 @@ export const DIMENSION_INTEREST_LABELS: Readonly<Partial<Record<Dimension, Copy>
 };
 
 export function unipolarDimensionReading(entry: DimensionResult, es: boolean): string {
-  const score = Math.round(entry.score ?? 0);
+  const score = entry.score;
+  if (score === null) return es ? 'Sin datos' : 'No data';
   if (score === 0) return es ? 'Sin interés positivo' : 'No positive interest';
   const label = DIMENSION_INTEREST_LABELS[entry.dimension];
   if (!label) throw new Error('Missing unipolar dimension reading: ' + entry.dimension);

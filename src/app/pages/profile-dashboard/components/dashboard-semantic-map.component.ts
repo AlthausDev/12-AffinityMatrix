@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { AnalysisProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-service.token';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, orderDimensionsBySimilarity, remainingDimensions, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints, resolveMetricPoint } from '../analysis/semantic-presentation';
+import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, dimensionEvidenceNote, relativeEvidenceNote, selectDimensionHighlights, orderDimensionsBySimilarity, remainingDimensions, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints, resolveMetricPoint } from '../analysis/semantic-presentation';
 import { TranslationService } from '../../../i18n/translation.service';
 import { PointerGlowDirective } from '../../../shared/ui/pointer-glow.directive';
 import {
@@ -29,8 +29,8 @@ import {
               <div>
                 <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.coordinates') }}</p>
                 <p>{{ text(
-                  'El centro indica afinidades similares.',
-                  'The center indicates similar affinities.'
+                  'El centro indica afinidades similares cuando hay respuestas comparables e interés positivo.',
+                  'The center indicates similar affinities when comparable answers and positive interest are present.'
                 ) }}</p>
               </div>
             </header>
@@ -95,6 +95,9 @@ import {
                   </div>
                   <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
                   <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
+                  @if (coordinateEvidenceNote(entry); as note) {
+                    <small class="muted">{{ note }}</small>
+                  }
                   <footer class="semantic-highlight-footer">
                     <small>{{ evidenceLabel(entry.practiceCount) }}</small>
                     <small>{{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
@@ -118,6 +121,9 @@ import {
                     </div>
                     <span class="semantic-highlight-diagnosis">{{ coordinateReading(entry) }}</span>
                     <p class="semantic-highlight-description">{{ coordinateDescription(entry) }}</p>
+                  @if (coordinateEvidenceNote(entry); as note) {
+                    <small class="muted">{{ note }}</small>
+                  }
                     <footer class="semantic-highlight-footer">
                       <small>{{ evidenceLabel(entry.practiceCount) }}</small>
                       <small>{{ text('Cobertura', 'Coverage') }}: {{ entry.coverage === null ? text('No aplicable', 'Not applicable') : roundedCoverage(entry.coverage) }}</small>
@@ -225,7 +231,7 @@ import {
                 </div>
                 <dl class="semantic-metric-values">
                   <div><dt>{{ text('Cuánto te gusta', 'How much you like it') }}</dt><dd>{{ roundedCoverage(point.affinity) }}</dd></div>
-                  <div><dt>{{ text('Prácticas que te interesan', 'Practices that interest you') }}</dt><dd>{{ roundedCoverage(point.amplitude) }}</dd></div>
+                  <div><dt>{{ text('Amplitud del interés', 'Breadth of interest') }}</dt><dd>{{ roundedCoverage(point.amplitude) }}</dd></div>
                   <div><dt>{{ text('Contraste entre valoraciones', 'Contrast between ratings') }}</dt><dd>{{ roundedCoverage(point.selectivity) }}</dd></div>
                 </dl>
               </div>
@@ -259,7 +265,7 @@ export class DashboardSemanticMapComponent {
   readonly selectedMetricDimension = signal<MetricMapPoint['dimension'] | null>(null);
   readonly activeMetricPoint = computed<MetricMapPoint | null>(() => resolveMetricPoint(this.metricPoints(), this.selectedMetricDimension()));
   readonly metricCharts = [
-    { key: 'amplitude', titleEs: '¿Te interesan muchas prácticas?', titleEn: 'Are you interested in many practices?', labelEs: 'Prácticas que te interesan', labelEn: 'Practices that interest you', descriptionEs: 'Cuanto más arriba, mayor es la variedad de prácticas que te interesan.', descriptionEn: 'Higher points indicate interest in a broader range of practices.' },
+    { key: 'amplitude', titleEs: '¿Qué parte de lo respondido te interesa?', titleEn: 'How much of the answered evidence interests you?', labelEs: 'Amplitud del interés', labelEn: 'Breadth of interest', descriptionEs: 'Arriba, mayor proporción de interés positivo entre tus respuestas, teniendo en cuenta su peso semántico.', descriptionEn: 'Higher points indicate a greater share of positive interest among your answers, weighted by semantic relevance.' },
     { key: 'selectivity', titleEs: '¿Cuánto varían tus gustos según la práctica?', titleEn: 'How much do your preferences vary by practice?', labelEs: 'Contraste entre valoraciones', labelEn: 'Contrast between ratings', descriptionEs: 'Arriba, gustos muy distintos. Abajo, valoraciones similares, sean altas o bajas.', descriptionEn: 'Higher up, ratings differ greatly. Lower down, ratings are similar, whether high or low.' },
   ] as const;
   readonly coordinateMaps = computed(() =>
@@ -279,6 +285,7 @@ export class DashboardSemanticMapComponent {
   coordinateDescription(entry: DimensionResult): string { return dimensionDescription(entry, this.i18n.locale() === 'es'); }
   coordinateScore(entry: DimensionResult): string { return dimensionScoreLabel(entry, this.i18n.locale() === 'es'); }
   coordinateReading(entry: DimensionResult): string { return dimensionReading(entry, this.i18n.locale() === 'es'); }
+  coordinateEvidenceNote(entry: DimensionResult): string | null { return dimensionEvidenceNote(entry, this.i18n.locale() === 'es'); }
   roundedCoverage(value: number): string { return Math.round(value) + '%'; }
 
   canCompare(axis: SemanticAxisDefinition, hasAffinity: boolean): boolean {
@@ -337,9 +344,8 @@ export class DashboardSemanticMapComponent {
   }
 
   relativeAxisSummary(value: number, axis: SemanticAxisDefinition, hasAffinity: boolean): string {
-    return hasAffinity
-      ? this.relativeDiagnosis(value, axis)
-      : this.text('Sin respuestas comparables o sin afinidad positiva', 'No comparable answers or no positive affinity');
+    return relativeEvidenceNote(axis, this.insights(), hasAffinity, this.i18n.locale() === 'es')
+      ?? this.relativeDiagnosis(value, axis);
   }
 
   relativeAxisAriaLabel(value: number, axis: SemanticAxisDefinition, hasAffinity: boolean): string {

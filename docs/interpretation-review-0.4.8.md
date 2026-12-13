@@ -13,3 +13,9 @@ Status: opened from verified 0.4.7.0 integration (`124491d`). The 0.4.7 CI (4917
 ## Exit evidence
 
 Record concrete findings and any corrections, test interpretation and presentation against representative profiles, and require successful CI and quality audit before integration.
+
+## Findings and targeted corrections
+
+The existing dashboard already has all 49 bilingual dimension definitions, per-band authored readings, diverse highlights, two weighted preference maps and ten relative comparisons. Missing results are excluded from highlights and markers. The application preserves the 12 complex results with provisional flags and suppresses their bands when evidence is inadequate; complexes are not currently rendered by this dashboard component. No new complex UI is introduced in this maintenance increment.
+
+Four presentation discrepancies were identified: signed zero with positive interest versus no interest was indistinguishable; a tiny nonzero unipolar score could round to zero and receive a rejection reading; a single distinct practice could produce an unqualified strong reading; and the amplitude map wording implied an unweighted count. Corrected these without changing calculation, selection, layout structure or storage. Relative comparisons now distinguish missing comparable answers from measured zero on both sides. A small contextual note identifies readings based on one distinct practice, without introducing an arbitrary coverage threshold. Near-zero signed values display approximately zero. All new wording is bilingual; the original editorial readings are preserved. Added four focused regression tests. Visual acceptance and CI remain pending.

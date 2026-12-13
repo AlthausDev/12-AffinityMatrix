@@ -97,7 +97,8 @@ export function dimensionScoreLabel(entry: DimensionResult, es: boolean): string
   if (entry.score === null) return es ? 'Sin datos' : 'No data';
   const rounded = Math.round(entry.score);
   const bipolar = !!DIMENSION_COPY[entry.dimension].poles;
-  if (!bipolar) return rounded + '%';
+  if (!bipolar) return entry.score > 0 && rounded === 0 ? '<1%' : rounded + '%';
+  if (rounded === 0 && entry.score !== 0) return '≈0%';
   return (rounded > 0 ? '+' : '') + rounded + '%';
 }
 
@@ -105,8 +106,16 @@ export function dimensionReading(entry: DimensionResult, es: boolean): string {
   if (entry.score === null) return es ? 'Sin datos' : 'No data';
   const poles = DIMENSION_COPY[entry.dimension].poles;
   if (!poles) return unipolarDimensionReading(entry, es);
-  if (Math.round(entry.score) === 0) return es ? 'Sin predominio neto' : 'No net predominance';
+  if (entry.amplitude === 0) return es ? 'Sin interés positivo' : 'No positive interest';
+  if (Math.abs(entry.score) < 0.5) return es ? 'Sin predominio neto' : 'No net predominance';
   return (es ? 'Predomina: ' : 'Leans toward: ') + poles[entry.score < 0 ? 0 : 1][es ? 0 : 1];
+}
+
+/** A single answered practice is valid evidence, but not a broad pattern. */
+export function dimensionEvidenceNote(entry: DimensionResult, es: boolean): string | null {
+  return entry.score !== null && entry.practiceCount === 1
+    ? (es ? 'Lectura inicial: una sola práctica respondida.' : 'Initial reading: only one practice answered.')
+    : null;
 }
 
 /** Presentation-only similarity families. These do not alter any semantic weights. */
@@ -172,6 +181,13 @@ export function hasComparableEvidence(axis: SemanticAxisDefinition, insights: re
 /** A vector-only result (for example familiarity) must not disappear behind the legacy summaries. */
 export function hasSemanticEvidence(dimensions: readonly DimensionResult[], themes: readonly SemanticThemeEntry[]): boolean {
   return dimensions.some(entry => entry.score !== null) || themes.some(entry => entry.evidenceCount > 0);
+}
+
+/** Explain why a relative marker is absent without merging unknown and measured zero. */
+export function relativeEvidenceNote(axis: SemanticAxisDefinition, insights: readonly SemanticInsightEntry[], hasAffinity: boolean, es: boolean): string | null {
+  if (!hasComparableEvidence(axis, insights)) return es ? 'Faltan respuestas comparables' : 'Comparable answers missing';
+  if (!hasAffinity) return es ? 'Sin afinidad positiva en ambos extremos' : 'No positive affinity on either side';
+  return null;
 }
 
 export interface MetricMapPoint {

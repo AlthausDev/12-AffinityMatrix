@@ -2,7 +2,7 @@ import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS } from '../../../../domain/cata
 import { DIMENSION_INTEREST_LABELS } from './semantic-dimension-labels';
 import { DIRECTION_TONE, SUBTLE_DIRECTION_TONE } from './semantic-dimension-direction-tone';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, DIMENSION_COPY, dimensionDescription, orderDimensionsBySimilarity, remainingDimensions, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, resolveMetricPoint } from './semantic-presentation';
+import { affinityLabel, DIMENSION_COPY, dimensionDescription, orderDimensionsBySimilarity, remainingDimensions, dimensionReading, dimensionScoreLabel, dimensionEvidenceNote, relativeEvidenceNote, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, resolveMetricPoint } from './semantic-presentation';
 
 function dimension(dimension: DimensionResult['dimension'], score: number | null): DimensionResult {
   return { dimension, score, points: 0, maximum: 1, evidenceCount: 1, practiceCount: 1, boundaryCount: 0,
@@ -215,5 +215,51 @@ describe('subtle signed readings', () => {
     expect(dimensionDescription(dimension('familiarity', 13), true)).toBe("Compartir el momento con alguien que ya conoces parece gustarte un poquito más.");
     expect(dimensionDescription(dimension('purpose', -15), true)).toBe("Parece gustarte un poquito más disfrutar del momento por sí mismo, aunque la diferencia es pequeña.");
     expect(dimensionDescription(dimension('exclusivity', -39), true)).toBe("La idea de una relación con cierta apertura acordada parece atraerte algo más.");
+  });
+});
+
+
+describe('0.4.8 interpretation boundaries', () => {
+  it('distinguishes positive bipolar balance, rejected poles and absent evidence in both languages', () => {
+    const balanced = { ...dimension('control', 0), amplitude: 100 };
+    const rejected = { ...balanced, amplitude: 0 };
+    const absent = { ...balanced, score: null, amplitude: null };
+    for (const es of [true, false]) {
+      expect(dimensionReading(balanced, es)).toBe(es ? 'Sin predominio neto' : 'No net predominance');
+      expect(dimensionReading(rejected, es)).toBe(es ? 'Sin interés positivo' : 'No positive interest');
+      expect(dimensionReading(absent, es)).toBe(es ? 'Sin datos' : 'No data');
+      expect(dimensionDescription(rejected, es)).not.toBe(dimensionDescription(balanced, es));
+      expect(dimensionDescription(absent, es)).toBe(DIMENSION_COPY.control.description[es ? 0 : 1]);
+    }
+  });
+
+  it('does not present a tiny positive affinity as a rejection when rounded', () => {
+    for (const es of [true, false]) {
+      const tiny = dimension('intimacy', .25);
+      expect(dimensionScoreLabel(tiny, es)).toBe('<1%');
+      expect(dimensionReading(tiny, es)).not.toBe(dimensionReading(dimension('intimacy', 0), es));
+      expect(dimensionDescription(tiny, es)).not.toBe(dimensionDescription(dimension('intimacy', 0), es));
+      for (const score of [-.25, .25]) expect(dimensionScoreLabel(dimension('control', score), es)).toBe('≈0%');
+    }
+  });
+
+  it('marks a single distinct practice as an initial reading, even with multiple answers', () => {
+    const sparse = { ...dimension('intimacy', 100), evidenceCount: 6, practiceCount: 1 };
+    expect(dimensionEvidenceNote(sparse, true)).toContain('una sola práctica');
+    expect(dimensionEvidenceNote(sparse, false)).toContain('only one practice');
+    expect(dimensionEvidenceNote({ ...sparse, practiceCount: 2 }, true)).toBeNull();
+    expect(dimensionEvidenceNote(dimension('intimacy', null), true)).toBeNull();
+  });
+
+  it('distinguishes missing relative evidence from answered zero on both sides', () => {
+    const axis = { lowEn: 'Connection', lowEs: 'Conexión', highEn: 'Exploration', highEs: 'Exploración',
+      lowTags: ['connection'] as const, highTags: ['exploration'] as const };
+    const entry = (id: 'connection' | 'exploration', score: number) => ({
+      tag: { id, en: id, es: id, descriptionEn: id, descriptionEs: id },
+      score, evidenceCount: 1, evidencePracticeIds: ['a'], weightedEvidence: 1,
+    });
+    expect(relativeEvidenceNote(axis, [entry('connection', 0)], false, true)).toBe('Faltan respuestas comparables');
+    expect(relativeEvidenceNote(axis, [entry('connection', 0), entry('exploration', 0)], false, true)).toBe('Sin afinidad positiva en ambos extremos');
+    expect(relativeEvidenceNote(axis, [entry('connection', 90), entry('exploration', 0)], true, false)).toBeNull();
   });
 });

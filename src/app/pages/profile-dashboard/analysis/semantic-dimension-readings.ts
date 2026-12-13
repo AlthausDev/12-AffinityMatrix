@@ -70,12 +70,15 @@ export function describeDimensionPreference(
 ): string {
   const language = es ? 0 : 1;
   if (entry.score === null) return definition[language];
-  const score = Math.round(entry.score);
+  const score = entry.score;
   if (poles) {
     const directions = DIRECTIONS[entry.dimension] ?? poles;
     const negative = directions[0][language].toLocaleLowerCase();
     const positive = directions[1][language].toLocaleLowerCase();
-    if (score === 0) return es
+    if (entry.amplitude === 0) return es
+      ? 'Las respuestas dadas no muestran interés positivo en ninguno de los dos extremos.'
+      : 'The answers given show no positive interest on either side.';
+    if (Math.abs(score) < 0.5) return es
       ? 'Tus respuestas no muestran un predominio neto entre ' + negative + ' y ' + positive + '.'
       : 'Your answers show no net predominance between ' + negative + ' and ' + positive + '.';
     const pole = score < 0 ? 0 : 1;
