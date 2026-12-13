@@ -1,6 +1,6 @@
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS } from '../../../../domain/catalogue/models/semantic-vector';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, DIMENSION_COPY, dimensionReading, dimensionScoreLabel, hasComparableEvidence, selectDimensionHighlights } from './semantic-presentation';
+import { affinityLabel, DIMENSION_COPY, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights } from './semantic-presentation';
 
 function dimension(dimension: DimensionResult['dimension'], score: number | null): DimensionResult {
   return { dimension, score, points: 0, maximum: 1, evidenceCount: 1, practiceCount: 1, boundaryCount: 0,
@@ -32,6 +32,12 @@ describe('semantic presentation', () => {
   it('selects actual coordinates including negative directions but never absent or zero results', () => {
     expect(selectDimensionHighlights([dimension('intimacy', null), dimension('pace', -80),
       dimension('control', 0), dimension('play', 75)]).map(d => d.dimension)).toEqual(['pace', 'play']);
+  });
+
+  it('shows vector-only results and distinguishes measured zero from missing data', () => {
+    expect(hasSemanticEvidence([dimension('exclusivity', 100)], [])).toBe(true);
+    expect(hasSemanticEvidence([dimension('exclusivity', 0)], [])).toBe(true);
+    expect(hasSemanticEvidence([dimension('exclusivity', null)], [])).toBe(false);
   });
 
   it('requires answered evidence from both sides of a comparison', () => {

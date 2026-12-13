@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input } from '@an
 import { AnalysisProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-service.token';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, hasComparableEvidence } from '../analysis/semantic-presentation';
+import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, hasComparableEvidence, hasSemanticEvidence } from '../analysis/semantic-presentation';
 import { TranslationService } from '../../../i18n/translation.service';
 import {
   SemanticAxisDefinition,
@@ -58,9 +58,6 @@ import {
                   <span><b>100%</b> {{ text('Afinidad máxima', 'Maximum affinity') }}</span>
                 </div>
                 <div class="semantic-spectrum" role="img" [attr.aria-label]="themeAriaLabel(entry)">
-                  <span class="semantic-threshold threshold-depends" aria-hidden="true"></span>
-                  <span class="semantic-threshold threshold-curious" aria-hidden="true"></span>
-                  <span class="semantic-threshold threshold-like" aria-hidden="true"></span>
                   @if (entry.evidenceCount > 0) {
                     <span class="semantic-spectrum-marker" [style.left.%]="scorePosition(entry.score)" aria-hidden="true"></span>
                   }
@@ -182,6 +179,7 @@ import {
             </div>
           </div>
 
+          <p class="semantic-highlight-description">{{ text('En las dimensiones con dos direcciones, el signo indica cuál predomina; no indica rechazo. Las demás usan una escala de afinidad del 0 al 100%.', 'For dimensions with two directions, the sign indicates which predominates, not rejection. Other dimensions use an affinity scale from 0 to 100%.') }}</p>
           @if (dimensionHighlights().length > 0) {
             <div class="semantic-highlight-grid">
               @for (entry of dimensionHighlights(); track entry.dimension) {
@@ -246,7 +244,7 @@ export class DashboardSemanticMapComponent {
     this.analysis().coordinateMaps.filter((entry) => entry.evidenceCount >= 3),
   );
   readonly semanticTagCount = computed(() => this.analysis().tagCount);
-  readonly hasEvidence = computed(() => this.themes().some((entry) => entry.evidenceCount > 0));
+  readonly hasEvidence = computed(() => hasSemanticEvidence(this.dimensions(), this.themes()));
 
   themeLabel(entry: SemanticThemeEntry): string {
     return this.i18n.locale() === 'es' ? entry.theme.es : entry.theme.en;
@@ -280,7 +278,7 @@ export class DashboardSemanticMapComponent {
   }
 
   scorePosition(score: number): number {
-    return Math.max(3, Math.min(97, score));
+    return Math.max(0, Math.min(100, score));
   }
 
   coordinateLeft(value: number): number {
@@ -292,10 +290,9 @@ export class DashboardSemanticMapComponent {
   }
 
   relativeDiagnosis(value: number, axis: SemanticAxisDefinition): string {
-    const sensitive = value;
-    const magnitude = Math.abs(sensitive);
-    if (magnitude < 7) return this.text('Muy equilibrado entre ambos lados', 'Very balanced between both sides');
-    const target = this.axisLabel(axis, sensitive < 0 ? 'low' : 'high');
+    const magnitude = Math.abs(value);
+    if (magnitude < 7) return this.text('Puntuaciones similares', 'Similar scores');
+    const target = this.axisLabel(axis, value < 0 ? 'low' : 'high');
     if (magnitude < 22) return this.text(`Ligera inclinación hacia ${target}`, `Slight lean toward ${target}`);
     if (magnitude < 45) return this.text(`Tendencia hacia ${target}`, `Tendency toward ${target}`);
     return this.text(`Tendencia clara hacia ${target}`, `Clear tendency toward ${target}`);

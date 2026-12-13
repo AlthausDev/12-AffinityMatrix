@@ -1,6 +1,6 @@
 import { BIPOLAR_DIMENSIONS, SemanticDimension } from '../../../../domain/catalogue/models/semantic-vector';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { SemanticAxisDefinition, SemanticInsightEntry } from '../../../../application/profile/analysis/semantic-analysis';
+import { SemanticAxisDefinition, SemanticInsightEntry, SemanticThemeEntry } from '../../../../application/profile/analysis/semantic-analysis';
 import { affinityBand } from '../../../../application/profile/analysis/semantic-complex';
 
 type Copy = readonly [es: string, en: string];
@@ -115,4 +115,9 @@ export function selectDimensionHighlights(dimensions: readonly DimensionResult[]
 export function hasComparableEvidence(axis: SemanticAxisDefinition, insights: readonly SemanticInsightEntry[]): boolean {
   const answered = new Set(insights.filter(entry => entry.evidenceCount > 0).map(entry => entry.tag.id));
   return axis.lowTags.some(tag => answered.has(tag)) && axis.highTags.some(tag => answered.has(tag));
+}
+
+/** A vector-only result (for example familiarity) must not disappear behind the legacy summaries. */
+export function hasSemanticEvidence(dimensions: readonly DimensionResult[], themes: readonly SemanticThemeEntry[]): boolean {
+  return dimensions.some(entry => entry.score !== null) || themes.some(entry => entry.evidenceCount > 0);
 }
