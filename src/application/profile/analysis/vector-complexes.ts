@@ -1,6 +1,6 @@
 import { analyzeComplex, affinityBand, AffinityBand } from './semantic-complex';
 import { VectorProjection } from './vector-profile-analysis';
-import { Coordinate, analyzeDimension, analyzeInteraction } from './vector-statistics';
+import { Coordinate, analyzeDimension, analyzeInteraction, coordinateWeight } from './vector-statistics';
 
 interface Component {
   readonly coordinate: Coordinate;
@@ -40,12 +40,27 @@ export interface VectorComplex {
   readonly score: number | null;
   readonly coverage: number | null;
   readonly band: AffinityBand | null;
+  readonly evidenceCount: number;
+  readonly coreEvidenceCount: number;
+  readonly provisional: boolean;
 }
 
 export function buildVectorComplexes(projection: VectorProjection): readonly VectorComplex[] {
   return DEFINITIONS.map(definition => {
+    const practices = new Set<string>();
+    const core = definition.components[0];
+    const corePractices = new Set(projection.evidence.filter(entry => core && coordinateWeight(entry.question, core.coordinate) !== 0)
+      .map(entry => entry.answer.practiceId));
+    let provisionalNecessity = false;
     const components = definition.components.map(component => {
       const result = analyzeDimension(projection.questions, projection.evidence, component.coordinate);
+      for (const entry of projection.evidence) {
+        if (coordinateWeight(entry.question, component.coordinate) !== 0
+          && (!component.with || coordinateWeight(entry.question, component.with) !== 0)) {
+          practices.add(entry.answer.practiceId);
+        }
+      }
+      if (component.measure === 'necessity' && result.necessityProvisional) provisionalNecessity = true;
       const value = component.with ? analyzeInteraction(projection.evidence, component.coordinate, component.with).score
         : component.measure === 'necessity' ? result.necessity
         : component.measure === 'amplitude' ? result.amplitude
@@ -54,6 +69,10 @@ export function buildVectorComplexes(projection: VectorProjection): readonly Vec
       return { value, weight: component.weight };
     });
     const result = analyzeComplex(components);
-    return { id: definition.id, ...result, band: affinityBand(result.score) };
+    // Keep the agreed weighted score. Shared components must not establish a
+    // directional or specialized interpretation in the absence of core evidence.
+    const provisional = corePractices.size < 2 || result.coverage !== 100 || provisionalNecessity;
+    return { id: definition.id, ...result, band: provisional ? null : affinityBand(result.score),
+      evidenceCount: practices.size, coreEvidenceCount: corePractices.size, provisional };
   });
 }
