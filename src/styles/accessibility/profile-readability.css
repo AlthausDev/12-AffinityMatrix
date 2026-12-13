@@ -119,7 +119,6 @@ app-settings-page .local-note {
 
   .profile-dashboard .dashboard-action-copy small,
   .profile-dashboard .dashboard-chart-heading p,
-  .profile-dashboard .dashboard-insights-heading > p,
   .profile-dashboard .preference-legend-row,
   .profile-dashboard .preference-legend-label,
   .profile-dashboard .preference-legend-value {
@@ -162,10 +161,6 @@ app-settings-page .local-note {
   .profile-dashboard .semantic-theme-footer small,
   .profile-dashboard .semantic-relative-axis > small,
   .profile-dashboard .semantic-coordinate-card small,
-  .profile-dashboard .semantic-note {
-    font-size: 0.84rem;
-    line-height: 1.4;
-  }
 
   .profile-dashboard .semantic-relative-heading h4 { font-size: 1.1rem; }
   .profile-dashboard .semantic-relative-heading p:last-child { font-size: 0.86rem; }
@@ -226,7 +221,7 @@ app-settings-page .local-note {
 
   .profile-dashboard .dashboard-category-toggle {
     min-height: 5rem;
-    align-content: start;
+    align-content: space-between;
     gap: 0.36rem;
     padding: 0.68rem;
   }
@@ -246,7 +241,7 @@ app-settings-page .local-note {
   }
 
   .profile-dashboard .dashboard-category-copy .dashboard-category-value {
-    grid-column: 1;
+    grid-column: 1 / -1;
     grid-row: 2;
     font-size: 0.74rem;
     line-height: 1.2;
@@ -255,7 +250,7 @@ app-settings-page .local-note {
 
   .profile-dashboard .dashboard-category-chevron {
     grid-column: 2;
-    grid-row: 1 / span 2;
+    grid-row: 1;
   }
 
   app-settings-page .page {

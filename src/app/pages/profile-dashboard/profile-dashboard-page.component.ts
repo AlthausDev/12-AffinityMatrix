@@ -206,7 +206,6 @@ import {
               <p class="eyebrow">{{ i18n.t('dashboard.insights.eyebrow') }}</p>
               <h2 id="dashboard-insights-title">{{ i18n.t('dashboard.insights.title') }}</h2>
             </div>
-            <p>{{ i18n.t('dashboard.insights.description') }}</p>
           </header>
 
           <div class="dashboard-insight-grid">
@@ -214,7 +213,6 @@ import {
               <header class="dashboard-chart-heading">
                 <div>
                   <h3>{{ i18n.t('dashboard.preference.title') }}</h3>
-                  <p>{{ i18n.t('dashboard.preference.description') }}</p>
                 </div>
               </header>
 
@@ -257,10 +255,9 @@ import {
             <header class="dashboard-chart-heading dashboard-category-heading">
               <div>
                 <h3>{{ i18n.t('dashboard.category.title') }}</h3>
-                <p>{{ i18n.t('dashboard.category.description') }}</p>
               </div>
               @if (totalCategories() > 0) {
-                <strong>{{ completedCategories() }} / {{ totalCategories() }}</strong>
+                <strong>{{ i18n.t('dashboard.header.categoriesComplete', { completed: completedCategories(), total: totalCategories() }) }}</strong>
               }
             </header>
 

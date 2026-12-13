@@ -16,10 +16,6 @@ import {
       <header class="dashboard-chart-heading">
         <div>
           <h3>{{ i18n.t('dashboard.roleProfile.title') }}</h3>
-          <p>{{ text(
-            'Tu afinidad con cada forma de participar.',
-            'Your affinity for each way of participating.'
-          ) }}</p>
         </div>
       </header>
 

@@ -17,7 +17,6 @@ import {
       <header class="dashboard-chart-heading semantic-heading">
         <div>
           <h3>{{ i18n.t('dashboard.semantic.title') }}</h3>
-          <p>{{ i18n.t('dashboard.semantic.description') }}</p>
         </div>
       </header>
 
@@ -72,8 +71,8 @@ import {
               <div>
                 <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.coordinates') }}</p>
                 <p>{{ text(
-                  'El centro indica afinidades similares, no preferencias opuestas.',
-                  'The center indicates similar affinities, not opposing preferences.'
+                  'El centro indica afinidades similares.',
+                  'The center indicates similar affinities.'
                 ) }}</p>
               </div>
             </header>
@@ -206,7 +205,6 @@ import {
           }
         </section>
 
-        <p class="semantic-note">{{ i18n.t('dashboard.semantic.note') }}</p>
       } @else {
         <div class="dashboard-chart-empty semantic-empty">
           <span aria-hidden="true">◇</span>

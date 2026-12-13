@@ -408,7 +408,7 @@
 }
 
 .profile-dashboard .dashboard-action-copy small {
-  max-width: 29rem;
+  max-width: none;
   color: var(--text-secondary);
   font-size: 0.72rem;
   line-height: 1.42;
@@ -430,14 +430,6 @@
   align-items: end;
 }
 
-.profile-dashboard .dashboard-insights-heading > p {
-  max-width: 34rem;
-  margin: 0;
-  color: var(--text-secondary);
-  font-size: 0.75rem;
-  line-height: 1.48;
-  text-align: right;
-}
 
 .profile-dashboard .dashboard-insight-grid {
   display: grid;
@@ -473,7 +465,7 @@
 }
 
 .profile-dashboard .dashboard-chart-heading p {
-  max-width: 32rem;
+  max-width: none;
   margin: 0;
   color: var(--text-secondary);
   font-size: 0.7rem;
@@ -810,10 +802,6 @@
     gap: 0.45rem;
   }
 
-  .profile-dashboard .dashboard-insights-heading > p {
-    max-width: none;
-    text-align: left;
-  }
 
   .profile-dashboard .dashboard-action-grid,
   .profile-dashboard .dashboard-category-bars {

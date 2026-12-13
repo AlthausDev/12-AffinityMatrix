@@ -154,14 +154,31 @@
 .profile-dashboard .semantic-theme-heading {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.65rem;
+  gap: 0.22rem 0.65rem;
   align-items: start;
 }
 
 .profile-dashboard .semantic-theme-heading > div {
-  display: grid;
-  gap: 0.08rem;
+  display: contents;
+}
+
+.profile-dashboard .semantic-theme-heading strong {
+  grid-column: 1;
+  grid-row: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-dashboard .semantic-theme-heading small {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.profile-dashboard .semantic-theme-heading > span {
+  grid-column: 2;
+  grid-row: 1;
 }
 
 .profile-dashboard .semantic-theme-heading strong {
@@ -494,13 +511,6 @@
   font-size: 0.72rem;
 }
 
-.profile-dashboard .semantic-note {
-  max-width: 72rem;
-  margin: 0.82rem 0 0;
-  color: var(--text-secondary);
-  font-size: 0.62rem;
-  line-height: 1.46;
-}
 
 .profile-dashboard .semantic-empty {
   min-height: 9rem;
