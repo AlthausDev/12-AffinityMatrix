@@ -47,6 +47,21 @@ const INTEREST: Readonly<Partial<Record<Dimension, Copy>>> = {
   'psychological-tension': ['explorar la expectación, la incertidumbre y el juego mental', 'exploring anticipation, uncertainty and psychological play'],
 };
 
+/** Natural phrases for the two directions of each signed coordinate. */
+const DIRECTIONS: Readonly<Partial<Record<Dimension, readonly [Copy, Copy]>>> = {
+  control: [['ceder control', 'yielding control'], ['ejercer control', 'exercising control']],
+  initiative: [['seguir la iniciativa ajena', 'following the lead'], ['tomar la iniciativa', 'taking the lead']],
+  service: [['recibir servicio', 'receiving service'], ['prestar servicio', 'providing service']],
+  valuation: [['la degradación simbólica', 'symbolic degradation'], ['la admiración', 'admiration']],
+  exposure: [['observar', 'watching'], ['ser observado', 'being watched']],
+  familiarity: [['las personas desconocidas', 'unfamiliar partners'], ['las personas conocidas', 'familiar partners']],
+  exclusivity: [['la apertura de la relación', 'relationship openness'], ['la exclusividad', 'exclusivity']],
+  pace: [['un ritmo pausado', 'a slow pace'], ['un ritmo acelerado', 'a fast pace']],
+  structure: [['la espontaneidad', 'spontaneity'], ['la planificación', 'planning']],
+  purpose: [['disfrutar del proceso', 'enjoying the process'], ['centrarte en el clímax', 'focusing on climax']],
+  expressivity: [['la contención expresiva', 'restrained expression'], ['la expresión abierta', 'outward expression']],
+};
+
 export function describeDimensionPreference(
   entry: DimensionResult, es: boolean, definition: Copy,
   poles?: readonly [negative: Copy, positive: Copy],
@@ -55,8 +70,9 @@ export function describeDimensionPreference(
   if (entry.score === null) return definition[language];
   const score = Math.round(entry.score);
   if (poles) {
-    const negative = poles[0][language].toLocaleLowerCase();
-    const positive = poles[1][language].toLocaleLowerCase();
+    const directions = DIRECTIONS[entry.dimension] ?? poles;
+    const negative = directions[0][language].toLocaleLowerCase();
+    const positive = directions[1][language].toLocaleLowerCase();
     if (score === 0) return es
       ? 'Tus respuestas no muestran un predominio neto entre ' + negative + ' y ' + positive + '.'
       : 'Your answers show no net predominance between ' + negative + ' and ' + positive + '.';
@@ -66,7 +82,7 @@ export function describeDimensionPreference(
     if (magnitude < 40) return es ? 'Tus respuestas se inclinan ligeramente hacia ' + direction + '.' : 'Your answers lean slightly toward ' + direction + '.';
     if (magnitude < 60) return es ? 'Se aprecia una tendencia hacia ' + direction + '.' : 'There is a tendency toward ' + direction + '.';
     if (magnitude < 80) return es ? 'Tus respuestas muestran una inclinación clara hacia ' + direction + '.' : 'Your answers show a clear lean toward ' + direction + '.';
-    return es ? 'En tus respuestas predomina claramente la tendencia a ' + direction + '.' : 'Your answers show a very pronounced tendency toward ' + direction + '.';
+    return es ? 'En tus respuestas se aprecia una inclinación muy marcada hacia ' + direction + '.' : 'Your answers show a very pronounced tendency toward ' + direction + '.';
   }
   const interest = INTEREST[entry.dimension]?.[language];
   if (!interest) return definition[language];
