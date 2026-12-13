@@ -16,6 +16,7 @@ import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.servic
 import { TranslationService } from '../../i18n/translation.service';
 import { PREFERENCE_PRESENTATION } from '../../shared/ui/comparison-presentation';
 import { QuestionnaireCounterpartContextService } from './questionnaire-counterpart-context.service';
+import { CatalogueGlossaryTextComponent } from '../../shared/ui/catalogue-glossary-text.component';
 
 const PREFERENCE_OPTIONS = PREFERENCE_VALUES.map((value) => ({
   value,
@@ -24,14 +25,15 @@ const PREFERENCE_OPTIONS = PREFERENCE_VALUES.map((value) => ({
 
 @Component({
   selector: 'app-questionnaire-role',
+  imports: [CatalogueGlossaryTextComponent],
   template: `
     <section class="role-block" [class.filtered-role]="filtered()">
       <div class="role-heading">
         <div>
           @if (headingLevel() === 4) {
-            <h4>{{ roleLabel() }}</h4>
+            <h4><app-catalogue-glossary-text [text]="roleLabel()" /></h4>
           } @else {
-            <h3>{{ roleLabel() }}</h3>
+            <h3><app-catalogue-glossary-text [text]="roleLabel()" /></h3>
           }
           @if (showCounterpartSex()) {
             @if (counterpartSex(); as sex) {

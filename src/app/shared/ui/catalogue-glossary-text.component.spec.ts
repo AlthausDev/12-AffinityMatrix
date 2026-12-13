@@ -98,4 +98,11 @@ describe('CatalogueGlossaryTextComponent', () => {
     fixture.detectChanges();
     expect(fixture.componentInstance.activeIndex()).toBeNull();
   });
+
+  it('deduplicates glossary concepts rather than arbitrary substrings', async () => {
+    const { create } = await setup();
+    const fixture = create('Roleplay, clítoris y protocolo', 'Juego de rol y estimulación clitoriana protocolaria');
+    const terms = [...fixture.nativeElement.querySelectorAll('.glossary-term')] as HTMLElement[];
+    expect(terms.map(term => term.textContent)).toEqual(['protocolo']);
+  });
 });

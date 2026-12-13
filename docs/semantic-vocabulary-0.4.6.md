@@ -59,3 +59,7 @@ Reauthored 95 subcategory descriptions in both languages, editing only the last 
 ### Glossary tooltip lifecycle
 
 Deduplicate question-description terms using the raw title input, not heading DOM text which can include a live tooltip definition. Track the active occurrence rather than term identity, maintain the dotted text decoration, and coordinate one active popup across instances. Hover and keyboard focus are independent from explicit click/touch pinning; a short leave grace period allows reading the popup, and outside pointerdown, nested scrolling, Escape, window blur/resize and input changes clear all popup state. Popover and fallback share the same lifecycle. Added component regressions for hover, deduplication, owner changes and dismissal. Browser acceptance remains separate.
+
+### Practice copy and glossary audit (first pass)
+
+Added explicit aliases for attested grammatical variants, four anatomy/appearance entries, and concept-based title deduplication. Role headings now use the same glossary renderer as practice titles and descriptions. The new executable audit traverses the actual presentation projection for all 510 practices in both locales, checks reconstruction and nonempty definitions, and reports generic descriptions and practices with or without hints by category. A practice without a specialist term does not automatically require a glossary link. This pass does not alter catalogue seeds or scores; individual practice copy review remains separate.

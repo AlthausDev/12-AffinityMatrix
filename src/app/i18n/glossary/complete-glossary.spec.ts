@@ -67,3 +67,13 @@ it('includes the expanded bilingual catalogue vocabulary with distinct definitio
     }
   }
 });
+
+it('recognizes specialized anatomy and clothing terms and explicit inflections', () => {
+  const cases = [["es","clítoris","clitoris"],["en","clitoral","clitoris"],["es","perineo","perineum"],["en","perineal","perineum"],["es","Cosplay","cosplay"],["en","PVC clothing","pvc"],["es","vaginales","vagina"],["es","mordazas de bola","ball-gag"],["en","strap-ons","strap-on"],["es","antifaces","blindfold"],["en","role-play","roleplay"]] as const;
+  for (const [locale, text, id] of cases) {
+    const segments = splitFinalCatalogueGlossaryText(text, locale);
+    expect(segments.map(segment => segment.text).join('')).toBe(text);
+    expect(segments.find(segment => segment.termId)?.termId).toBe(id);
+  }
+  expect(splitFinalCatalogueGlossaryText('protocolario', 'es').some(segment => segment.termId)).toBe(false);
+});

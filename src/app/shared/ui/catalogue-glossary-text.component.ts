@@ -33,7 +33,7 @@ let activeGlossary: CatalogueGlossaryTextComponent | undefined;
       {{ text() }}
     } @else {
       @for (segment of segments(); track $index) {
-        @if (segment.termId && shouldLinkTerm(segment.text)) {
+        @if (segment.termId && shouldLinkTerm(segment.termId)) {
           <button
             type="button"
             class="glossary-term"
@@ -183,8 +183,13 @@ export class CatalogueGlossaryTextComponent {
     this.destroyRef.onDestroy(() => this.close());
   }
 
-  shouldLinkTerm(termText: string): boolean {
-    return !this.questionTitle().toLocaleLowerCase().includes(termText.toLocaleLowerCase());
+  private readonly titleTermIds = computed(() => new Set(
+    splitFinalCatalogueGlossaryText(this.questionTitle(), this.i18n.locale())
+      .flatMap(segment => segment.termId ? [segment.termId] : []),
+  ));
+
+  shouldLinkTerm(termId: string): boolean {
+    return !this.titleTermIds().has(termId);
   }
 
   isVisible(index: number): boolean {

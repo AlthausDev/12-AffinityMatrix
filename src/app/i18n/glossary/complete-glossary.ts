@@ -35,6 +35,10 @@ const EXCLUDED_BASE_IDS = new Set([
 ]);
 
 const CLOSING_GLOSSARY_ENTRIES: readonly FinalCatalogueGlossaryEntry[] = [
+  term("anatomy", "clitoris", "Clitoris", "Clítoris", ["clitoral","clitoriano","clitoriana"], "An organ of erectile tissue and sensory nerves, with external and internal structures. Distinct from the vagina.", "Órgano de tejido eréctil y nervios sensitivos, con estructuras externas e internas. Se distingue de la vagina."),
+  term("anatomy", "perineum", "Perineum", "Perineo", ["perineal"], "The anatomical region between the external genitalia and anus.", "Región anatómica situada entre los genitales externos y el ano."),
+  term("appearance", "cosplay", "Cosplay", "Cosplay", ["cosplay outfits"], "Costume and styling that represent a fictional character or recognisable visual identity. A costume does not necessarily imply roleplay.", "Vestuario y caracterización que representan a un personaje ficticio o una identidad visual reconocible. No implica necesariamente interpretar un papel."),
+  term("appearance", "pvc", "PVC", "PVC", ["PVC clothing","ropa de PVC"], "Polyvinyl chloride, a synthetic material sometimes used in clothing for its finish and texture. It differs from latex and leather.", "Policloruro de vinilo, material sintético utilizado en algunas prendas por su acabado y textura. Se distingue del látex y del cuero."),
   term("consent-communication", "consent", "Consent", "Consentimiento", [], "A voluntary, informed and specific agreement that can be withdrawn at any time. A questionnaire answer or a previous agreement does not replace present consent.", "Acuerdo libre, informado y específico que puede retirarse en cualquier momento. Una respuesta del cuestionario o un acuerdo anterior no sustituyen el consentimiento presente."),
   term("consent-communication", "boundaries", "Boundaries", "Límites", [], "Personal limits on what someone is willing to consider or take part in. They may change and do not have to be justified.", "Límites personales de lo que alguien está dispuesto a considerar o compartir. Pueden cambiar y no necesitan justificación."),
   term("roleplay-fantasy", "roleplay", "Roleplay", "Roleplay", ["role play","juego de rol"], "An agreed fictional scenario in which adults adopt characters, roles or situations. The fictional premise does not change real-world consent or boundaries.", "Escenario ficticio acordado en el que personas adultas interpretan personajes, papeles o situaciones. La ficción no modifica el consentimiento ni los límites reales."),
@@ -172,10 +176,93 @@ const FINAL_BASE_GLOSSARY: readonly FinalCatalogueGlossaryEntry[] = CATALOGUE_GL
     return entry;
   });
 
+const ADDITIONAL_ALIASES: Readonly<Record<string, readonly string[]>> = {
+  "vulva": [
+    "vulvar",
+    "vulval",
+    "vulvares"
+  ],
+  "vagina": [
+    "vaginal",
+    "vaginales"
+  ],
+  "prostate": [
+    "prostatic",
+    "prostático",
+    "prostática"
+  ],
+  "boundaries": [
+    "boundary",
+    "límite"
+  ],
+  "roleplay": [
+    "role-play",
+    "roleplays"
+  ],
+  "blindfold": [
+    "blindfolds",
+    "vendas en los ojos",
+    "antifaz",
+    "antifaces"
+  ],
+  "strap-on": [
+    "strap-ons",
+    "strap ons",
+    "dildos con arnés"
+  ],
+  "orgasm-denial": [
+    "negación de orgasmo",
+    "negación orgásmica"
+  ],
+  "same-room-sex": [
+    "same room sex"
+  ],
+  "soft-swap": [
+    "soft swapping"
+  ],
+  "full-swap": [
+    "full swapping"
+  ],
+  "mind-games": [
+    "mind game",
+    "juego mental"
+  ],
+  "sensory-deprivation": [
+    "privaciones sensoriales"
+  ],
+  "cage-confinement": [
+    "confinamiento en jaulas"
+  ],
+  "ball-gag": [
+    "ball gags",
+    "mordazas de bola"
+  ],
+  "ring-gag": [
+    "ring gags",
+    "mordazas de aro"
+  ],
+  "bit-gag": [
+    "bit gags",
+    "mordazas de bocado"
+  ],
+  "wand-vibrator": [
+    "wand vibrators",
+    "vibradores wand"
+  ],
+  "rabbit-vibrator": [
+    "rabbit vibrators",
+    "vibradores rabbit"
+  ],
+  "bondage-mitts": [
+    "bondage mitt",
+    "manopla de bondage"
+  ]
+};
+
 export const FINAL_CATALOGUE_GLOSSARY: readonly FinalCatalogueGlossaryEntry[] = [
   ...FINAL_BASE_GLOSSARY,
   ...CLOSING_GLOSSARY_ENTRIES,
-];
+].map(entry => ({ ...entry, aliases: [...new Set([...entry.aliases, ...(ADDITIONAL_ALIASES[entry.id] ?? [])])] }));
 
 const ALIASES = FINAL_CATALOGUE_GLOSSARY
   .flatMap((entry) =>
