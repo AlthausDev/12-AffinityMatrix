@@ -77,12 +77,7 @@ html[data-font-scale='extra-large'] .profile-dashboard {
 .profile-dashboard .semantic-relative-labels strong,
 .profile-dashboard .semantic-relative-labels span,
 .profile-dashboard .coordinate-label,
-.profile-dashboard .semantic-highlight-diagnosis,
-.profile-dashboard .dashboard-role-composition-heading small,
-.profile-dashboard .dashboard-role-composition-heading > span,
-.profile-dashboard .dashboard-role-composition-value,
-.profile-dashboard .dashboard-role-composition-labels b,
-.profile-dashboard .dashboard-role-composition-labels strong {
+.profile-dashboard .semantic-highlight-diagnosis {
   font-size: var(--a11y-dashboard-micro);
 }
 
@@ -112,8 +107,7 @@ html[data-font-scale='extra-large'] .profile-dashboard {
 .profile-dashboard .semantic-scale-guide-copy > strong,
 .profile-dashboard .semantic-scale-anchors strong,
 .profile-dashboard .semantic-relative-group > header strong,
-.profile-dashboard .semantic-coordinate-card > header strong,
-.profile-dashboard .dashboard-role-composition-heading strong {
+.profile-dashboard .semantic-coordinate-card > header strong {
   font-size: max(0.88rem, var(--a11y-dashboard-small));
 }
 
@@ -121,15 +115,10 @@ html[data-font-scale='extra-large'] .profile-dashboard {
   font-size: max(1rem, var(--a11y-dashboard-detail));
 }
 
-.profile-dashboard .semantic-theme-heading > span,
-.profile-dashboard .dashboard-role-composition-labels b {
+.profile-dashboard .semantic-theme-heading > span {
   white-space: normal;
 }
 
-.profile-dashboard .dashboard-role-composition-labels b {
-  overflow: visible;
-  text-overflow: clip;
-}
 
 .profile-dashboard .coordinate-label {
   max-inline-size: 44%;

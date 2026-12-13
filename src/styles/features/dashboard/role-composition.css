@@ -1,106 +1,3 @@
-.profile-dashboard .dashboard-role-composition {
-  display: grid;
-  gap: 0.48rem;
-  margin: 0 0 0.72rem;
-  padding: 0.68rem 0.74rem;
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 58%, transparent);
-  border-radius: 0.62rem;
-  background: linear-gradient(145deg, rgba(11, 29, 61, 0.42), rgba(34, 22, 59, 0.34));
-}
-
-.profile-dashboard .dashboard-role-composition-heading {
-  display: flex;
-  align-items: start;
-  justify-content: space-between;
-  gap: 0.8rem;
-}
-
-.profile-dashboard .dashboard-role-composition-heading > div {
-  display: grid;
-  gap: 0.1rem;
-}
-
-.profile-dashboard .dashboard-role-composition-heading strong {
-  font-size: 0.73rem;
-}
-
-.profile-dashboard .dashboard-role-composition-heading small,
-.profile-dashboard .dashboard-role-composition-heading > span {
-  color: var(--text-secondary);
-  font-size: 0.56rem;
-  line-height: 1.35;
-}
-
-.profile-dashboard .dashboard-role-composition-heading > span {
-  flex: 0 0 auto;
-  padding: 0.13rem 0.32rem;
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 55%, transparent);
-  border-radius: 0.28rem;
-  background: rgba(13, 28, 56, 0.4);
-  font-weight: 700;
-}
-
-.profile-dashboard .dashboard-role-composition-rail {
-  display: flex;
-  height: 0.84rem;
-  overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 70%, transparent);
-  border-radius: 0.28rem;
-  background: rgba(10, 22, 48, 0.5);
-  box-shadow: inset 0 1px 3px rgba(2, 7, 22, 0.34);
-}
-
-.profile-dashboard .dashboard-role-composition-segment {
-  display: block;
-  min-width: 0;
-  height: 100%;
-  box-shadow: inset -1px 0 rgba(255, 255, 255, 0.12);
-  transition: width 220ms ease;
-}
-
-.profile-dashboard .dashboard-role-composition-segment[data-perspective='active'] {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--neon-cyan) 80%, var(--preference-positive)), var(--preference-positive));
-}
-
-.profile-dashboard .dashboard-role-composition-segment[data-perspective='receptive'] {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--neon-violet) 78%, var(--neon-cyan)), var(--neon-violet));
-}
-
-.profile-dashboard .dashboard-role-composition-segment[data-perspective='neutral'] {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--neon-magenta) 72%, var(--neon-violet)), var(--neon-magenta));
-}
-
-.profile-dashboard .dashboard-role-composition-labels {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.45rem;
-}
-
-.profile-dashboard .dashboard-role-composition-item {
-  display: grid;
-  gap: 0.4rem;
-  min-width: 0;
-  padding: 0.54rem 0.64rem;
-  border: 1px solid color-mix(in srgb, var(--border-subtle) 56%, transparent);
-  border-radius: 0.48rem;
-}
-
-.profile-dashboard .dashboard-role-composition-value {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.3rem 0.6rem;
-  color: var(--text-secondary);
-  font-size: 0.72rem;
-}
-
-.profile-dashboard .dashboard-role-composition-value strong {
-  color: var(--text-primary);
-  font-size: 0.82rem;
-  font-variant-numeric: tabular-nums;
-}
-
 .profile-dashboard .dashboard-role-profile {
   margin-top: 0.05rem;
 }
@@ -165,15 +62,6 @@
     font-size: 0.63rem;
   }
 
-  .profile-dashboard .dashboard-role-summary {
-    grid-template-columns: auto minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0.7rem;
-  }
-
-  .profile-dashboard .dashboard-role-summary > span {
-    white-space: nowrap;
-  }
 
 
   .profile-dashboard .dashboard-role-row {
@@ -181,30 +69,10 @@
   }
 
   .profile-dashboard .dashboard-role-row-heading {
-    min-height: 3.2rem;
+    min-height: 2.8rem;
   }
 
   .profile-dashboard .dashboard-role-spectra {
     margin-top: 0.72rem;
-  }
-}
-
-@media (max-width: 560px) {
-  .profile-dashboard .dashboard-role-composition-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0.24rem;
-  }
-
-  .profile-dashboard .dashboard-role-composition-labels {
-    grid-template-columns: 1fr;
-    gap: 0.22rem;
-  }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .profile-dashboard .dashboard-role-composition-segment {
-    transition: none;
   }
 }

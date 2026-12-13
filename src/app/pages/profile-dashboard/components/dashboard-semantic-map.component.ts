@@ -26,7 +26,6 @@ import {
           <div class="semantic-panel-kicker semantic-dimension-heading">
             <div>
               <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.themes') }}</p>
-              <strong>{{ i18n.t('dashboard.semantic.inventory', { dimensions: themes().length, tags: semanticTagCount() }) }}</strong>
             </div>
           </div>
 
@@ -72,10 +71,9 @@ import {
             <header class="semantic-relative-heading">
               <div>
                 <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.coordinates') }}</p>
-                <h4>{{ text('Cuatro comparaciones rápidas', 'Four quick comparisons') }}</h4>
                 <p>{{ text(
-                  'Cada eje compara dos conjuntos de preferencias independientes. El centro indica puntuaciones parecidas, no un nivel alto de interés. Sólo se sitúa el marcador si hay respuestas en ambos lados y alguna afinidad positiva.',
-                  'Each axis compares two independent sets of preferences. The center means similar scores, not high interest. A marker requires answers on both sides and some positive affinity.'
+                  'El centro indica afinidades similares, no preferencias opuestas.',
+                  'The center indicates similar affinities, not opposing preferences.'
                 ) }}</p>
               </div>
             </header>
@@ -127,7 +125,6 @@ import {
             <div class="semantic-panel-kicker">
               <div>
                 <p class="semantic-kicker">{{ text('Mapas de coordenadas', 'Coordinate maps') }}</p>
-                <strong>{{ text('Las mismas comparaciones en dos ejes', 'The same comparisons on two axes') }}</strong>
               </div>
             </div>
 
@@ -168,7 +165,6 @@ import {
           <div class="semantic-panel-kicker semantic-highlight-heading">
             <div>
               <p class="semantic-kicker">{{ i18n.t('dashboard.semantic.highlights') }}</p>
-              <strong>{{ text('Una selección variada de tus tendencias', 'A varied selection of your tendencies') }}</strong>
             </div>
           </div>
 
@@ -187,12 +183,12 @@ import {
               }
             </div>
           } @else {
-            <p class="semantic-highlight-empty">{{ text('Todavía no hay resultados destacados con afinidad positiva o dirección neta.', 'No highlighted results with positive affinity or a net direction yet.') }}</p>
+            <p class="semantic-highlight-empty">{{ text('Todavía no hay tendencias destacadas.', 'No highlighted tendencies yet.') }}</p>
           }
           @if (dimensions().length > 0) {
             <details class="semantic-dimension-details">
               <summary>{{ text('Consultar las 49 dimensiones', 'View all 49 dimensions') }}</summary>
-              <p>{{ text('Los valores con signo comparan dos direcciones. Un 0% neto puede ocultar afinidades en ambas; no significa rechazo. La cobertura indica cuánto se ha respondido del peso aplicable a esa dimensión.', 'Signed values compare two directions. A net 0% may conceal affinity for both; it does not mean rejection. Coverage indicates how much applicable weight has been answered.') }}</p>
+              <p>{{ text('El signo indica qué dirección predomina. Un 0% en estas dimensiones no implica rechazo.', 'The sign indicates which direction predominates. A net 0% in these dimensions does not imply rejection.') }}</p>
               <div class="semantic-highlight-grid">
                 @for (entry of dimensions(); track entry.dimension) {
                   <article class="semantic-highlight">
@@ -235,7 +231,6 @@ export class DashboardSemanticMapComponent {
   readonly coordinateMaps = computed(() =>
     this.analysis().coordinateMaps.filter((entry) => entry.evidenceCount >= 3),
   );
-  readonly semanticTagCount = computed(() => this.analysis().tagCount);
   readonly hasEvidence = computed(() => hasSemanticEvidence(this.dimensions(), this.themes()));
 
   themeLabel(entry: SemanticThemeEntry): string {

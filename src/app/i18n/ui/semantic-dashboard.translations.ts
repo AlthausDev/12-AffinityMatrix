@@ -1,6 +1,6 @@
 export const ES_SEMANTIC_DASHBOARD_TRANSLATIONS = {
   'dashboard.semantic.title': 'Mapa de tendencias',
-  'dashboard.semantic.description': 'Resume tus preferencias a partir de las respuestas guardadas. Los porcentajes expresan afinidad o dirección de una tendencia, no cuánto has completado del cuestionario.',
+  'dashboard.semantic.description': 'Descubre tus principales afinidades y tendencias.',
   'dashboard.semantic.themes': 'Ámbitos de afinidad',
   'dashboard.semantic.inventory': '{dimensions} resúmenes temáticos · modelo de {tags} dimensiones',
   'dashboard.semantic.highlights': 'Dimensiones destacadas',
@@ -11,14 +11,14 @@ export const ES_SEMANTIC_DASHBOARD_TRANSLATIONS = {
   'dashboard.semantic.evidence.one': '{count} práctica respondida',
   'dashboard.semantic.evidence.other': '{count} prácticas respondidas',
   'dashboard.semantic.empty': 'Responde algunas prácticas para empezar a construir este mapa.',
-  'dashboard.semantic.note': 'Cada respuesta aplicable aporta su peso según la práctica, el rol y el contexto. Las respuestas pendientes no se cuentan. Una afinidad baja no implica preferir lo contrario; un límite explícito sigue siendo un límite. Los resultados son orientativos, no diagnósticos.',
+  'dashboard.semantic.note': 'Los resultados son orientativos.',
 } as const;
 
 export type SemanticDashboardTranslationKey = keyof typeof ES_SEMANTIC_DASHBOARD_TRANSLATIONS;
 
 export const EN_SEMANTIC_DASHBOARD_TRANSLATIONS: Readonly<Record<SemanticDashboardTranslationKey, string>> = {
   'dashboard.semantic.title': 'Trend map',
-  'dashboard.semantic.description': 'Summarizes preferences from your saved answers. Percentages describe affinity or the direction of a tendency, not questionnaire completion.',
+  'dashboard.semantic.description': 'Explore your main affinities and tendencies.',
   'dashboard.semantic.themes': 'Affinity areas',
   'dashboard.semantic.inventory': '{dimensions} thematic summaries · {tags}-dimension model',
   'dashboard.semantic.highlights': 'Highlighted dimensions',
@@ -29,5 +29,5 @@ export const EN_SEMANTIC_DASHBOARD_TRANSLATIONS: Readonly<Record<SemanticDashboa
   'dashboard.semantic.evidence.one': '{count} answered practice',
   'dashboard.semantic.evidence.other': '{count} answered practices',
   'dashboard.semantic.empty': 'Answer a few practices to start building this map.',
-  'dashboard.semantic.note': 'Each applicable answer contributes according to its practice, role and context. Unanswered questions are excluded. Low affinity does not imply the opposite preference; an explicit boundary remains a boundary. Results are descriptive, not diagnoses.',
+  'dashboard.semantic.note': 'Results are descriptive.',
 };
