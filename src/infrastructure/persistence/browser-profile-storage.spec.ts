@@ -1,5 +1,5 @@
-import { DEFAULT_PROFILE_STORAGE_KEY } from '../../../infrastructure/persistence/local-storage-profile.repository';
-import { resolveProfileStorage } from './profile-repository.token';
+import { DEFAULT_PROFILE_STORAGE_KEY } from './profile-storage-keys';
+import { resolveProfileStorage } from './browser-profile-storage';
 
 class TestStorage implements Storage {
   protected readonly values: Map<string, string>;
@@ -80,6 +80,19 @@ describe('resolveProfileStorage', () => {
 
     expect(resolved.mode).toBe('persistent');
     expect(resolved.storage).toBe(persistent);
+  });
+
+  it('preserves existing legacy storage even if it is not writable', () => {
+    const persistent = new WriteBlockedStorage([['profiles.v1', 'legacy data']]);
+    expect(resolveProfileStorage(() => persistent, () => new TestStorage()).storage).toBe(persistent);
+  });
+
+  it('remains usable when probe cleanup is denied', () => {
+    class CleanupBlockedStorage extends TestStorage {
+      override removeItem(): void { throw new Error('cleanup denied'); }
+    }
+    const persistent = new CleanupBlockedStorage();
+    expect(resolveProfileStorage(() => persistent, () => new TestStorage()).mode).toBe('persistent');
   });
 
   it('uses an in-memory store when both browser stores are unavailable', () => {

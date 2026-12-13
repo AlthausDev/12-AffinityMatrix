@@ -1,7 +1,6 @@
 [
   "src/app/core/di/catalogue-provider.token.ts -> src/infrastructure/catalogue/static-catalogue.provider.ts",
   "src/app/core/di/profile-codec.token.ts -> src/infrastructure/serialization/versioned-profile-codec.ts",
-  "src/app/core/di/profile-repository.token.ts -> src/infrastructure/persistence/local-storage-profile.repository.ts",
   "src/app/core/di/profile-service.token.ts -> src/infrastructure/identity/crypto-id-generator.ts",
   "src/app/core/di/profile-service.token.ts -> src/infrastructure/time/system-clock.ts",
   "src/app/core/state/catalogue.store.ts -> src/domain/catalogue/models/catalogue-snapshot.ts",
@@ -64,7 +63,6 @@
   "src/infrastructure/catalogue/v3/practice-builders.ts -> src/domain/profile/models/profile-answer.ts",
   "src/infrastructure/catalogue/v3/practice-builders.ts -> src/domain/profile/models/profile-metadata.ts",
   "src/infrastructure/persistence/local-storage-profile.repository.ts -> src/domain/profile/models/profile.ts",
-  "src/infrastructure/persistence/local-storage-profile.repository.ts -> src/domain/shared/validator.ts",
   "src/infrastructure/persistence/stored-profiles.ts -> src/domain/profile/models/profile.ts",
   "src/infrastructure/persistence/stored-profiles.validator.ts -> src/domain/profile/validation/profile.validator.ts",
   "src/infrastructure/persistence/stored-profiles.validator.ts -> src/domain/shared/validator.ts",

@@ -64,7 +64,7 @@ for (const file of files) {
     });
     const targetViolation = targetDependencyViolation({
       sourceLayer, targetLayer: layerOf(srcRoot, target), isInternal,
-      sourcePath: display(file), isTest,
+      sourcePath: display(file), targetPath: display(target), isTest,
     });
     if (targetViolation) {
       const edge = `${display(file)} -> ${display(target)}`;

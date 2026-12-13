@@ -197,6 +197,28 @@ describe('LocalStorageProfileRepository', () => {
     expect(storage.getItem('profiles.v1')).toBe(legacy);
   });
 
+  it('does not replace a valid current store with an invalid candidate', async () => {
+    const storage = new MemoryStorage();
+    const repository = new LocalStorageProfileRepository(storage);
+    await repository.save(profile('one', 'Original'));
+    const raw = storage.getItem(DEFAULT_PROFILE_STORAGE_KEY);
+    await expect(repository.save({
+      ...profile('one', 'Updated'), revision: 2, updatedAt: 'invalid',
+    }, 1)).rejects.toBeInstanceOf(ProfileStorageError);
+    expect(storage.getItem(DEFAULT_PROFILE_STORAGE_KEY)).toBe(raw);
+    expect((await repository.findById('one'))?.metadata.alias).toBe('Original');
+  });
+
+  it('rejects stale deletion and leaves missing-profile deletion idempotent', async () => {
+    const storage = new MemoryStorage();
+    const repository = new LocalStorageProfileRepository(storage);
+    await repository.save(profile('one', 'Original'));
+    const raw = storage.getItem(DEFAULT_PROFILE_STORAGE_KEY);
+    await expect(repository.delete('one', 2)).rejects.toBeInstanceOf(ProfileConcurrencyError);
+    await repository.delete('missing');
+    expect(storage.getItem(DEFAULT_PROFILE_STORAGE_KEY)).toBe(raw);
+  });
+
   it('runs full domain validation before accepting locally stored profiles', async () => {
     const storage = new MemoryStorage();
     storage.setItem(DEFAULT_PROFILE_STORAGE_KEY, JSON.stringify({

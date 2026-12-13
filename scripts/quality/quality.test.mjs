@@ -115,3 +115,20 @@ test('bootstrap is narrowly scoped and unlayered files are not implicitly truste
   assert.match(check('bootstrap', 'infrastructure'), /bootstrap/);
   assert.match(check(undefined, 'app'), /declared architectural layer/);
 });
+
+test('only reviewed persistence composition edges bypass the target-layer debt inventory', () => {
+  const edge = {
+    sourceLayer: 'app', targetLayer: 'infrastructure', isInternal: true, isTest: false,
+    sourcePath: 'src/app/core/di/profile-repository.token.ts',
+    targetPath: 'src/infrastructure/persistence/browser-profile-storage.ts',
+  };
+  assert.equal(targetDependencyViolation(edge), undefined);
+  assert.equal(targetDependencyViolation({
+    ...edge, targetPath: 'src/infrastructure/persistence/local-storage-profile.repository.ts',
+  }), undefined);
+  assert.match(targetDependencyViolation({ ...edge, sourcePath: 'src/app/pages/profile.ts' }), /composition root/);
+  assert.match(targetDependencyViolation({
+    ...edge, targetPath: 'src/infrastructure/serialization/versioned-profile-codec.ts',
+  }), /composition root/);
+  assert.match(targetDependencyViolation({ ...edge, targetLayer: 'domain' }), /presentation/);
+});

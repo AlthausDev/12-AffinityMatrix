@@ -31,10 +31,17 @@ export function dependencyViolation({ sourceLayer, targetLayer, specifier, isInt
 }
 
 /** Target policy, measured separately until legacy edges are migrated. */
-export function targetDependencyViolation({ sourceLayer, targetLayer, isInternal, isTest }) {
+const persistenceCompositionTargets = new Set([
+  'src/infrastructure/persistence/browser-profile-storage.ts',
+  'src/infrastructure/persistence/local-storage-profile.repository.ts',
+]);
+
+export function targetDependencyViolation({ sourceLayer, targetLayer, isInternal, isTest, sourcePath, targetPath }) {
   if (!isInternal || isTest) return undefined;
   if (sourceLayer === 'app' && (targetLayer === 'domain' || targetLayer === 'infrastructure')) {
-    // Existing DI token factories are not a permanent blanket exception: inventory first.
+    // Only the reviewed composition edges are allowed, not an entire DI folder.
+    if (targetLayer === 'infrastructure' && sourcePath === 'src/app/core/di/profile-repository.token.ts'
+      && persistenceCompositionTargets.has(targetPath)) return undefined;
     return 'presentation must consume application contracts; move adapter wiring into the composition root';
   }
   if (sourceLayer === 'infrastructure' && targetLayer === 'domain') {
