@@ -113,6 +113,31 @@ describe('independent semantic calibration profiles', () => {
     summary('authority-yield', submissive, ['control', 'hierarchy', 'service'], ['dominant', 'submissive', 'devotional']);
   });
 
+  it('measures familiarity and exclusivity only from explicit contexts', () => {
+    const positive = run(q => ['familiar-partner-context', 'exclusive-partner-context'].includes(q.practiceId)
+      ? 'favorite' : undefined);
+    expect(dimension(positive, 'familiarity').score).toBe(100);
+    expect(dimension(positive, 'exclusivity').score).toBe(100);
+    const affection = run(q => q.practiceId === 'kissing' ? 'favorite' : undefined);
+    expect(dimension(affection, 'familiarity').score).toBeNull();
+    expect(dimension(affection, 'exclusivity').score).toBeNull();
+    const negative = run(q => q.practiceId === 'anonymous-group-scene' ? 'favorite' : undefined);
+    expect(dimension(negative, 'familiarity').score).toBe(-100);
+    expect(dimension(negative, 'exclusivity').score).toBe(-100);
+  });
+
+  it('supplies direct joint evidence for the devotional complex without equating ordinary service with belonging', () => {
+    const result = run(() => 'favorite');
+    expect(complex(result, 'devotional').coverage).toBe(100);
+    expect(complex(result, 'devotional').provisional).toBe(false);
+    const projection = result.vectorProfile;
+    if (!projection) throw new Error('Missing projection');
+    expect(projection.questions.filter(q => q.practiceId === 'devotional-service').length).toBeGreaterThan(0);
+    const serviceOnly = run(q => q.practiceId === 'domestic-service' ? 'favorite' : undefined);
+    expect(dimension(serviceOnly, 'belonging').score).toBeNull();
+    expect(complex(serviceOnly, 'devotional').provisional).toBe(true);
+  });
+
   it('keeps preferences by counterpart separate from the global result', () => {
     const result = run(q => q.practiceId === 'kissing' && q.scope?.counterpartSex
       ? q.scope.counterpartSex === 'male' ? 'favorite' : 'not-interested' : undefined);
@@ -169,6 +194,7 @@ describe('independent semantic calibration profiles', () => {
     expect(dimension(focused, 'focus').dispersion).toBeGreaterThan(dimension(broad, 'focus').dispersion ?? 1);
     expect(dimension(focused, 'focus').selectivity).toBeGreaterThan(0);
     expect(complex(focused, 'specialized').score).toBeGreaterThan(60);
+    expect(complex(focused, 'specialized').scopeCategoryId).toBe('body-fetishes');
     expect(complex(focused, 'specialized').score).toBeGreaterThan(complex(broad, 'specialized').score ?? 100);
     const rejected = run(q => categories.get(q.practiceId) === 'body-fetishes' ? 'not-interested' : undefined);
     expect(complex(rejected, 'specialized').score).toBe(0);

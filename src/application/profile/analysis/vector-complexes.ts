@@ -1,5 +1,5 @@
 import { analyzeComplex, affinityBand, AffinityBand } from './semantic-complex';
-import { VectorProjection } from './vector-profile-analysis';
+import { VectorProjection, projectVectorProfile } from './vector-profile-analysis';
 import { Coordinate, analyzeDimension, analyzeInteraction, coordinateWeight } from './vector-statistics';
 
 interface Component {
@@ -28,7 +28,7 @@ const DEFINITIONS: readonly Definition[] = [
   { id: 'romantic', components: [c('affectivity'), c('intimacy'), c('seduction', 0.75)] },
   { id: 'sensual', components: [c('sensuality'), c('pace', 0.5, -1), c('aesthetics', 0.5)] },
   { id: 'specialized', components: [{ ...c('focus'), measure: 'concentration' },
-    { ...c('focus', 0.75), measure: 'selectivity' }, c('singularity', 0.25)] },
+    { ...c('focus', 0.75), measure: 'selectivity' }] },
   { id: 'surrealist', components: [c('unreality'), c('transformation', 0.75), c('immersion', 0.75)] },
   { id: 'dominant', components: [c('control', 1, 1), c('hierarchy', 0.75), c('initiative', 0.5, 1)] },
   { id: 'submissive', components: [c('control', 1, -1), c('hierarchy', 0.75), c('service', 0.5, 1)] },
@@ -46,10 +46,16 @@ export interface VectorComplex {
   /** Answered semantic mass in the core coordinate, separate from component availability. */
   readonly coreCoverage: number | null;
   readonly provisional: boolean;
+  /** The comparable category backing a specialization result, when available. */
+  readonly scopeCategoryId?: string;
 }
 
 export function buildVectorComplexes(projection: VectorProjection): readonly VectorComplex[] {
-  return DEFINITIONS.map(definition => {
+  return DEFINITIONS.map(definition => definition.id === 'specialized'
+    ? analyzeSpecialization(definition, projection) : analyzeDefinition(definition, projection));
+}
+
+function analyzeDefinition(definition: Definition, projection: VectorProjection): VectorComplex {
     const practices = new Set<string>();
     const core = definition.components[0];
     const corePractices = new Set(projection.evidence.filter(entry => core && coordinateWeight(entry.question, core.coordinate) !== 0)
@@ -79,7 +85,24 @@ export function buildVectorComplexes(projection: VectorProjection): readonly Vec
     const provisional = corePractices.size < 2 || result.coverage !== 100 || provisionalNecessity;
     return { id: definition.id, ...result, band: provisional ? null : affinityBand(result.score),
       evidenceCount: practices.size, coreEvidenceCount: corePractices.size, coreCoverage, provisional };
-  });
+}
+
+/** Compare preferences inside coherent catalogue categories, never against unrelated dislikes.
+ * At least three distinct practices must be answered in a category to classify it.
+ * Choose the strongest supported category; keep its actual coverage and identity. */
+function analyzeSpecialization(definition: Definition, projection: VectorProjection): VectorComplex {
+  const categories = [...new Set(projection.questions.map(q => q.categoryId))];
+  const candidates = categories.map(categoryId => {
+    const result = analyzeDefinition(definition, projectVectorProfile(projection, q => q.categoryId === categoryId));
+    const provisional = result.provisional || result.coreEvidenceCount < 3;
+    return { ...result, ...(categoryId === undefined ? {} : { scopeCategoryId: categoryId }),
+      provisional, band: provisional ? null : result.band };
+  }).filter(result => result.score !== null);
+  const supported = candidates.filter(result => !result.provisional);
+  const best = (supported.length ? supported : candidates).sort((a, b) =>
+    (b.score ?? 0) - (a.score ?? 0) || (b.coreCoverage ?? 0) - (a.coreCoverage ?? 0)
+    || b.coreEvidenceCount - a.coreEvidenceCount || (a.scopeCategoryId ?? '').localeCompare(b.scopeCategoryId ?? ''))[0];
+  return best ?? analyzeDefinition(definition, projection);
 }
 
 /** Breadth corroborates affinity; it cannot inflate uniform moderate interest. */

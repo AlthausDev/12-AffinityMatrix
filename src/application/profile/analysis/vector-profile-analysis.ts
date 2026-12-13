@@ -9,6 +9,7 @@ import { Coordinate, DimensionResult, WeightedResult, aggregateSemantic, analyze
 
 export interface ProjectedSemanticQuestion extends SemanticQuestion {
   readonly practiceId: string;
+  readonly categoryId?: string;
   readonly roleId: string;
   readonly scope?: AnswerScope;
 }
@@ -57,7 +58,7 @@ export class VectorProfileAnalysis {
           }
           const { definition, vector } = compiled;
           questions.push({
-            key: item.answerKey, practiceId: practice.practice.id, roleId: item.role.id,
+            key: item.answerKey, practiceId: practice.practice.id, categoryId: category.id, roleId: item.role.id,
             ...(item.scope ? { scope: item.scope } : {}),
             vector, tags: definition.tags,
             ...(definition.contrasts ? { contrasts: definition.contrasts } : {}),
