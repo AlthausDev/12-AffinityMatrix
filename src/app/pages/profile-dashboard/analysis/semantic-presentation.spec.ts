@@ -1,6 +1,6 @@
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS } from '../../../../domain/catalogue/models/semantic-vector';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, DIMENSION_COPY, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints } from './semantic-presentation';
+import { affinityLabel, DIMENSION_COPY, dimensionReading, dimensionScoreLabel, hasComparableEvidence, hasSemanticEvidence, selectDimensionHighlights, selectMetricMapPoints, metricReading } from './semantic-presentation';
 
 function dimension(dimension: DimensionResult['dimension'], score: number | null): DimensionResult {
   return { dimension, score, points: 0, maximum: 1, evidenceCount: 1, practiceCount: 1, boundaryCount: 0,
@@ -65,6 +65,15 @@ describe('semantic presentation', () => {
       { dimension: 'play', affinity: 0, amplitude: 0, selectivity: 0 },
     ]);
     expect(selectMetricMapPoints([])).toEqual([]);
+  });
+
+  it('distinguishes no interest, broad moderate interest and contrasting preferences in the combined reading', () => {
+    expect(metricReading({ dimension: 'setting', affinity: 0, amplitude: 0, selectivity: 0 }, true))
+      .toBe('Ninguna de las prácticas valoradas despierta tu interés.');
+    expect(metricReading({ dimension: 'setting', affinity: 50, amplitude: 100, selectivity: 0 }, true))
+      .toContain('bastante parecidas');
+    expect(metricReading({ dimension: 'setting', affinity: 50, amplitude: 50, selectivity: 100 }, true))
+      .toContain('muy diferentes');
   });
 
   it('limits the map to eight dimensions and orders them independently of input order', () => {

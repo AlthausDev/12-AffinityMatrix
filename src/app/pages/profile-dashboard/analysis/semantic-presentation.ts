@@ -35,19 +35,19 @@ export const DIMENSION_COPY: Readonly<Record<SemanticDimension, DimensionCopy>> 
   transgression: d('Transgresión simbólica', 'Symbolic transgression', 'Interés por temas que cuestionan convenciones, no intención de infringir normas reales.', 'Interest in themes that challenge conventions, not intent to break real rules.'),
   singularity: d('Singularidad', 'Singularity', 'Interés por elementos poco habituales según el catálogo, no una comparación con la población.', 'Interest in elements considered unusual by the catalogue, not a population comparison.'),
   exposure: b(d('Exposición', 'Exposure', 'Preferencia relativa por observar o ser observado.', 'Relative preference for watching or being watched.'), ['Observar', 'Watch'], ['Ser observado', 'Be watched']),
-  privacy: d('Privacidad', 'Privacy', 'Interés por mantener la experiencia reservada, distinto de la cercanía emocional.', 'Interest in keeping the experience private, distinct from emotional closeness.'),
+  privacy: d('Discreción', 'Discretion', 'Interés por experiencias reservadas, sin exposición a otras personas o difusión no deseada.', 'Interest in keeping experiences private, without exposure to others or unwanted sharing.'),
   familiarity: b(d('Familiaridad', 'Familiarity', 'Preferencia relativa por personas desconocidas o conocidas.', 'Relative preference for unfamiliar or familiar partners.'), ['Personas desconocidas', 'Unfamiliar partners'], ['Personas conocidas', 'Familiar partners']),
   plurality: d('Pluralidad', 'Plurality', 'Interés por la participación de varias personas, sin definir el modelo de relación.', 'Interest in multiple participants, without defining the relationship model.'),
   exclusivity: b(d('Exclusividad', 'Exclusivity', 'Preferencia relativa por apertura o exclusividad acordadas.', 'Relative preference for agreed openness or exclusivity.'), ['Apertura', 'Openness'], ['Exclusividad', 'Exclusivity']),
   publicity: d('Presencia de público', 'Audience presence', 'Interés por experiencias con espectadores que participan de forma consentida.', 'Interest in experiences with a consenting audience.'),
   audiovisual: d('Mediación audiovisual', 'Audiovisual mediation', 'Interés por imágenes, grabaciones o comunicación audiovisual.', 'Interest in images, recordings or audiovisual communication.'),
-  setting: d('Ambientación', 'Setting', 'Importancia del lugar o ambiente de la experiencia.', 'Interest in the location or setting of an experience.'),
+  setting: d('Lugares y situaciones', 'Places and situations', 'Interés por experiencias en lugares, momentos o condiciones concretas.', 'Interest in experiences in particular places, at particular times or under particular conditions.'),
   pace: b(d('Ritmo', 'Pace', 'Preferencia por el ritmo pausado o acelerado, independiente de la intensidad.', 'Preference for slow or fast pacing, independent of intensity.'), ['Pausado', 'Slow'], ['Acelerado', 'Fast']),
   structure: b(d('Planificación', 'Planning', 'Preferencia por la espontaneidad o una estructura prevista.', 'Preference for spontaneity or planned structure.'), ['Espontáneo', 'Spontaneous'], ['Planificado', 'Planned']),
   intensity: d('Intensidad', 'Intensity', 'Interés por experiencias de mayor intensidad; no equivale a dolor.', 'Interest in more intense experiences, not the same as pain.'),
   pain: d('Sensaciones dolorosas', 'Pain sensations', 'Afinidad hacia prácticas asociadas al dolor, no un umbral de tolerancia.', 'Affinity for practices associated with pain, not a tolerance threshold.'),
   restriction: d('Restricción', 'Restriction', 'Interés por limitar movimientos, acciones o acceso sensorial.', 'Interest in limiting movement, actions or sensory access.'),
-  focus: d('Focalización', 'Focus', 'Interés por centrar la atención en elementos concretos; no implica especialización por sí solo.', 'Interest in specific elements; not specialization by itself.'),
+  focus: d('Interés en detalles concretos', 'Interest in specific details', 'Interés por rasgos físicos, prendas, objetos u otros elementos concretos de la experiencia.', 'Interest in particular physical features, clothing, objects or other specific elements of an experience.'),
   purpose: b(d('Finalidad', 'Purpose', 'Preferencia relativa por disfrutar del proceso o centrarse en el clímax.', 'Relative preference for the process or a focus on climax.'), ['Proceso', 'Process'], ['Clímax', 'Climax']),
   physicality: d('Implicación corporal', 'Physical involvement', 'Interés por la participación física; no implica intensidad ni autoridad.', 'Interest in physical involvement, not necessarily intensity or authority.'),
   instrumentality: d('Uso de equipamiento', 'Equipment use', 'Interés por experiencias en las que intervienen instrumentos o accesorios.', 'Interest in experiences involving equipment or accessories.'),
@@ -65,7 +65,7 @@ export const DIMENSION_COPY: Readonly<Record<SemanticDimension, DimensionCopy>> 
   'bodily-fluids': d('Fluidos corporales', 'Bodily fluids', 'Interés por la presencia de fluidos corporales; no implica consumo.', 'Interest in the presence of bodily fluids; not necessarily ingestion.'),
   'sensory-inversion': d('Inversión sensorial', 'Sensory inversion', 'Afinidad hacia estímulos catalogados como habitualmente aversivos; no explica la motivación.', 'Affinity for stimuli catalogued as conventionally aversive; not an explanation of motivation.'),
   vulnerability: d('Vulnerabilidad', 'Vulnerability', 'Interés por situaciones de exposición o dependencia personal dentro de una experiencia.', 'Interest in situations of personal vulnerability or dependence within an experience.'),
-  'psychological-tension': d('Tensión psicológica', 'Psychological tension', 'Interés por la anticipación o tensión mental, independiente de la intensidad física.', 'Interest in anticipation or mental tension, independent of physical intensity.'),
+  'psychological-tension': d('Expectación y juego mental', 'Anticipation and mind games', 'Interés por la espera, la incertidumbre o el juego psicológico que acompaña a la experiencia.', 'Interest in anticipation, uncertainty or psychological play accompanying an experience.'),
 };
 
 const BANDS = {
@@ -179,4 +179,23 @@ export function selectMetricMapPoints(dimensions: readonly DimensionResult[]): r
     dimension: d.dimension,
     affinity: d.score ?? 0, amplitude: d.amplitude ?? 0, selectivity: d.selectivity ?? 0,
   }));
+}
+
+/** A short combined reading, based on the actual three measurements.
+ * A uniform lack of interest must not sound like a uniform liking. */
+export function metricReading(point: MetricMapPoint, es: boolean): string {
+  if (point.affinity === 0 && point.amplitude === 0) {
+    return es ? 'Ninguna de las prácticas valoradas despierta tu interés.' : 'None of the rated practices appeals to you.';
+  }
+  const breadth = point.amplitude >= 75
+    ? (es ? 'Te interesa gran parte del tema.' : 'Much of this theme interests you.')
+    : point.amplitude <= 25
+      ? (es ? 'Tu interés se concentra en pocas prácticas.' : 'Your interest is limited to a few practices.')
+      : (es ? 'Te interesa una parte del tema.' : 'Part of this theme interests you.');
+  const contrast = point.selectivity >= 60
+    ? (es ? ' Tus valoraciones son muy diferentes entre sí.' : ' Your ratings differ considerably.')
+    : point.selectivity <= 25
+      ? (es ? ' Tus valoraciones son bastante parecidas.' : ' Your ratings are quite similar.')
+      : (es ? ' Tus valoraciones presentan algunas diferencias.' : ' Your ratings show some differences.');
+  return breadth + contrast;
 }

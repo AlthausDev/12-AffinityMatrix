@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, signal } f
 import { AnalysisProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-service.token';
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
-import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints } from '../analysis/semantic-presentation';
+import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints, metricReading } from '../analysis/semantic-presentation';
 import { TranslationService } from '../../../i18n/translation.service';
 import {
   SemanticAxisDefinition,
@@ -131,6 +131,7 @@ import {
               @for (point of metricPoints(); track point.dimension; let i = $index) {
                 <button type="button" class="semantic-metric-chip"
                   [attr.aria-pressed]="activeMetricPoint()?.dimension === point.dimension"
+                  [attr.data-metric-index]="i + 1"
                   (click)="selectedMetricDimension.set(point.dimension)">
                   <span class="semantic-metric-index" aria-hidden="true">{{ i + 1 }}</span>
                   <span>{{ metricLabel(point) }}</span>
@@ -145,29 +146,34 @@ import {
                   <div class="semantic-metric-frame">
                     <div class="semantic-metric-y-title">{{ text(chart.labelEs, chart.labelEn) }}</div>
                     <div class="semantic-metric-y-ticks" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
-                    <div class="semantic-metric-plane" role="img"
+                    <div class="semantic-metric-plane" role="group"
                       [attr.aria-label]="metricChartAriaLabel(chart.key)">
-                      <div class="semantic-metric-inner" aria-hidden="true">
+                      <div class="semantic-metric-inner">
                         @for (point of metricPoints(); track point.dimension; let i = $index) {
-                          <span class="semantic-metric-point"
+                          <button type="button" class="semantic-metric-point"
                             [class.is-selected]="activeMetricPoint()?.dimension === point.dimension"
-                            [style.left.%]="point.affinity" [style.bottom.%]="point[chart.key]">{{ i + 1 }}</span>
+                            [attr.data-metric-index]="i + 1"
+                            [attr.aria-pressed]="activeMetricPoint()?.dimension === point.dimension"
+                            [attr.aria-label]="metricLabel(point) + ': ' + roundedCoverage(point.affinity) + ' · ' + text(chart.labelEs, chart.labelEn) + ' ' + roundedCoverage(point[chart.key])"
+                            [style.left.%]="point.affinity" [style.bottom.%]="point[chart.key]"
+                            (click)="selectedMetricDimension.set(point.dimension)">{{ i + 1 }}</button>
                         }
                       </div>
                     </div>
                     <div class="semantic-metric-x-ticks" aria-hidden="true"><span>0%</span><span>50%</span><span>100%</span></div>
                     <div class="semantic-metric-x-title">{{ text('Cuánto te gusta', 'How much you like it') }}</div>
                   </div>
-                  @if (activeMetricPoint(); as point) {
-                    <div class="semantic-metric-reading">
-                      <strong>{{ metricLabel(point) }}</strong>
-                      <span>{{ text('Afinidad general', 'Overall affinity') }}: {{ roundedCoverage(point.affinity) }}</span>
-                      <span>{{ text(chart.labelEs, chart.labelEn) }}: {{ roundedCoverage(point[chart.key]) }}</span>
-                    </div>
-                  }
                 </article>
               }
             </div>
+            @if (activeMetricPoint(); as point) {
+              <div class="semantic-metric-reading" aria-live="polite">
+                <strong>{{ metricLabel(point) }} · {{ text('Afinidad', 'Affinity') }}: {{ roundedCoverage(point.affinity) }}</strong>
+                <span>{{ text('Alcance del interés', 'Range of interest') }}: {{ roundedCoverage(point.amplitude) }}</span>
+                <span>{{ text('Diferencias entre gustos', 'Differences in preferences') }}: {{ roundedCoverage(point.selectivity) }}</span>
+                <p>{{ metricCombinedReading(point) }}</p>
+              </div>
+            }
           </section>
         }
 
@@ -241,8 +247,8 @@ export class DashboardSemanticMapComponent {
   readonly selectedMetricDimension = signal<MetricMapPoint['dimension'] | null>(null);
   readonly activeMetricPoint = computed(() => this.metricPoints().find(point => point.dimension === this.selectedMetricDimension()) ?? this.metricPoints()[0]);
   readonly metricCharts = [
-    { key: 'amplitude', titleEs: '¿Te interesa casi todo o solo una parte?', titleEn: 'Interested in most practices or just a few?', labelEs: 'Alcance del interés', labelEn: 'Range of interest', descriptionEs: 'Cuanto más arriba, más amplio es tu interés por las prácticas relacionadas, aunque no todas te gusten por igual.', descriptionEn: 'Higher points indicate broader interest in related practices, even if you do not like them all equally.' },
-    { key: 'selectivity', titleEs: '¿Te gusta todo por igual?', titleEn: 'Do you like everything equally?', labelEs: 'Contraste de preferencias', labelEn: 'Contrast in preferences', descriptionEs: 'Abajo, tus valoraciones son parecidas. Arriba, hay grandes diferencias entre las prácticas que te gustan y las que no.', descriptionEn: 'Lower points indicate similar ratings. Higher points indicate large differences between practices you like and those you do not.' },
+    { key: 'amplitude', titleEs: '¿Cuánto abarca tu interés?', titleEn: 'How broad is your interest?', labelEs: 'Alcance del interés', labelEn: 'Range of interest', descriptionEs: 'Arriba, muchas prácticas despiertan tu interés. Abajo, pocas o ninguna.', descriptionEn: 'Higher up, many practices appeal to you. Lower down, few or none do.' },
+    { key: 'selectivity', titleEs: '¿Hay prácticas que te gustan mucho más que otras?', titleEn: 'Do some practices appeal to you much more than others?', labelEs: 'Diferencias entre gustos', labelEn: 'Differences in preferences', descriptionEs: 'Arriba, tus valoraciones son muy distintas. Abajo, son parecidas, tanto si te gustan como si no.', descriptionEn: 'Higher up, your ratings differ greatly. Lower down, they are similar, whether you like the practices or not.' },
   ] as const;
   readonly coordinateMaps = computed(() =>
     this.analysis().coordinateMaps.filter((entry) => entry.evidenceCount >= 3),
@@ -290,6 +296,10 @@ export class DashboardSemanticMapComponent {
 
   metricLabel(point: MetricMapPoint): string {
     return DIMENSION_COPY[point.dimension].label[this.i18n.locale() === 'es' ? 0 : 1];
+  }
+
+  metricCombinedReading(point: MetricMapPoint): string {
+    return metricReading(point, this.i18n.locale() === 'es');
   }
 
   metricChartAriaLabel(metric: 'amplitude' | 'selectivity'): string {

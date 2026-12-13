@@ -430,10 +430,19 @@
   cursor: pointer;
 }
 
+.profile-dashboard [data-metric-index='1'] { --metric-color: #69d6e5; }
+.profile-dashboard [data-metric-index='2'] { --metric-color: #c1a0ff; }
+.profile-dashboard [data-metric-index='3'] { --metric-color: #f38eaf; }
+.profile-dashboard [data-metric-index='4'] { --metric-color: #78dca5; }
+.profile-dashboard [data-metric-index='5'] { --metric-color: #f4c76b; }
+.profile-dashboard [data-metric-index='6'] { --metric-color: #8baeff; }
+.profile-dashboard [data-metric-index='7'] { --metric-color: #ffa27d; }
+.profile-dashboard [data-metric-index='8'] { --metric-color: #e58bdb; }
+
 .profile-dashboard .semantic-metric-chip[aria-pressed='true'] {
   color: var(--text-primary);
-  border-color: var(--neon-violet);
-  background: color-mix(in srgb, var(--neon-violet) 15%, transparent);
+  border-color: var(--metric-color, var(--neon-violet));
+  background: color-mix(in srgb, var(--metric-color, var(--neon-violet)) 15%, transparent);
 }
 
 .profile-dashboard .semantic-metric-index,
@@ -446,8 +455,8 @@
   font-size: 0.7rem;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  background: #352c61;
-  color: #f5f2ff;
+  background: var(--metric-color, #c1a0ff);
+  color: #10152c;
 }
 
 .profile-dashboard .semantic-metric-card {
@@ -507,16 +516,20 @@
   transform: translate(-50%, 50%);
   width: 1.25rem;
   height: 1.25rem;
-  border: 1px solid #a798db;
-  opacity: 0.72;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--metric-color, #c1a0ff) 70%, white);
+  opacity: 0.86;
+  cursor: pointer;
 }
 .profile-dashboard .semantic-metric-point.is-selected {
   z-index: 2;
   opacity: 1;
-  background: #7653be;
-  border-color: #f5f2ff;
-  box-shadow: 0 0 0.7rem rgba(173, 124, 255, 0.75);
+  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--metric-color, #c1a0ff), 0 0 0.8rem var(--metric-color, #c1a0ff);
 }
+.profile-dashboard .semantic-metric-point:hover,
+.profile-dashboard .semantic-metric-point:focus-visible { z-index: 3; opacity: 1; outline: 2px solid white; outline-offset: 2px; }
+
 .profile-dashboard .semantic-metric-reading {
   display: flex;
   flex-wrap: wrap;
@@ -526,6 +539,8 @@
   font-size: 0.8em;
 }
 .profile-dashboard .semantic-metric-reading > span { color: var(--text-secondary); }
+.profile-dashboard .semantic-metric-reading > p { flex-basis: 100%; margin: 0; color: var(--text-secondary); }
+.profile-dashboard .semantic-metric-reading { padding: 0.7rem 0.2rem 0.1rem; }
 
 @media (forced-colors: active) {
   .profile-dashboard .semantic-metric-point { border-color: CanvasText; background: Canvas; color: CanvasText; opacity: 1; }
