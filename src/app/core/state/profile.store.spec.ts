@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ProfileFactory } from '../../../application/profile/profile-factory';
 import { ProfileConcurrencyError, ProfileRepository } from '../../../application/profile/ports/profile-repository';
@@ -111,7 +112,8 @@ describe('ProfileStore', () => {
   });
 
   it('continues processing queued writes after a rejected mutation', async () => {
-    const invalid = store.create({ alias: '' });
+    vi.spyOn(TestBed.inject(PROFILE_SERVICE), 'create').mockRejectedValueOnce(new Error('Synthetic write failure'));
+    const invalid = store.create({ alias: 'Failed write' });
     const valid = store.create({ alias: 'Valid' });
     expect(await invalid).toBeUndefined();
     expect((await valid)?.metadata.alias).toBe('Valid');

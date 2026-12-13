@@ -69,7 +69,7 @@ function readHiddenCategories(value: unknown): Readonly<Record<string, readonly 
       (categoryId): categoryId is string => typeof categoryId === 'string' && categoryId.length > 0,
     ))].sort();
     if (clean.length > 0) result[profileId] = clean;
-}
+  }
   return result;
 }
 
@@ -79,7 +79,6 @@ function readProfileOrder(value: unknown): readonly string[] {
     (profileId): profileId is string => typeof profileId === 'string' && profileId.length > 0,
   ))];
 }
-
 
 function isFontScale(value: unknown): value is FontScale {
   return typeof value === 'string' && FONT_SCALE_VALUES.some(candidate => candidate === value);
@@ -91,4 +90,4 @@ function isProfileSortMode(value: unknown): value is ProfileSortMode {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
-  }
+}
