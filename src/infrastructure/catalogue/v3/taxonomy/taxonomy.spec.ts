@@ -42,7 +42,7 @@ describe('catalogue v3 questionnaire taxonomy', () => {
 
   it('keeps the larger final categories reviewable with the final release coverage', () => {
     const expected: Readonly<Record<string, readonly [number, number]>> = {
-      'sexual-style': [3, 16],
+      'sexual-style': [4, 18],
       toys: [4, 18],
       'sexual-accessories': [5, 17],
       'orgasm-control': [4, 14],
@@ -51,7 +51,7 @@ describe('catalogue v3 questionnaire taxonomy', () => {
       roleplay: [5, 23],
       exhibitionism: [2, 16],
       'places-settings': [5, 28],
-      power: [4, 37],
+      power: [4, 38],
       restraint: [6, 36],
       psychological: [4, 22],
       sensation: [4, 29],

@@ -13,7 +13,7 @@ describe('complete vector catalogue and live analysis', () => {
     const reviewed = practices.filter(p => explicitPracticeWeights(p.id) !== undefined);
     expect(practices.filter(p => !explicitPracticeWeights(p.id)).map(p => p.id)).toEqual([]);
     expect(reviewed.length).toBe(practices.length);
-    expect(reviewed).toHaveLength(507);
+    expect(reviewed).toHaveLength(510);
     for (const practice of practices.filter(p => p.categoryId === 'affection-intimacy' || p.categoryId === 'sexual-style')) {
       expect(explicitPracticeWeights(practice.id), practice.id).toBeDefined();
     }
@@ -121,7 +121,7 @@ describe('complete vector catalogue and live analysis', () => {
       .toMatchObject({ service: -1, control: 0.75 });
     const services = CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.filter(p =>
       p.categoryId === 'power' && /(^|-)service(-fantasy)?$/.test(p.id));
-    expect(services).toHaveLength(13);
+    expect(services).toHaveLength(14);
     for (const practice of services) {
       const roles = defs.filter(d => d.practiceId === practice.id);
       expect(roles.some(d => d.weights.service === 1 && (d.weights.control ?? 0) < 0), practice.id).toBe(true);

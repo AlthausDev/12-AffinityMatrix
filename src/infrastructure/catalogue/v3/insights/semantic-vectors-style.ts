@@ -4,6 +4,8 @@ type Weights = SemanticRoleDefinition['weights'];
 
 /** Complete style definitions, independent of the legacy insight tags. */
 export const STYLE_WEIGHTS: Readonly<Record<string, Weights>> = {
+  'familiar-partner-context': { familiarity: 1 },
+  'exclusive-partner-context': { exclusivity: 1 },
   'romantic-sex': { affectivity: 1, intimacy: 1, sensuality: 0.75, seduction: 0.5 },
   'passionate-sex': { intensity: 1, sensuality: 0.75, physicality: 0.5 },
   'playful-sex': { play: 1, reciprocity: 0.5, seduction: 0.5 },

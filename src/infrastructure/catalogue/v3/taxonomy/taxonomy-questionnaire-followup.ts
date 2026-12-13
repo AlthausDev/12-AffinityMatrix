@@ -2,6 +2,7 @@ import { CatalogueSubcategorySeed } from './taxonomy-core';
 import {
   QUESTIONNAIRE_FOLLOWUP_CHASTITY_ID,
   QUESTIONNAIRE_FOLLOWUP_POSITION_IDS,
+  RELATIONAL_CONTEXT_IDS, DEVOTIONAL_SERVICE_ID,
 } from '../content/reviews/questionnaire-additions-and-titles';
 
 /** Taxonomy additions for the final questionnaire follow-up without rewriting earlier release passes. */
@@ -10,6 +11,7 @@ export function applyCatalogueTaxonomyQuestionnaireFollowup(
 ): readonly CatalogueSubcategorySeed[] {
   const reviewed = subcategories.map((subcategory) => {
     switch (subcategory.id) {
+      case 'power-service': return { ...subcategory, practiceIds: appendUnique(subcategory.practiceIds, DEVOTIONAL_SERVICE_ID) };
       case 'positions-face-to-face-close':
         return {
           ...subcategory,
@@ -42,10 +44,18 @@ export function applyCatalogueTaxonomyQuestionnaireFollowup(
     }
   });
 
-  if (reviewed.some((subcategory) => subcategory.id === 'sexual-accessories-chastity')) return reviewed;
+  const context = {
+    id: 'sexual-style-relational-context', categoryId: 'sexual-style',
+    en: 'Relationship context', es: 'Contexto relacional',
+    descriptionEn: 'Preferences about familiarity and agreed exclusivity, distinct from affection or activity.',
+    descriptionEs: 'Preferencias sobre familiaridad y exclusividad acordada, distintas del afecto o la práctica.',
+    order: 3, practiceIds: [...RELATIONAL_CONTEXT_IDS],
+  };
+  const contextual = reviewed.some(s => s.id === context.id) ? reviewed : [...reviewed, context];
+  if (contextual.some((subcategory) => subcategory.id === 'sexual-accessories-chastity')) return contextual;
 
   return [
-    ...reviewed,
+    ...contextual,
     {
       id: 'sexual-accessories-chastity',
       categoryId: 'sexual-accessories',

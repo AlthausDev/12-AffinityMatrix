@@ -2,9 +2,11 @@ import { PracticeInsightSignals } from '../../../../domain/catalogue/models/cata
 import {
   QUESTIONNAIRE_FOLLOWUP_CHASTITY_ID,
   QUESTIONNAIRE_FOLLOWUP_POSITION_IDS,
+  DEVOTIONAL_SERVICE_ID,
 } from '../content/reviews/questionnaire-additions-and-titles';
 
 const ADDITIONS: readonly PracticeInsightSignals[] = [
+  { practiceId: DEVOTIONAL_SERVICE_ID, signals: { 'service-orientation': 1, 'ownership-symbolism': 1, 'power-exchange': 0.75 } },
   {
     practiceId: QUESTIONNAIRE_FOLLOWUP_POSITION_IDS[0],
     signals: { sensuality: 0.75, physicality: 0.25, reciprocity: 0.5 },

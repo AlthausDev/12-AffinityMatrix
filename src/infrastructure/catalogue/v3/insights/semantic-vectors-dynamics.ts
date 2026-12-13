@@ -20,6 +20,7 @@ export const POWER_WEIGHTS: Readonly<Record<string, Weights>> = {
   punishment: authority({ structure: 0.5, 'psychological-tension': 0.75 }),
   'reward-system': authority({ structure: 0.75, valuation: 0.75 }),
   'sexual-service': service(),
+  'devotional-service': service({ belonging: 1 }),
   'domestic-service': service({ structure: 0.5 }),
   'body-care-service': service({ affectivity: 0.5, intimacy: 0.5, sensuality: 0.5 }),
   'attentive-service': service({ structure: 0.5 }),

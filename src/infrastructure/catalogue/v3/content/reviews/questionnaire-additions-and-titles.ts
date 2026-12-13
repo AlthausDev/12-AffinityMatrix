@@ -9,6 +9,37 @@ export const QUESTIONNAIRE_FOLLOWUP_POSITION_IDS = [
 
 export const QUESTIONNAIRE_FOLLOWUP_CHASTITY_ID = 'chastity-device';
 
+export const RELATIONAL_CONTEXT_IDS = ['familiar-partner-context', 'exclusive-partner-context'] as const;
+export const DEVOTIONAL_SERVICE_ID = 'devotional-service';
+
+const RELATIONAL_CONTEXT_ADDITIONS: readonly CataloguePracticeSeed[] = [
+  {
+    id: RELATIONAL_CONTEXT_IDS[0], en: 'Intimacy with a familiar partner', es: 'Intimidad con una persona conocida',
+    kind: 'mutual', counterpartScoped: true,
+    descriptionEn: 'Preference for encounters with someone already known well, independently of affection, exclusivity or the activity itself.',
+    descriptionEs: 'Preferencia por encuentros con una persona a la que ya se conoce bien, independientemente del afecto, la exclusividad o la actividad concreta.',
+    roleLabels: { participate: { en: 'Preference for this context', es: 'Preferencia por este contexto' } },
+  },
+  {
+    id: RELATIONAL_CONTEXT_IDS[1], en: 'Sexual exclusivity with a partner', es: 'Exclusividad sexual con la pareja',
+    kind: 'mutual', counterpartScoped: false,
+    descriptionEn: 'Preference for a mutually agreed exclusive sexual relationship, independently of affection or which activities are shared.',
+    descriptionEs: 'Preferencia por una relación sexual exclusiva acordada mutuamente, independientemente del afecto o de las prácticas compartidas.',
+    roleLabels: { participate: { en: 'Preference for this relationship model', es: 'Preferencia por este modelo de relación' } },
+  },
+];
+
+const DEVOTIONAL_SERVICE: CataloguePracticeSeed = {
+  id: DEVOTIONAL_SERVICE_ID, en: 'Service expressing a bond of belonging', es: 'Servicio como expresión de pertenencia',
+  kind: 'paired', counterpartScoped: true,
+  descriptionEn: 'A consensual service dynamic where symbolic belonging to a partner is an explicit part of the appeal, separate from ordinary service or affection.',
+  descriptionEs: 'Dinámica de servicio en la que el vínculo simbólico de pertenencia a la pareja forma parte explícita del atractivo, distinta del servicio ordinario o del afecto.',
+  pairedRoles: [
+    { id: 'provide-service', en: 'Express belonging through service', es: 'Expresar pertenencia mediante el servicio', perspective: 'active' },
+    { id: 'receive-service', en: 'Receive service expressing belonging', es: 'Recibir servicio que expresa pertenencia', perspective: 'receptive' },
+  ],
+};
+
 const POSITION_ADDITIONS: readonly CataloguePracticeSeed[] = [
   {
     id: QUESTIONNAIRE_FOLLOWUP_POSITION_IDS[0],
@@ -93,6 +124,13 @@ export function applyFinalQuestionnaireFollowup(
       ...(TITLE_OVERRIDES[practice.id] ?? {}),
     }));
     const existingIds = new Set(practices.map((practice) => practice.id));
+
+    if (category.id === 'sexual-style') {
+      return { ...category, practices: [...practices, ...RELATIONAL_CONTEXT_ADDITIONS.filter(p => !existingIds.has(p.id))] };
+    }
+    if (category.id === 'power' && !existingIds.has(DEVOTIONAL_SERVICE.id)) {
+      return { ...category, practices: [...practices, DEVOTIONAL_SERVICE] };
+    }
 
     if (category.id === 'sexual-positions') {
       return {

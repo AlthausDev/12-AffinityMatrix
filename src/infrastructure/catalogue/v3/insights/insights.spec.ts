@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOGUE_INSIGHT_TAGS, CATALOGUE_V3_PRACTICE_INSIGHTS } from './insights';
+import { RELATIONAL_CONTEXT_IDS } from '../content/reviews/questionnaire-additions-and-titles';
 import { CATALOGUE_V3_SUBCATEGORIES } from '../taxonomy/taxonomy';
 
 describe('catalogue v3 insight signals', () => {
@@ -10,7 +11,8 @@ describe('catalogue v3 insight signals', () => {
 
   it('tags every practice in every migrated category exactly once', () => {
     const migratedPracticeIds = CATALOGUE_V3_SUBCATEGORIES
-      .flatMap((subcategory) => subcategory.practiceIds);
+      .flatMap((subcategory) => subcategory.practiceIds)
+      .filter(id => !RELATIONAL_CONTEXT_IDS.some(context => context === id)); // No corresponding legacy tags.
     const taggedPracticeIds = CATALOGUE_V3_PRACTICE_INSIGHTS.map((entry) => entry.practiceId);
 
     expect(new Set(migratedPracticeIds).size).toBe(migratedPracticeIds.length);
