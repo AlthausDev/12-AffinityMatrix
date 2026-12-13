@@ -4,6 +4,7 @@ import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-se
 import { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
 import { affinityLabel, dimensionLabel, dimensionDescription, dimensionScoreLabel, dimensionReading, selectDimensionHighlights, orderDimensionsBySimilarity, remainingDimensions, hasComparableEvidence, hasSemanticEvidence, DIMENSION_COPY, MetricMapPoint, selectMetricMapPoints, resolveMetricPoint } from '../analysis/semantic-presentation';
 import { TranslationService } from '../../../i18n/translation.service';
+import { PointerGlowDirective } from '../../../shared/ui/pointer-glow.directive';
 import {
   SemanticAxisDefinition,
   SemanticCoordinateMapEntry,
@@ -12,6 +13,7 @@ import {
 
 @Component({
   selector: 'app-dashboard-semantic-map',
+  imports: [PointerGlowDirective],
   template: `
     <article class="dashboard-chart-card dashboard-semantic-card">
       <header class="dashboard-chart-heading semantic-heading">
@@ -192,7 +194,7 @@ import {
           @if (dimensionHighlights().length > 0) {
             <div class="semantic-highlight-grid">
               @for (entry of dimensionHighlights(); track entry.dimension; let i = $index) {
-                <article class="semantic-highlight" [style.--dimension-index]="i">
+                <article class="semantic-highlight" appPointerGlow [style.--dimension-index]="i">
                   <div class="semantic-highlight-topline">
                     <strong>{{ coordinateLabel(entry) }}</strong>
                     <span>{{ coordinateScore(entry) }}</span>
@@ -215,7 +217,7 @@ import {
               <p>{{ text('El signo indica qué dirección predomina. Un 0% en estas dimensiones no implica rechazo.', 'The sign indicates which direction predominates. A net 0% in these dimensions does not imply rejection.') }}</p>
               <div class="semantic-highlight-grid">
                 @for (entry of otherDimensions(); track entry.dimension; let i = $index) {
-                  <article class="semantic-highlight" [style.--dimension-index]="dimensionHighlights().length + i">
+                  <article class="semantic-highlight" appPointerGlow [style.--dimension-index]="dimensionHighlights().length + i">
                     <div class="semantic-highlight-topline">
                       <strong>{{ coordinateLabel(entry) }}</strong>
                       <span>{{ coordinateScore(entry) }}</span>
