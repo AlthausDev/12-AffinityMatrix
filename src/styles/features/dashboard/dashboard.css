@@ -80,6 +80,7 @@
   border: 1px solid transparent;
   border-radius: 1rem;
   background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), transparent 33%) padding-box,
     linear-gradient(145deg, rgba(19, 38, 76, 0.74), rgba(35, 22, 67, 0.78)) padding-box,
     linear-gradient(135deg, rgba(54, 186, 255, 0.58), rgba(65, 108, 255, 0.58) 32%, rgba(140, 92, 255, 0.66) 66%, rgba(230, 80, 197, 0.54)) border-box;
   box-shadow:
@@ -99,9 +100,14 @@
       rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / 0.19),
       rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / 0.065) 38%,
       transparent 68%
-    ),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.055), transparent 33%);
+    );
+  opacity: 0;
   pointer-events: none;
+  transition: opacity 220ms ease;
+}
+
+.profile-dashboard .dashboard-hero[data-pointer-glow-active]::before {
+  opacity: 1;
 }
 
 .profile-dashboard .dashboard-hero-copy,
@@ -334,7 +340,7 @@
     rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / 0.18),
     transparent 65%
   );
-  opacity: 0.22;
+  opacity: 0;
   pointer-events: none;
   transition: opacity 180ms ease;
 }
@@ -360,7 +366,7 @@
     0 0.8rem 1.7rem rgba(2, 5, 20, 0.21);
 }
 
-.profile-dashboard .dashboard-action:hover::before {
+.profile-dashboard .dashboard-action[data-pointer-glow-active]::before {
   opacity: 1;
 }
 

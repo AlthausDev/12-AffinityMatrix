@@ -29,9 +29,46 @@ export class PointerGlowDirective {
         ? window.matchMedia('(hover: hover) and (pointer: fine)')
         : null;
 
-      const handlePointerMove = (event: PointerEvent): void => {
-        if (!hoverPointer?.matches) return;
+      const reducedMotion = typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
 
+      const canTrack = (event: PointerEvent): boolean =>
+        !!hoverPointer?.matches && !reducedMotion?.matches && event.pointerType !== 'touch'
+        && this.document.documentElement.dataset['visualEffects'] !== 'reduced';
+
+      const cancelPendingFrame = (): void => {
+        if (this.animationFrameId === null) return;
+        window.cancelAnimationFrame(this.animationFrameId);
+        this.animationFrameId = null;
+      };
+
+      const handlePointerLeave = (): void => {
+        cancelPendingFrame();
+        // Keep the last painted coordinates and color throughout the opacity fade.
+        // Resetting the variables here would jump the halo back to its default position.
+        this.element.removeAttribute('data-pointer-glow-active');
+      };
+
+      const handlePointerEnter = (event: PointerEvent): void => {
+        if (!canTrack(event)) return;
+        cancelPendingFrame();
+        this.pointerX = event.clientX;
+        this.pointerY = event.clientY;
+        // Re-entry starts at the new pointer position, not at the previous exit.
+        this.applyLighting();
+        this.element.setAttribute('data-pointer-glow-active', '');
+      };
+
+      const handlePointerMove = (event: PointerEvent): void => {
+        if (!canTrack(event)) {
+          handlePointerLeave();
+          return;
+        }
+        if (!this.element.hasAttribute('data-pointer-glow-active')) {
+          handlePointerEnter(event);
+          return;
+        }
         this.pointerX = event.clientX;
         this.pointerY = event.clientY;
         if (this.animationFrameId !== null) return;
@@ -42,21 +79,17 @@ export class PointerGlowDirective {
         });
       };
 
-      const handlePointerLeave = (): void => {
-        if (this.animationFrameId !== null) {
-          window.cancelAnimationFrame(this.animationFrameId);
-          this.animationFrameId = null;
-        }
-        this.resetLighting();
-      };
-
+      this.element.addEventListener('pointerenter', handlePointerEnter, { passive: true });
       this.element.addEventListener('pointermove', handlePointerMove, { passive: true });
       this.element.addEventListener('pointerleave', handlePointerLeave, { passive: true });
+      this.element.addEventListener('pointercancel', handlePointerLeave, { passive: true });
 
       this.destroyRef.onDestroy(() => {
-        if (this.animationFrameId !== null) window.cancelAnimationFrame(this.animationFrameId);
+        cancelPendingFrame();
+        this.element.removeEventListener('pointerenter', handlePointerEnter);
         this.element.removeEventListener('pointermove', handlePointerMove);
         this.element.removeEventListener('pointerleave', handlePointerLeave);
+        this.element.removeEventListener('pointercancel', handlePointerLeave);
       });
     });
   }
@@ -74,14 +107,6 @@ export class PointerGlowDirective {
     this.element.style.setProperty('--pointer-r', `${color[0]}`);
     this.element.style.setProperty('--pointer-g', `${color[1]}`);
     this.element.style.setProperty('--pointer-b', `${color[2]}`);
-  }
-
-  private resetLighting(): void {
-    this.element.style.removeProperty('--pointer-x');
-    this.element.style.removeProperty('--pointer-y');
-    this.element.style.removeProperty('--pointer-r');
-    this.element.style.removeProperty('--pointer-g');
-    this.element.style.removeProperty('--pointer-b');
   }
 
   private neonColorAt(position: number): Rgb {

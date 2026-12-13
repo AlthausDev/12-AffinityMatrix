@@ -657,7 +657,7 @@
       0 0 0.8rem color-mix(in srgb, var(--rank-accent) 19%, transparent);
   }
 
-  .profile-dashboard .semantic-highlight:hover::before {
+  .profile-dashboard .semantic-highlight[data-pointer-glow-active]::before {
     opacity: 1;
   }
 }
