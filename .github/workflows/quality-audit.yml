@@ -100,3 +100,29 @@ jobs:
                 console.log(JSON.stringify({ counts: result.metadata.vulnerabilities, advisories: Object.values(result.vulnerabilities ?? {}).map(v => ({ name: v.name, severity: v.severity, direct: v.isDirect, range: v.range, fixAvailable: v.fixAvailable })) }, null, 2));
               }' "audit-$scope.json"
           done
+
+  dependency-refresh-candidate:
+    if: github.ref == 'refs/heads/develop_0.4.9.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24.15.0'
+      - name: Resolve compatible security updates without executing package scripts
+        run: |
+          status=0
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || status=$?
+          echo "Candidate resolution exit: $status"
+          node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            for (const file of ["package.json", "package-lock.json"]) {
+              const content = readFileSync(file, "utf8");
+              for (let offset = 0; offset < content.length; offset += 4000) {
+                console.log("LOCK_CANDIDATE " + JSON.stringify({file, offset, chunk: content.slice(offset, offset + 4000)}));
+              }
+              console.log("LOCK_CANDIDATE_END " + JSON.stringify({file, length: content.length}));
+            }'
