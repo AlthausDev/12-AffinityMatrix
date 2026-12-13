@@ -81,12 +81,12 @@ export function describeDimensionPreference(
     const direction = score < 0 ? negative : positive;
     const magnitude = Math.abs(score);
     if (magnitude < 20) return es ? 'Asoma apenas una inclinación hacia ' + direction + '.' : 'A faint lean toward ' + direction + ' emerges.';
-    if (magnitude < 40) return es ? 'Entre ambas posibilidades, parece atraerte algo más ' + direction + '.' : 'Of the two possibilities, ' + direction + ' seems to have slightly more appeal.';
+    if (magnitude < 40) return es ? 'Hay una ligera preferencia por ' + direction + '.' : 'There is a slight preference for ' + direction + '.';
     const authored = DIRECTION_TONE[entry.dimension]?.[score < 0 ? 0 : 1]?.[language];
     if (!authored) return definition[language];
-    if (magnitude < 60) return es ? 'Entre ambas posibilidades, tus gustos se inclinan hacia ' + direction + '; ahí parece residir parte de su encanto.' : 'Of the two possibilities, your tastes lean toward ' + direction + '; some of the appeal seems to lie there.';
+    if (magnitude < 60) return es ? 'Entre las dos opciones, parece atraerte algo más ' + direction + '.' : 'Of the two possibilities, you seem to favour ' + direction + '.';
     if (magnitude < 80) return authored;
-    return authored + (es ? ' Es una inclinación muy marcada en lo que has respondido.' : ' It is a pronounced inclination in what you have answered.');
+    return authored + (es ? ' Es una de las inclinaciones más claras de este eje.' : ' The preference is particularly pronounced on this axis.');
   }
   const interest = INTEREST[entry.dimension]?.[language];
   if (!interest) return definition[language];
@@ -104,7 +104,7 @@ export function describeDimensionPreference(
     }
   }
   switch (band) {
-    case 'very-low': return es ? 'Apenas se dibuja un indicio de interés por ' + interest + '.' : 'Only a faint interest in ' + interest + ' emerges from your answers.';
+    case 'very-low': return es ? 'Por ahora, apenas se aprecia interés por ' + interest + '.' : 'Only a faint interest in ' + interest + ' emerges from your answers.';
     case 'low': return es ? 'No parece atraerte demasiado ' + interest + '.' : 'You appear to have little interest in ' + interest + '.';
     case 'moderate': return es ? 'Muestras cierto interés por ' + interest + '.' : 'You show some interest in ' + interest + '.';
     case 'high': return es ? 'Te atrae bastante ' + interest + '.' : 'You show considerable interest in ' + interest + '.';

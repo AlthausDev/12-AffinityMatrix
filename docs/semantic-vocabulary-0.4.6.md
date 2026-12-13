@@ -27,3 +27,7 @@ All 49 dimensions use thematic or directional readings rather than generic affin
 ## Editorial voice follow-up
 
 Reauthored the 38 unipolar dimensions at four affinity bands (152 bilingual entries) and the 22 signed directional readings. Refined the neutral/low-evidence language and removed repeated direction sentences from moderate readings. The voice is suggestive, personal and concise, while retaining the distinction between thematic appeal, actual behaviour, consent and boundaries. New tests guard unique texts, length and directional distinction. No numeric or semantic assignments changed.
+
+### Natural voice pass
+
+Revisited all 152 unipolar band entries and 22 directional entries in both locales. Prefer direct second-person phrasing, concrete non-explicit imagery where appropriate, shorter clauses, and fewer report-like references to answers. Sensitive concepts remain descriptive rather than romanticized; no inferred limits, consent, real-world intent or score changes. Existing unique-text and length regressions remain in place.
