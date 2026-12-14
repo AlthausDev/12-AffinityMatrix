@@ -61,6 +61,9 @@
 .shared-group { border: 1px solid var(--border-subtle); border-radius: .65rem; padding: .85rem 1rem; background: color-mix(in srgb,var(--surface-elevated) 92%,#6a9c8b); }
 .shared-group[open] { border-color: color-mix(in srgb,var(--compare-mint) 48%,var(--border-subtle)); }
 .shared-group summary { display: flex; justify-content: space-between; align-items: center; gap: .7rem; cursor: pointer; font-weight: 650; }
+.shared-group summary::after { content: ''; width: .45rem; height: .45rem; flex: none; border-right: 2px solid var(--compare-mint); border-bottom: 2px solid var(--compare-mint); transform: rotate(45deg); margin: -.2rem .15rem 0 .3rem; }
+.shared-group[open] summary::after { transform: rotate(225deg); margin-top: .2rem; }
+.shared-group summary > span:first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .shared-group summary > span:last-child { color: var(--compare-mint); font-size: .82rem; font-weight: 600; text-align: right; }
 .shared-group small { display: block; color: var(--text-secondary); font-size: .78rem; font-weight: 400; }
 .shared-group .shared-reading { margin: .8rem 0 .65rem; }

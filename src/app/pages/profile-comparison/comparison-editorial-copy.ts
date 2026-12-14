@@ -21,12 +21,34 @@ const THEME_FAMILIES: readonly { readonly dimensions: readonly SharedSemanticThe
   { dimensions: ['focus', 'purpose', 'instrumentality', 'restriction', 'consumption', 'food', 'bodily-fluids'], editorial: { accent: 'violet', reading: ['Las respuestas muestran intereses similares en este ámbito. Una afinidad temática no establece la conveniencia de una práctica.', 'The answers show similar interests in this area. Thematic overlap does not establish whether an activity is suitable.'] } },
 ];
 
+const INDIVIDUAL_THEME_READINGS: Readonly<Partial<Record<SharedSemanticTheme['dimension'], Copy>>> = {
+  affectivity: ['Hay ternura en el terreno que compartís. A veces un gesto de cariño basta para hacer especial un día cualquiera.', 'There is tenderness in your common ground. Sometimes an affectionate gesture makes an ordinary day special.'],
+  intimacy: ['La cercanía personal parece importante en ambos perfiles. Un rato de tranquilidad compartida puede tener mucho valor.', 'Personal closeness seems important in both profiles. A little quiet time together can mean a great deal.'],
+  seduction: ['Coincidís en el interés por el cortejo y los pequeños gestos de atención. Una sonrisa inesperada tiene su gracia.', 'You share an interest in courtship and small gestures of attention. An unexpected smile has its charm.'],
+  play: ['Compartís una veta juguetona. El sentido del humor y la complicidad pueden dar un toque distinto a los momentos cotidianos.', 'You share a playful streak. Humor and connection can give everyday moments a different flavor.'],
+  aesthetics: ['Parece que tenéis ojo para algunos de los mismos detalles. La belleza se aprecia de muchas maneras.', 'You seem to have an eye for some of the same details. Beauty can be appreciated in many ways.'],
+  setting: ['El lugar y el momento cuentan para ambos. No siempre hace falta un gran escenario para que un momento resulte especial.', 'Place and timing matter to both of you. A special moment does not always need an elaborate setting.'],
+  privacy: ['Vuestras respuestas conceden importancia a la discreción. Un espacio reservado puede ser una preferencia compartida, no una obligación.', 'Your answers value discretion. A private setting may be a shared preference, not an obligation.'],
+  reciprocity: ['Hay interés por el intercambio mutuo. Escuchar y ser escuchados forma parte de esa sintonía.', 'There is interest in mutual exchange. Listening and being heard are part of that alignment.'],
+};
+
 export function themeEditorial(theme: SharedSemanticTheme): ThemeEditorial {
-  return THEME_FAMILIES.find(family => family.dimensions.includes(theme.dimension))?.editorial
-    ?? { accent: 'cyan', reading: ['Un punto de encuentro entre vuestros intereses.', 'A point of connection between your interests.'] };
+  const family = THEME_FAMILIES.find(candidate => candidate.dimensions.includes(theme.dimension))?.editorial
+    ?? { accent: 'cyan', reading: ['Un punto de encuentro entre vuestros intereses.', 'A point of connection between your interests.'] } as const;
+  return { accent: family.accent, reading: INDIVIDUAL_THEME_READINGS[theme.dimension] ?? family.reading };
 }
 
 const CATEGORY_READINGS: Readonly<Record<string, Copy>> = {
+  'manual-masturbation': ['Hay afinidades en las preferencias relacionadas con el contacto. La coincidencia es orientativa; la comodidad concreta se acuerda entre ambos.', 'There is overlap in touch-related preferences. It is indicative; actual comfort is agreed together.'],
+  'oral': ['Vuestras respuestas comparables muestran afinidad en esta categoría. Los detalles de cada preferencia y sus condiciones siguen siendo personales.', 'Your comparable answers align in this category. The details of each preference and its conditions remain personal.'],
+  'penetration': ['Se aprecia terreno común en las respuestas compatibles. El interés declarado no determina comodidad física ni condiciones de seguridad.', 'The compatible answers show common ground. Stated interest does not establish physical comfort or safety conditions.'],
+  'sexual-positions': ['Coincidís en algunas preferencias de esta categoría. La comodidad y las posibilidades físicas de cada persona siguen contando.', 'You share some preferences in this category. Each person’s comfort and physical abilities still matter.'],
+  'toys': ['Hay coincidencias en las preferencias sobre accesorios y su contexto. Las características y condiciones concretas merecen una conversación aparte.', 'There is overlap in preferences about equipment and its context. Specific features and conditions deserve a separate conversation.'],
+  'sexual-accessories': ['Algunos detalles y elementos del entorno encuentran una respuesta parecida en ambos perfiles. Cada elemento tiene sus propias condiciones.', 'Some details and elements of the setting receive similar answers in both profiles. Each has its own conditions.'],
+  'orgasm-control': ['Las respuestas coinciden en algunos aspectos de esta categoría. No se deduce de ello ningún permiso ni acuerdo sobre el control.', 'The answers align in some aspects of this category. No permission or agreement about control follows from that.'],
+  'body-fetishes': ['Los perfiles comparten algunas preferencias relacionadas con los detalles físicos. Es una lectura de intereses, no una valoración de ningún cuerpo.', 'The profiles share some preferences related to physical details. This is a reading of interests, not an assessment of anyone’s body.'],
+  'sensation': ['Hay afinidades en la percepción de las sensaciones. Intensidad, comodidad y tolerancia no se deducen de la puntuación.', 'There is overlap in sensory preferences. Intensity, comfort and tolerance cannot be inferred from the score.'],
+  'fluids': ['Las respuestas de esta categoría muestran algunos puntos comunes. La afinidad no establece la seguridad de una actividad.', 'The answers in this category show some common ground. Affinity does not establish activity safety.'],
   'affection-intimacy': ['Parece que los pequeños gestos os hablan en el mismo idioma. Hay mucho que descubrir en la cercanía cotidiana.', 'Small gestures seem to speak the same language for you. There is much to discover in everyday closeness.'],
   'sexual-style': ['Vuestras respuestas encuentran un ritmo común. El ambiente y la forma de compartirlo tienen sus propios matices.', 'Your answers find a common rhythm. Atmosphere and how you share it have nuances of their own.'],
   'clothing-appearance': ['Los detalles de la apariencia os llaman la atención de forma parecida. Un gusto compartido por la estética.', 'Details of appearance catch your attention in similar ways. A shared appreciation of aesthetics.'],
