@@ -89,4 +89,29 @@ describe('application routes', () => {
     expect(router.url).toBe(`/profiles/${profile!.id}/questionnaire`);
     expect(fixture.nativeElement.querySelector('app-questionnaire-shell')).not.toBeNull();
   });
+
+  it('keeps the portable code separate from personal reports on the export route', async () => {
+    const store = TestBed.inject(ProfileStore);
+    await store.initialize();
+    const profile = await store.create({ alias: 'Private alias fixture' });
+    expect(profile).toBeDefined();
+    const fixture = TestBed.createComponent(AppComponent);
+    const router = TestBed.inject(Router);
+    fixture.detectChanges();
+    expect(await router.navigateByUrl(`/profiles/${profile!.id}/export`)).toBe(true);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#profile-export-code')).not.toBeNull();
+    (fixture.nativeElement.querySelector('[data-mode="personal"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const paper = fixture.nativeElement.querySelector('.ds-report-paper') as HTMLElement | null;
+    expect(paper).not.toBeNull();
+    expect(paper!.textContent).not.toContain('Private alias fixture');
+    expect(fixture.nativeElement.querySelector('#profile-export-code')).toBeNull();
+    (fixture.nativeElement.querySelector('[data-mode="code"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('#profile-export-code')).not.toBeNull();
+  });
 });

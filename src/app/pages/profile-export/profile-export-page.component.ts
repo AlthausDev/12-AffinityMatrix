@@ -24,7 +24,7 @@ import { ReportBuilderComponent } from './reports/report-builder.component';
         </header>
         <nav class="export-modes" [attr.aria-label]="i18n.t('report.hub.modes')">
           @for (item of modes; track item.id) {
-            <button type="button" [class.active]="mode()===item.id" [attr.aria-pressed]="mode()===item.id" (click)="mode.set(item.id)">
+            <button type="button" [attr.data-mode]="item.id" [class.active]="mode()===item.id" [attr.aria-pressed]="mode()===item.id" (click)="mode.set(item.id)">
               <strong>{{ i18n.t(item.title) }}</strong><small>{{ i18n.t(item.description) }}</small>
             </button>
           }

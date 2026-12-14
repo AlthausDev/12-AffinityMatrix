@@ -1,6 +1,5 @@
 import { DOCUMENT } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal, ViewEncapsulation } from '@angular/core';
-import type { Profile } from '../../../../domain/profile/models/profile';
 import { buildPreferenceDistribution, buildRoleProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { CatalogueStore } from '../../../core/state/catalogue.store';
 import { ProfileStore } from '../../../core/state/profile.store';
@@ -49,7 +48,7 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
     </section>
     @if (catalogue.error()) { <p class="alert">{{ i18n.t('common.questionnaire.unavailable.description') }}</p> }
     @else if (catalogue.loading()) { <p class="muted">{{ i18n.t('dashboard.status.catalogueLoading') }}</p> }
-    @if (report(); as current) {
+    @if (report()) {
       <div class="report-preview-label"><h2>{{ i18n.t('report.preview') }}</h2><span>{{ i18n.t('report.previewHint') }}</span></div>
       <article class="ds-report-paper" [innerHTML]="preview()"></article>
     }
@@ -64,7 +63,7 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
     app-report-builder .report-preview-label h2{margin:0;font-size:1.05rem}
     app-report-builder .report-preview-label span{font-size:.78rem;color:var(--text-secondary)}
     @media print{
-      body:has(.export-page app-report-builder .ds-report-paper){background:white!important;color:#182234!important;overflow:visible!important}
+      html:has(.export-page app-report-builder .ds-report-paper),body:has(.export-page app-report-builder .ds-report-paper){background:white!important;color:#182234!important;overflow:visible!important}
       body:has(.export-page app-report-builder .ds-report-paper)::before,body:has(.export-page app-report-builder .ds-report-paper)::after{display:none!important}
       body:has(.export-page app-report-builder .ds-report-paper) app-root>:not(app-profile-export-page){display:none!important}
       .export-page:has(.ds-report-paper){width:auto!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
@@ -75,7 +74,7 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
   `],
 })
 export class ReportBuilderComponent {
-  readonly profile=input.required<Profile>();
+  readonly profile=input.required<NonNullable<ReturnType<ProfileStore['findById']>>>();
   readonly mode=input.required<'personal'|'comparison'>();
   readonly i18n=inject(TranslationService);
   readonly catalogue=inject(CatalogueStore);
@@ -96,17 +95,30 @@ export class ReportBuilderComponent {
     category:(id:string)=>{const entry=this.catalogue.snapshot()?.catalogue.categories.find(c=>c.id===id);return entry?this.text.categoryLabel(entry):id;},
     practice:(id:string)=>{const entry=this.catalogue.snapshot()?.catalogue.practices.find(p=>p.id===id);return entry?this.text.practiceLabel(entry):id;},
   };
+  private readonly comparisonResult=computed(()=>{
+    const snapshot=this.catalogue.snapshot(),partner=this.selected();
+    return snapshot&&partner?this.comparison.compareOverview(snapshot,this.profile(),partner):undefined;
+  });
+  private readonly personalData=computed(()=>{
+    const snapshot=this.catalogue.snapshot();
+    if(!snapshot)return undefined;
+    const profile=this.profile();
+    return {categories:this.questionnaire.getCategorySummaries(snapshot,profile,false,this.ui.hiddenCategoryIds(profile.id)).filter(row=>row.total>0),
+      preferences:buildPreferenceDistribution(profile),roles:buildRoleProfile(profile,snapshot.catalogue.practices),
+      dimensions:this.semantic.analyze(profile).dimensions??[]};
+  });
   readonly report=computed(()=>{
     const snapshot=this.catalogue.snapshot();
     if(!snapshot)return undefined;
     const profile=this.profile(),options=this.options();
     if(this.mode()==='comparison'){
-      const partner=this.selected();
-      if(!partner)return undefined;
-      return buildComparisonReport(this.context,this.comparison.compareOverview(snapshot,profile,partner),
-        [profile.metadata.alias??'',partner.metadata.alias??''],options);
+      const partner=this.selected(),result=this.comparisonResult();
+      if(!partner||!result)return undefined;
+      return buildComparisonReport(this.context,result,[profile.metadata.alias??'',partner.metadata.alias??''],options);
     }
-    const categories=this.questionnaire.getCategorySummaries(snapshot,profile,false,this.ui.hiddenCategoryIds(profile.id)).filter(row=>row.total>0);
+    const data=this.personalData();
+    if(!data)return undefined;
+    const categories=data.categories;
     const detailRows=options.details?categories.flatMap(category=>
       (this.questionnaire.getCategory(snapshot,profile,category.category.id)?.practices??[]).flatMap(entry=>
         entry.roles.filter(role=>!role.filtered&&role.answer).map(role=>{
@@ -117,8 +129,7 @@ export class ReportBuilderComponent {
           return [this.text.practiceLabel(entry.practice,profile.metadata.sex),context,preferenceLabel(this.context,role.answer!.preference)];
         }))) : [];
     return buildPersonalReport(this.context,{
-      alias:profile.metadata.alias??'',categories,preferences:buildPreferenceDistribution(profile),
-      roles:buildRoleProfile(profile,snapshot.catalogue.practices),dimensions:this.semantic.analyze(profile).dimensions??[],detailRows,
+      alias:profile.metadata.alias??'',...data,detailRows,
     },options);
   });
   readonly preview=computed(()=>{const report=this.report();return report?renderReportFragment(report):'';});
