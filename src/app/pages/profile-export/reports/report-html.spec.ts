@@ -1,0 +1,27 @@
+import { escapeReportText, renderReportFragment, renderReportHtml } from './report-html';
+import { DEFAULT_REPORT_OPTIONS, type ReportDocument } from './report-document';
+
+const report:ReportDocument={locale:'es',title:'Informe <script>alert(1)</script>',subtitle:'A & B',
+  privacy:'Privado',footer:'DesireSync',metrics:[{label:'Compatibilidad',value:'58%'}],
+  sections:[{title:'Resumen',paragraphs:['<img src=x onerror=alert(1)>'],table:{columns:['Nombre','Resultado'],rows:[['"A"','<b>78%</b>']]}}]};
+describe('local report serialization',()=>{
+  it('escapes all user-controlled text and preserves accents and percentages',()=>{
+    expect(escapeReportText('Á & < > " \'')).toBe('Á &amp; &lt; &gt; &quot; &#39;');
+    const fragment=renderReportFragment(report);
+    expect(fragment).not.toContain('<script>');
+    expect(fragment).not.toContain('<img');
+    expect(fragment).toContain('&lt;b&gt;78%&lt;/b&gt;');
+    expect(fragment).toContain('58%');
+  });
+  it('uses the same fragment in the standalone file, without remote resources or scripts',()=>{
+    const html=renderReportHtml(report);
+    expect(html).toContain(renderReportFragment(report));
+    expect(html).toContain('Content-Security-Policy');
+    expect(html).toContain('default-src \'none\'');
+    expect(html).not.toContain('https://');
+    expect(html).not.toContain('<script');
+  });
+  it('defaults to omission of aliases, detailed interests and differences',()=>{
+    expect(DEFAULT_REPORT_OPTIONS).toEqual({aliases:false,details:false,differences:false});
+  });
+});

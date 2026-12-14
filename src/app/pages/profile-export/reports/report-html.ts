@@ -1,0 +1,52 @@
+import type { ReportDocument, ReportSection } from './report-document';
+
+export function escapeReportText(value:string):string {
+  return value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
+}
+const e=escapeReportText;
+function sectionHtml(section:ReportSection):string {
+  const paragraphs=(section.paragraphs??[]).map(p=>'<p>'+e(p)+'</p>').join('');
+  const table=section.table;
+  return '<section><h2>'+e(section.title)+'</h2>'+paragraphs+(table?.rows.length
+    ? '<table><thead><tr>'+table.columns.map(c=>'<th scope="col">'+e(c)+'</th>').join('')+'</tr></thead><tbody>'
+      +table.rows.map(row=>'<tr>'+row.map((cell,index)=>index===0?'<th scope="row">'+e(cell)+'</th>':'<td>'+e(cell)+'</td>').join('')+'</tr>').join('')
+      +'</tbody></table>' : '')+'</section>';
+}
+/** The identical, escaped fragment powers the preview and the standalone file. */
+export function renderReportFragment(report:ReportDocument):string {
+  return '<header class="report-masthead"><p class="report-brand">DESIRESYNC <span>◆</span></p><h1>'+e(report.title)
+    +'</h1><p class="report-subtitle">'+e(report.subtitle)+'</p><p class="report-privacy">'+e(report.privacy)+'</p></header>'
+    +'<div class="report-metrics">'+report.metrics.map(m=>'<div><strong>'+e(m.value)+'</strong><span>'+e(m.label)+'</span></div>').join('')+'</div>'
+    +report.sections.map(sectionHtml).join('')+'<footer>'+e(report.footer)+'</footer>';
+}
+export const REPORT_PAPER_CSS=`
+.ds-report-paper{box-sizing:border-box;color:#23324a;background:#fffdfb;font:15px/1.6 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:clamp(1rem,4vw,3rem);border-radius:.5rem;overflow-wrap:anywhere;color-scheme:light}
+.ds-report-paper *{box-sizing:border-box}
+.ds-report-paper .report-masthead{border-top:5px solid #6c4a91;padding-top:1rem}
+.ds-report-paper .report-brand{color:#694785;letter-spacing:.18em;font-size:.75rem;font-weight:800;margin:0}
+.ds-report-paper .report-brand span{color:#9e557a}
+.ds-report-paper h1{font-size:clamp(1.65rem,4vw,2.4rem);line-height:1.15;color:#23324a;margin:.6rem 0}
+.ds-report-paper .report-subtitle{color:#694785;font-weight:650;font-size:1.05rem}
+.ds-report-paper .report-privacy{font-size:.8rem;color:#596579}
+.ds-report-paper .report-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem 1rem;margin:1.4rem 0;border-block:1px solid #dcd7e4;padding:1rem 0}
+.ds-report-paper .report-metrics div{display:grid;gap:.15rem;align-content:start}
+.ds-report-paper .report-metrics strong{color:#694785;font-size:1.55rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.ds-report-paper .report-metrics span{font-size:.8rem;color:#596579}
+.ds-report-paper section{margin:1.55rem 0}
+.ds-report-paper h2{color:#694785;font-size:1.12rem;margin:0 0 .55rem;border-bottom:1px solid #e6e1ea;padding-bottom:.3rem;break-after:avoid}
+.ds-report-paper p{margin:.5rem 0}
+.ds-report-paper table{width:100%;border-collapse:collapse;font-size:.83rem;table-layout:fixed;margin:.65rem 0}
+.ds-report-paper th,.ds-report-paper td{padding:.45rem .35rem;vertical-align:top;text-align:left;border-bottom:1px solid #e6e1ea;color:#23324a;overflow-wrap:anywhere}
+.ds-report-paper thead th{background:#eee9f4;color:#543973;font-weight:650}
+.ds-report-paper tbody th{font-weight:600}
+.ds-report-paper footer{color:#596579;border-top:1px solid #dcd7e4;margin-top:1.8rem;padding-top:.7rem;font-size:.76rem}
+@media(min-width:650px){.ds-report-paper .report-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media print{.ds-report-paper{max-width:none;padding:0;border-radius:0;font:10.5pt/1.45 system-ui,sans-serif;background:white;color:#182234}.ds-report-paper h1{font-size:23pt}.ds-report-paper h2{font-size:13pt}.ds-report-paper .report-metrics{grid-template-columns:repeat(4,minmax(0,1fr));break-inside:avoid}.ds-report-paper thead{display:table-header-group}.ds-report-paper tr{break-inside:avoid}.ds-report-paper p{orphans:3;widows:3}.ds-report-paper table{font-size:9pt}}
+`;
+export function renderReportHtml(report:ReportDocument):string {
+  return '<!doctype html><html lang="'+report.locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+    +'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
+    +'<title>'+e(report.title)+'</title><style>body{margin:0;padding:1rem;background:#efedf3}'+REPORT_PAPER_CSS
+    +'@page{size:A4;margin:16mm}@media print{body{padding:0;background:white}}</style></head><body><main class="ds-report-paper">'
+    +renderReportFragment(report)+'</main></body></html>';
+}
