@@ -75,9 +75,12 @@ describe('Comparator 2.0 collective overview', () => {
     const reversed = buildComparisonOverview(compare(right, left));
     expect(reversed.discovery.differences.find(row => row.practiceId === 'secret-boundary')?.boundarySide).toBe('left');
     expect(overview.discovery.differences.find(row => row.practiceId === 'secret-boundary')?.boundarySide).toBe('right');
-    expect({...reversed, discovery: {...reversed.discovery, differences: reversed.discovery.differences.map(row =>
-      ({...row, ...(row.boundarySide === 'left' ? {boundarySide:'right'} : {}),
-        ...(row.greaterInterest === 'left' ? {greaterInterest:'right'} : row.greaterInterest === 'right' ? {greaterInterest:'left'} : {})}))}}).toEqual(overview);
+    const swap = (side: 'left' | 'right' | 'both' | 'equal' | 'mixed') => side === 'left' ? 'right' : side === 'right' ? 'left' : side;
+    expect({...reversed, discovery: {...reversed.discovery,
+      opportunities: reversed.discovery.opportunities.map(row => ({...row,curiousSide:swap(row.curiousSide)})),
+      differences: reversed.discovery.differences.map(row =>
+        ({...row, ...(row.boundarySide ? {boundarySide:swap(row.boundarySide)} : {}),
+          ...(row.greaterInterest ? {greaterInterest:swap(row.greaterInterest)} : {})}))}}).toEqual(overview);
   });
 
   it('keeps absent and boundary-only evidence distinct from a measured zero', () => {
