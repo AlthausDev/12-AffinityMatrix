@@ -49,10 +49,10 @@ const CATEGORY_READINGS: Readonly<Record<string, Copy>> = {
   'body-fetishes': ['Los perfiles comparten algunas preferencias relacionadas con los detalles físicos. Es una lectura de intereses, no una valoración de ningún cuerpo.', 'The profiles share some preferences related to physical details. This is a reading of interests, not an assessment of anyone’s body.'],
   'sensation': ['Hay afinidades en la percepción de las sensaciones. Intensidad, comodidad y tolerancia no se deducen de la puntuación.', 'There is overlap in sensory preferences. Intensity, comfort and tolerance cannot be inferred from the score.'],
   'fluids': ['Las respuestas de esta categoría muestran algunos puntos comunes. La afinidad no establece la seguridad de una actividad.', 'The answers in this category show some common ground. Affinity does not establish activity safety.'],
-  'affection-intimacy': ['Parece que los pequeños gestos os hablan en el mismo idioma. Hay mucho que descubrir en la cercanía cotidiana.', 'Small gestures seem to speak the same language for you. There is much to discover in everyday closeness.'],
+  'affection-intimacy': ['Hay pequeños gestos que dicen más que un discurso entero. Y por lo que cuentan vuestras respuestas, ambos sabéis apreciar ese idioma.', 'Small gestures can say more than a whole speech. And judging by your answers, you both appreciate that language.'],
   'sexual-style': ['Vuestras respuestas encuentran un ritmo común. El ambiente y la forma de compartirlo tienen sus propios matices.', 'Your answers find a common rhythm. Atmosphere and how you share it have nuances of their own.'],
-  'clothing-appearance': ['Los detalles de la apariencia os llaman la atención de forma parecida. Un gusto compartido por la estética.', 'Details of appearance catch your attention in similar ways. A shared appreciation of aesthetics.'],
-  'places-settings': ['El escenario también cuenta. Parecéis coincidir en lo que hace especial un ambiente.', 'Setting matters too. You appear to agree on what makes an atmosphere special.'],
+  'clothing-appearance': ['Tenéis buen ojo para los mismos detalles. Qué interesante cuando una elección de estilo consigue arrancar una sonrisa a ambos.', 'You have an eye for the same details. How lovely when a choice of style makes you both smile.'],
+  'places-settings': ['Parece que sabéis apreciar el encanto de un buen escenario. Una luz bonita, un rincón tranquilo y un poco de tiempo hacen maravillas.', 'You seem to appreciate the charm of a good setting. A lovely light, a quiet corner and a little time can work wonders.'],
   'roleplay': ['Hay afinidades en vuestra imaginación y los papeles ficticios. La ficción puede quedarse en ficción.', 'There is overlap in imagination and fictional roles. Fiction can remain fiction.'],
   'surrealism': ['Vuestras preferencias imaginarias tienen algunos puntos de encuentro, sin implicar intención real.', 'Your imaginative preferences have some common ground, without implying real intent.'],
   'taboo-fantasies': ['Coincidencias en temas ficticios. No se interpretan como deseos de llevarlos a la realidad.', 'Overlap in fictional themes. It is not interpreted as a wish to enact them.'],
@@ -65,8 +65,8 @@ const CATEGORY_READINGS: Readonly<Record<string, Copy>> = {
 };
 
 const DISTANT_READINGS: readonly Copy[] = [
-  ['Mejor dejar esta zona al margen por ahora. No necesitáis compartir cada gusto para disfrutar de lo que sí tenéis en común.', 'Better to leave this area aside for now. You do not need to share every interest to enjoy the ones you do.'],
-  ['Aquí no se dibuja un terreno común claro. No hace falta forzar la sintonía; hay diferencias que merecen conservarse.', 'There is no clear common ground here. There is no need to force alignment; some differences deserve to remain.'],
+  ['Esta puerta puede quedarse cerrada. Tenéis otras por las que caminar juntos, sin tener que convencer a nadie.', 'This door can stay closed. There are others you can walk through together, without having to persuade anyone.'],
+  ['Esta no parece vuestra mejor pista de baile. Guardad la energía para los ritmos que sí compartís.', 'This does not seem to be your best dance floor. Save your energy for the rhythms you share.'],
   ['Quizá sea más interesante dedicar vuestra atención a las coincidencias. Los gustos distintos también tienen derecho a su espacio.', 'Perhaps your attention is better spent on shared interests. Different preferences deserve their own space too.'],
 ];
 
@@ -78,7 +78,7 @@ export function categoryEditorial(id: string, band: ComparisonCategoryOverview['
 }
 
 export const ACTIVITY_IDEAS: Readonly<Record<SharedActivityId, Copy>> = {
-  kissing: ['Un beso sin prisas, si os apetece a ambos. A veces lo sencillo tiene un encanto difícil de superar.', 'An unhurried kiss, if you both feel like it. Sometimes simplicity has an appeal that is hard to beat.'],
+  kissing: ['¿Y si os regaláis un beso sin mirar el reloj? Si ambos tenéis ganas, lo sencillo puede resultar deliciosamente memorable.', 'How about a kiss without watching the clock? If you both feel like it, simplicity can be delightfully memorable.'],
   'holding-hands': ['Una mano entrelazada con la otra durante un paseo. Un gesto pequeño, con mucho que decir.', 'Hands intertwined on a walk. A small gesture with plenty to say.'],
   'verbal-affection': ['Deciros algo bonito que normalmente se queda sin pronunciar. Una sorpresa agradable no necesita grandes preparativos.', 'Tell each other something lovely that usually goes unsaid. A pleasant surprise needs little preparation.'],
   cuddling: ['Reservad un momento tranquilo para un abrazo, si ambos lo queréis. El reloj puede esperar un ratito.', 'Make a little time for a quiet hug, if you both want one. The clock can wait.'],
