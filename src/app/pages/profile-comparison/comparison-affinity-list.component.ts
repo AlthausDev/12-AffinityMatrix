@@ -18,6 +18,18 @@ import { TranslationService } from '../../i18n/translation.service';
           <option value="">{{ i18n.t('comparison.affinity.all') }}</option>
           @for (id of categories(); track id) { <option [value]="id">{{ categoryLabel(id) }}</option> }
         </select></label>
+        <div class="affinity-tools">
+          <label class="affinity-filter"><span>{{ i18n.t('comparison.affinity.focus') }}</span>
+            <select [value]="focus()" (change)="changeFocus($event)">
+              <option value="all">{{ i18n.t('comparison.affinity.allInterests') }}</option>
+              <option value="high">{{ i18n.t('comparison.affinity.focusHigh') }}</option>
+              <option value="exploratory">{{ i18n.t('comparison.affinity.focusCurious') }}</option>
+              <option value="conditional">{{ i18n.t('comparison.affinity.focusConditional') }}</option>
+            </select>
+          </label>
+          <p class="muted note" aria-live="polite">{{ i18n.t('comparison.affinity.results',{count:visible().length,total:summary().practices.length}) }}</p>
+        </div>
+        @if (!visible().length) { <p class="muted">{{ i18n.t('comparison.affinity.noResults') }}</p> }
         <div class="affinity-rows">
           @for (row of visible().slice(0,6); track row.practiceId) { <ng-container [ngTemplateOutlet]="affinityRow" [ngTemplateOutletContext]="{ $implicit: row }" /> }
         </div>
@@ -53,7 +65,20 @@ export class ComparisonAffinityListComponent {
   private readonly selection = signal('');
   readonly categories = computed(() => [...new Set(this.summary().practices.map(row => row.categoryId))]);
   readonly category = computed(() => this.categories().includes(this.selection()) ? this.selection() : '');
-  readonly visible = computed(() => this.summary().practices.filter(row => !this.category() || row.categoryId === this.category()));
+  readonly focus = signal<'all' | 'high' | 'exploratory' | 'conditional'>('all');
+  readonly visible = computed(() => this.summary().practices.filter(row => {
+    if (this.category() && row.categoryId !== this.category()) return false;
+    switch (this.focus()) {
+      case 'high': return row.percentage >= 78 && !row.conditional && !row.exploratory;
+      case 'exploratory': return row.exploratory;
+      case 'conditional': return row.conditional;
+      default: return true;
+    }
+  }));
+  changeFocus(event:Event):void {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value === 'all' || value === 'high' || value === 'exploratory' || value === 'conditional') this.focus.set(value);
+  }
   changeCategory(event:Event):void { this.selection.set((event.target as HTMLSelectElement).value); }
   tone(row:PracticeAffinity):string { return row.conditional || row.exploratory ? 'mixed' : row.percentage >= 90 ? 'very-high' : 'high'; }
   categoryLabel(id:string):string { const category=this.catalogue.snapshot()?.catalogue.categories.find(item=>item.id===id); return category?this.text.categoryLabel(category):id; }

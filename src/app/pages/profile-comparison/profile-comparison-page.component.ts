@@ -94,10 +94,10 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
             </section>
 
             <section class="comparison-summary" [attr.aria-label]="i18n.t('comparison.summaryAria')">
-              <article class="summary-card comparison-accent-card" data-accent="cyan" appPointerGlow><strong>{{ result.answeredInteractionCount }}</strong><span>{{ i18n.t('comparison.summary.answered') }}</span></article>
-              <article class="summary-card comparison-accent-card" data-accent="mint" appPointerGlow><strong>{{ result.commonGroundCount }}</strong><span>{{ i18n.t('comparison.summary.commonGround') }}</span></article>
-              <article class="summary-card comparison-accent-card" data-accent="amber" appPointerGlow><strong>{{ result.discussionCount }}</strong><span>{{ i18n.t('comparison.summary.discuss') }}</span></article>
-              <article class="summary-card comparison-accent-card" data-accent="rose" appPointerGlow><strong>{{ result.boundaryCount }}</strong><span>{{ i18n.t('comparison.summary.boundaries') }}</span></article>
+              <article class="summary-card" data-accent="cyan" ><strong>{{ result.answeredInteractionCount }}</strong><span>{{ i18n.t('comparison.summary.answered') }}</span></article>
+              <article class="summary-card" data-accent="mint" ><strong>{{ result.commonGroundCount }}</strong><span>{{ i18n.t('comparison.summary.commonGround') }}</span></article>
+              <article class="summary-card" data-accent="amber" ><strong>{{ result.discussionCount }}</strong><span>{{ i18n.t('comparison.summary.discuss') }}</span></article>
+              <article class="summary-card" data-accent="rose" ><strong>{{ result.boundaryCount }}</strong><span>{{ i18n.t('comparison.summary.boundaries') }}</span></article>
             </section>
 
             <section id="comparison-themes" class="panel comparison-section" aria-labelledby="comparison-themes-title">
@@ -106,7 +106,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
               @if (result.sharedThemes.length) {
                 <div class="shared-themes">
                   @for (theme of result.sharedThemes; track theme.dimension + ':' + (theme.direction ?? 0)) {
-                    <article class="theme-card comparison-accent-card" [attr.data-accent]="themeStyle(theme).accent" appPointerGlow>
+                    <article class="theme-card" [attr.data-accent]="themeStyle(theme).accent">
                       <p class="theme-kicker">{{ i18n.t('comparison.themes.match') }}</p>
                       <h3>{{ themeLabel(theme) }}</h3>
                       <div class="theme-meter" [attr.data-level]="theme.level" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -126,10 +126,10 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                 <p class="muted">{{ i18n.t('comparison.ideas.description') }}</p>
                 <div class="activity-ideas">
                   @for (id of result.sharedActivityIdeas; track id; let index = $index) {
-                    <article class="activity-card comparison-accent-card" [attr.data-accent]="index % 2 === 0 ? 'rose' : 'violet'" appPointerGlow>
-                      <p class="theme-kicker">{{ i18n.t('comparison.ideas.match') }}</p>
+                    <article class="activity-card" [attr.data-accent]="index % 2 === 0 ? 'rose' : 'violet'">
+                      <span class="idea-number" aria-hidden="true">{{ index + 1 }}</span>
                       <h3>{{ practiceLabel(id) }}</h3>
-                      <div class="idea-line" aria-hidden="true"></div>
+                      
                       <p>{{ activityReading(id) }}</p>
                     </article>
                   }
@@ -149,8 +149,8 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                     <div class="band-heading"><h3>{{ i18n.t(band.title) }}</h3><span class="band-count">{{ band.ids.length }}</span></div>
                     <p class="muted">{{ i18n.t(band.description) }}</p>
                     <div class="category-band-cards">
-                      @for (id of band.ids.slice(0, band.band === 'aligned' ? 6 : 3); track id; let index = $index) {
-                        <article class="category-mini-card comparison-accent-card" [attr.data-tone]="band.band" appPointerGlow>
+                      @for (id of band.ids; track id; let index = $index) {
+                        <article class="category-mini-card" [attr.data-tone]="band.band">
                           <h4>{{ categoryLabel(id) }}</h4>
                           @let score = result.discovery.categoryScores[id];
                           @if (score !== undefined) {
@@ -161,9 +161,6 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                         </article>
                       }
                     </div>
-                    @if (band.ids.length > (band.band === 'aligned' ? 6 : 3)) {
-                      <p class="muted chart-legend">{{ i18n.t('comparison.more.categories', {count: band.ids.length - (band.band === 'aligned' ? 6 : 3)}) }}</p>
-                    }
                   </section>
                 } @empty { <p class="muted">{{ i18n.t('comparison.categories.empty') }}</p> }
               </div>

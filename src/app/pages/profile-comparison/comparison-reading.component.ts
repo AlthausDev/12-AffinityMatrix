@@ -24,6 +24,13 @@ import { discoveryEditorial } from './comparison-editorial-copy';
               @if(result().discovery.opportunityCount){ {{ i18n.t('comparison.quick.curiosity',{count:result().discovery.opportunityCount}) }} }
             </p>
           }
+          @if (result().practiceAffinity.practices.length) {
+            <div class="quick-facts" [attr.aria-label]="i18n.t('comparison.quick.facts')">
+              <div><strong>{{ highInterestCount() }}</strong><span>{{ i18n.t('comparison.quick.highInterest') }}</span></div>
+              <div><strong>{{ result().discovery.opportunityCount }}</strong><span>{{ i18n.t('comparison.quick.discoveryCount') }}</span></div>
+              <div><strong>{{ result().comparableCategoryCount }}/{{ result().totalCategoryCount }}</strong><span>{{ i18n.t('comparison.quick.coverage') }}</span></div>
+            </div>
+          }
           @if (result().boundaryCount) { <p class="muted note">{{ i18n.t('comparison.quick.boundaries') }}</p> }
         </section>
       }
@@ -35,11 +42,15 @@ import { discoveryEditorial } from './comparison-editorial-copy';
           @if (result().discovery.opportunities.length) {
             <div class="discovery-grid">
               @for (row of result().discovery.opportunities; track row.practiceId) {
-                <article class="discovery-card">
-                  <div class="card-top"><small>{{ categoryLabel(row.categoryId) }}</small><strong>{{ row.percentage }}%</strong></div>
-                  <h3>{{ practiceLabel(row.practiceId) }}</h3>
-                  <div class="track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
-                  <small class="tag">{{ i18n.t(row.bothCurious ? 'comparison.discovery.both' : 'comparison.discovery.one') }}</small>
+                <article class="discovery-card" [attr.data-mutual]="row.bothCurious">
+                  <div class="discovery-topic">
+                    <small>{{ categoryLabel(row.categoryId) }}</small>
+                    <h3>{{ practiceLabel(row.practiceId) }}</h3>
+                    <small class="tag">{{ i18n.t(row.bothCurious ? 'comparison.discovery.both' : 'comparison.discovery.one') }}</small>
+                  </div>
+                  <div class="discovery-score"><strong>{{ row.percentage }}%</strong>
+                    <div class="track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
+                  </div>
                   <p>{{ discoveryReading(row.categoryId, row.practiceId, row.bothCurious) }}</p>
                 </article>
               }
@@ -95,7 +106,9 @@ export class ComparisonReadingComponent {
   readonly i18n = inject(TranslationService);
   private readonly catalogue = inject(CatalogueStore);
   private readonly text = inject(CatalogueTextService);
-  readonly topCategory = computed(() => this.result().categories.find(category => category.band==='aligned')?.categoryId);
+  readonly highInterestCount = computed(() => this.result().discovery.intensityBands.find(row => row.band === 'high')?.count ?? 0);
+  readonly topCategory = computed(() => [...this.result().categories].filter(category => category.band === 'aligned')
+    .sort((a,b) => (this.result().discovery.categoryScores[b.categoryId] ?? 0) - (this.result().discovery.categoryScores[a.categoryId] ?? 0))[0]?.categoryId);
   readonly quickKey = computed(() => {
     const result = this.result();
     if (result.compatibilityPercentage === null || result.scoredPracticeCount < 3) return 'comparison.quick.early';
