@@ -1,3 +1,5 @@
+import { ComparisonInterestDetailComponent } from './comparison-interest-detail.component';
+import type { ComparisonInterestDetails } from '../../../application/comparison/comparison-interest-details';
 import { contextCopy, directionCopy } from './comparison-direction-copy';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
@@ -53,13 +55,16 @@ import { TranslationService } from '../../i18n/translation.service';
         <strong class="affinity-score">{{ row.percentage }}%</strong>
         <div class="affinity-track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
         <small class="affinity-reading">{{ i18n.t(row.conditional ? 'comparison.affinity.conditional' : row.exploratory ? 'comparison.affinity.exploratory' : row.percentage >= 90 ? 'comparison.affinity.veryHigh' : 'comparison.affinity.high') }} @if (row.partial) { {{ i18n.t('comparison.affinity.partial') }} }</small>
+        <app-comparison-interest-detail class="affinity-detail" [details]="interestDetails()" [practiceId]="row.practiceId"
+          kind="positive" [leftAlias]="leftAlias()" [rightAlias]="rightAlias()" />
       </article>
     </ng-template>
   `,
-  imports:[NgTemplateOutlet],
+  imports:[NgTemplateOutlet,ComparisonInterestDetailComponent],
 })
 export class ComparisonAffinityListComponent {
   readonly summary = input.required<PracticeAffinitySummary>();
+  readonly interestDetails = input<ComparisonInterestDetails>({});
   readonly leftAlias = input('');
   readonly rightAlias = input('');
   direction(row:PracticeAffinity):string {

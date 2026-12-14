@@ -108,7 +108,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
             </section>
 
             <app-comparison-charts id="comparison-graphs" [result]="result" />
-            <app-comparison-affinity-list id="comparison-affinities" [summary]="result.practiceAffinity" [leftAlias]="leftProfile.metadata.alias || i18n.t('common.firstProfile')" [rightAlias]="rightProfile.metadata.alias || i18n.t('common.secondProfile')" />
+            <app-comparison-affinity-list id="comparison-affinities" [summary]="result.practiceAffinity" [interestDetails]="result.interestDetails" [leftAlias]="leftProfile.metadata.alias || i18n.t('common.firstProfile')" [rightAlias]="rightProfile.metadata.alias || i18n.t('common.secondProfile')" />
 
             <section id="comparison-themes" class="panel comparison-section" aria-labelledby="comparison-themes-title">
               <h2 id="comparison-themes-title">{{ i18n.t('comparison.themes.title') }}</h2>

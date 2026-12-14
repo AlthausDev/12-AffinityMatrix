@@ -8,6 +8,7 @@ import { projectVectorProfile, VectorProjection } from '../profile/analysis/vect
 import { analyzeDimension, Coordinate, coordinateWeight } from '../profile/analysis/vector-statistics';
 import { buildPracticeAffinities, PracticeAffinitySummary } from './comparison-practice-affinities';
 import { buildComparisonDiscovery, ComparisonDiscovery } from './comparison-discovery';
+import { buildComparisonInterestDetails, type ComparisonInterestDetails } from './comparison-interest-details';
 
 /** Disclosure thresholds for this presentation contract, not new preference weights. */
 export const COMPARISON_OVERVIEW_POLICY = {
@@ -47,7 +48,8 @@ export interface ComparisonCategoryOverview {
 }
 
 /** Collective results, positive highlights and a separate list of differences.
- * No per-person scores, raw answer keys, roles, scopes or private notes. */
+ * Optional matched-context interest weights are separated from the collective overview.
+ * No raw answer keys or private notes. */
 export interface ComparisonOverview {
   readonly compatibilityPercentage: number | null;
   readonly answeredInteractionCount: number;
@@ -62,6 +64,7 @@ export interface ComparisonOverview {
   readonly contextIssues: ComparisonContextIssues;
   readonly sharedPractices: readonly SharedPracticeGroup[];
   readonly practiceAffinity: PracticeAffinitySummary;
+  readonly interestDetails: ComparisonInterestDetails;
   readonly discovery: ComparisonDiscovery;
   readonly categoryEvidence: readonly { band: ComparisonCategoryOverview['band']; size: 'small' | 'medium' | 'large' }[];
   readonly categoryMap: readonly { readonly categoryId: string; readonly band: ComparisonCategoryOverview['band']; readonly compatibility: number; readonly intensity: number | null; readonly scoredPracticeCount: number; readonly sharedPracticeCount: number }[];
@@ -232,6 +235,7 @@ export function buildComparisonOverview(
     sharedPractices: sharedPractices.filter(group => group.categoryId !== 'body-fetishes').sort((a, b) => b.practiceIds.length - a.practiceIds.length), sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
     sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
     categories, limitedCategoryCount, categoryEvidence, categoryMap, alignedCategoryScores,
-    practiceAffinity, discovery: buildComparisonDiscovery(result, practiceAffinity.practices, catalogue),
+    practiceAffinity, interestDetails: buildComparisonInterestDetails(result, catalogue),
+    discovery: buildComparisonDiscovery(result, practiceAffinity.practices, catalogue),
   };
 }

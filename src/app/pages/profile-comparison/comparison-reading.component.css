@@ -33,3 +33,5 @@
 .difference-list{border-top:1px solid var(--border-subtle);padding:.65rem 0}.difference-list summary{font-weight:600;color:var(--text-primary)}
 
 .direction-label{font-size:.8rem;color:var(--accent);font-weight:600;overflow-wrap:anywhere}.discovery-more summary{cursor:pointer;color:#ba9aff;font-weight:600;padding:.65rem 0}.difference-row>span{max-width:48%;overflow-wrap:anywhere}
+
+.difference-row:has(.difference-detail){flex-wrap:wrap}.difference-detail{flex:1 0 100%;grid-column:1/-1}

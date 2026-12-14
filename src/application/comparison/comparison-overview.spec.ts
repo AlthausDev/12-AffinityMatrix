@@ -76,7 +76,9 @@ describe('Comparator 2.0 collective overview', () => {
     expect(reversed.discovery.differences.find(row => row.practiceId === 'secret-boundary')?.boundarySide).toBe('left');
     expect(overview.discovery.differences.find(row => row.practiceId === 'secret-boundary')?.boundarySide).toBe('right');
     const swap = (side: 'left' | 'right' | 'both' | 'equal' | 'mixed') => side === 'left' ? 'right' : side === 'right' ? 'left' : side;
-    expect({...reversed, discovery: {...reversed.discovery,
+    expect({...reversed, interestDetails: Object.fromEntries(Object.entries(reversed.interestDetails).map(([id,rows]) =>
+      [id,rows?.map(row => ({...row,leftIntensity:row.rightIntensity,rightIntensity:row.leftIntensity}))])),
+      discovery: {...reversed.discovery,
       opportunities: reversed.discovery.opportunities.map(row => ({...row,curiousSide:swap(row.curiousSide)})),
       differences: reversed.discovery.differences.map(row =>
         ({...row, ...(row.boundarySide ? {boundarySide:swap(row.boundarySide)} : {}),
@@ -383,5 +385,33 @@ describe('partial practice overlap across role and target-site contexts', () => 
       [row('partner-uses-on-me','favorite','anal','female')]);
     expect(overview.practiceAffinity.practices).toEqual([]);
     expect(overview.discovery.opportunities).toEqual([]);
+  });
+});
+
+
+describe('optional matched interest detail', () => {
+  it('distinguishes existing preference weights, shared intensity and compatibility', () => {
+    const overview = buildComparisonOverview(compare({a:'favorite',b:'favorite',c:'favorite',d:'not-interested'},
+      {a:'like',b:'not-interested',c:'boundary',d:'not-interested'}));
+    expect(overview.interestDetails['a']).toEqual([{context:{direction:'mutual'},kind:'positive',leftIntensity:100,
+      rightIntensity:78,sharedIntensity:78,compatibility:90,interactionCount:1}]);
+    expect(overview.interestDetails['b']).toEqual([{context:{direction:'mutual'},kind:'different-interest',leftIntensity:100,
+      rightIntensity:0,sharedIntensity:0,compatibility:0,interactionCount:1}]);
+    expect(overview.interestDetails['c']).toBeUndefined();
+    expect(overview.interestDetails['d']).toBeUndefined();
+  });
+  it('keeps reversed compatible roles separate instead of averaging the two directions', () => {
+    const catalogue = {...snapshot.catalogue, practices:[{id:'a',categoryId:'close',label:'Example',
+      roles:[{id:'give',label:'Give',perspective:'active' as const},{id:'receive',label:'Receive',perspective:'receptive' as const}],
+      compatibleRolePairs:[{leftRoleId:'give',rightRoleId:'receive'}]}]};
+    const subject = (id:string,give:Preference,receive:Preference) => createProfile({id,now:'2026-12-14T00:00:00Z',
+      answers:Object.fromEntries([['give',give],['receive',receive]].map(([roleId,value]) =>
+        [createAnswerKey('a',roleId!),{practiceId:'a',roleId:roleId!,preference:value as Preference}]))});
+    const result = new ProfileComparator().compare({...snapshot,catalogue},subject('left','favorite','curious'),subject('right','like','like'));
+    const overview = buildComparisonOverview(result,undefined,undefined,catalogue);
+    expect(overview.interestDetails['a']).toEqual([
+      {context:{direction:'left-to-right'},kind:'positive',leftIntensity:100,rightIntensity:78,sharedIntensity:78,compatibility:90,interactionCount:1},
+      {context:{direction:'right-to-left'},kind:'positive',leftIntensity:50,rightIntensity:78,sharedIntensity:50,compatibility:65,interactionCount:1},
+    ]);
   });
 });

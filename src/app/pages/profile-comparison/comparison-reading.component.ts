@@ -1,3 +1,4 @@
+import { ComparisonInterestDetailComponent } from './comparison-interest-detail.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ComparisonOverview } from '../../../application/comparison/comparison-overview';
@@ -10,7 +11,7 @@ import type { ComparisonDifference, DiscoveryPractice } from '../../../applicati
 
 @Component({
   selector:'app-comparison-reading',
-  imports:[NgTemplateOutlet],
+  imports:[NgTemplateOutlet,ComparisonInterestDetailComponent],
   changeDetection:ChangeDetectionStrategy.OnPush,
   styleUrl:'./comparison-reading.component.css',
   template:`
@@ -65,7 +66,12 @@ import type { ComparisonDifference, DiscoveryPractice } from '../../../applicati
                     @if (row.matchContexts?.length) { <small>{{ differenceContext(row) }}</small> }
                     @if (row.partial) { <small>{{ i18n.t('comparison.differences.partial') }}</small> }
                   </div>
-                    <span [attr.data-kind]="row.kind">{{ differenceLabel(row) }}</span></article>
+                    <span [attr.data-kind]="row.kind">{{ differenceLabel(row) }}</span>
+                    @if (row.kind === 'different-interest') {
+                      <app-comparison-interest-detail class="difference-detail" [details]="result().interestDetails" [practiceId]="row.practiceId"
+                        kind="different-interest" [leftAlias]="leftAlias()" [rightAlias]="rightAlias()" />
+                    }
+                  </article>
                 }
               </details>
             }
