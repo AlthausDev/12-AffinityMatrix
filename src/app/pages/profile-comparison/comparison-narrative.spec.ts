@@ -44,3 +44,22 @@ describe('evidence-led comparison narrative',()=>{
     expect(text).toContain('boots');expect(text).not.toContain('bath');expect(text).not.toContain('partial-example');
   });
 });
+
+
+describe('long-form narrative chapters',()=>{
+  it('develops a thematic narrative while keeping the examples anchored to the answers',()=>{
+    const text=comparisonNarrative(result,labels,true);
+    expect(text.length).toBeGreaterThanOrEqual(3);
+    expect(text.join(' ')).toContain('lenguaje privado');
+    expect(text.join(' ')).toContain('segunda mirada');
+    expect(text.join(' ')).toContain('bifurcaciones');
+    expect(text.join(' ').split(/\s+/).length).toBeGreaterThan(150);
+  });
+  it('distinguishes mutual curiosity from a compatible one-sided curiosity',()=>{
+    const opportunity={practiceId:'example',categoryId:'clothing-appearance',percentage:50,bothCurious:true,curiousSide:'both' as const,directions:['mutual' as const]};
+    const shared={...result,discovery:{...result.discovery,opportunities:[opportunity],opportunityCount:1}};
+    const single={...shared,discovery:{...shared.discovery,opportunities:[{...opportunity,bothCurious:false,curiousSide:'left' as const}]}};
+    expect(comparisonNarrative(shared,labels,true).join(' ')).toContain('despiertan interés en los dos');
+    expect(comparisonNarrative(single,labels,true).join(' ')).not.toContain('despiertan interés en los dos');
+  });
+});

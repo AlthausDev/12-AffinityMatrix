@@ -70,7 +70,26 @@ export function categoryNarrative(category:Category, matches:readonly PracticeAf
        : name+' is among your strongest shared interests in '+labels.category(id)+'. '+base;
 }
 
-/** Compose a short account of the actual result, keeping positive interest distinct from agreement.
+/** Literary motifs describe the subject of a category, not events that have happened. */
+const MOTIFS: Readonly<Record<string,Copy>> = {
+  'affection-intimacy':['los gestos de cercanía y ese lenguaje privado que se construye entre dos','gestures of closeness and the private language two people develop'],
+  'clothing-appearance':['el encanto de la estética y los detalles que despiertan una segunda mirada','the charm of aesthetics and details that earn a second glance'],
+  'sexual-style':['el ritmo, el ambiente y las maneras de entender la intimidad','pace, atmosphere and different ways of approaching intimacy'],
+  'places-settings':['la magia de los escenarios y lo que cada lugar evoca','the magic of settings and what each place evokes'],
+  'roleplay':['el territorio de los personajes y las historias imaginarias','the territory of characters and imaginary stories'],
+  'surrealism':['los mundos que solo existen en la imaginación','worlds that exist only in the imagination'],
+  'toys':['la variedad de preferencias por los juguetes','the variety of preferences around toys'],
+  'sexual-accessories':['el interés por los pequeños detalles y accesorios','interest in little details and accessories'],
+  'psychological':['el significado que tienen las palabras y las dinámicas entre personas','the meaning of words and interpersonal dynamics'],
+  'sensation':['los matices de las preferencias sensoriales','the nuances of sensory preferences'],
+};
+
+function motif(category:Category,labels:NarrativeLabels,es:boolean):string {
+  const copy=Object.hasOwn(MOTIFS,category.categoryId)?MOTIFS[category.categoryId]:undefined;
+  return copy?.[es?0:1] ?? quoted(labels.category(category.categoryId),es);
+}
+
+/** Compose a longer account of the actual result, keeping positive interest distinct from agreement.
  * No practice from a distant category, fantasy-only or partial match is generalized as a shared favorite. */
 export function comparisonNarrative(result:NarrativeResult, labels:NarrativeLabels, es:boolean):readonly string[] {
   const score=result.compatibilityPercentage;
@@ -83,44 +102,50 @@ export function comparisonNarrative(result:NarrativeResult, labels:NarrativeLabe
   const strong=matches.filter(row=>row.percentage>=78).length;
   const share=strong/matches.length;
   const positive=es
-    ? share>=.6?'Una buena parte de vuestras coincidencias tiene bastante intensidad.':share>=.4?'Cerca de la mitad de vuestros intereses compartidos destaca por su intensidad.':share>=.2?'Entre los gustos comunes hay un núcleo de intereses intensos.':'La mayor parte de los intereses compartidos tiene una intensidad moderada o baja.'
-    : share>=.6?'A substantial share of your matches has strong intensity.':share>=.4?'Close to half your shared interests stand out for their intensity.':share>=.2?'There is a core of strong interests among your shared tastes.':'Most shared interests are moderate or low in intensity.';
+    ? share>=.6?'Y hay algo especialmente interesante: la mayoría de los gustos que compartís tiene una intensidad alta. No se trata únicamente de estar de acuerdo; una parte considerable de vuestras respuestas expresa un interés positivo y marcado.'
+      :share>=.4?'Hay un detalle que cambia el sentido de la historia: cerca de la mitad de los gustos que compartís alcanza una intensidad alta. Entre todas esas coincidencias, existe un núcleo de preferencias que os interesa especialmente a ambos.'
+      :share>=.2?'Entre las coincidencias más discretas aparece un núcleo de intereses intensos. Es una pequeña colección de preferencias que merece distinguirse del resto, porque coincidir no siempre significa sentir el mismo entusiasmo.'
+      :'La mayor parte de los gustos comunes tiene una intensidad moderada o baja. Hay espacio para conocerse, pero sería precipitado confundir todas esas coincidencias con grandes pasiones.'
+    : share>=.6?'And there is something particularly interesting: most of your shared tastes have high intensity. This is not just agreement; a substantial share of your answers expresses strong positive interest.'
+      :share>=.4?'One detail changes the meaning of the story: close to half of your shared tastes have high intensity. Among all those matches, there is a core of preferences that particularly interests you both.'
+      :share>=.2?'Among the quieter matches is a core of strong interests. This little collection of preferences deserves to be distinguished from the rest, because agreement does not always mean equal enthusiasm.'
+      :'Most shared tastes are moderate or low in intensity. There is room to get to know each other, but it would be premature to confuse every match with a great passion.';
   const intro=score>=COMPARISON_OVERVIEW_POLICY.aligned
-    ? es?'Vuestras respuestas se entienden bastante bien, aunque una cifra por sí sola no cuenta lo que os gusta.':'Your answers align quite well, though a number alone cannot tell the story of your tastes.'
+    ? es?'Si vuestros deseos dibujasen un mapa, encontraríais muchos caminos que discurren juntos. Vuestras respuestas se entienden bastante bien, y ahora empieza lo interesante: descubrir qué preferencias dan forma a esa sintonía.':'If your desires drew a map, you would find many paths running together. Your answers align quite well, and now the interesting part begins: discovering which preferences give that alignment its shape.'
     : score<=COMPARISON_OVERVIEW_POLICY.distant
-    ? es?'El resultado global muestra diferencias importantes, pero no borra los gustos que sí tenéis en común.':'The overall result shows significant differences, but does not erase the tastes you do share.'
-    : es?'No coincidís en todo, y eso se nota en el resultado. Lo interesante es que, al mirar más de cerca, aparecen gustos compartidos que una media no deja ver.':'You do not agree on everything, and the result reflects that. Look more closely, though, and shared tastes emerge that an average cannot show.';
+    ? es?'Vuestro mapa tiene más contrastes que semejanzas. No es una historia de dos personas que lo quieren todo de la misma manera, sino de dos maneras distintas de entender sus deseos, con algunos puntos de encuentro que merecen su propio espacio.':'Your map has more contrast than similarity. It is not a story of two people wanting everything in the same way, but of two different approaches to desire, with some meeting points that deserve their own space.'
+    : es?'Vuestra historia no empieza con dos personas que desean exactamente lo mismo. Hay caminos que se encuentran, otros que se separan y, entre ambos, una colección de gustos que merece una mirada mucho más atenta que la que permite un porcentaje.':'Your story does not begin with two people wanting exactly the same things. Some paths meet, others diverge, and between them lies a collection of tastes worth a much closer look than a percentage allows.';
   const paragraphs=[intro+' '+positive];
   const ranked=[...result.categoryMap].filter(row=>row.band!=='distant' && row.sharedPracticeCount>0 && row.categoryId!=='body-fetishes')
     .sort((a,b)=>b.compatibility-a.compatibility || b.sharedPracticeCount-a.sharedPracticeCount || a.categoryId.localeCompare(b.categoryId));
   const picks=ranked.slice(0,3).map(category=>({category,example:sorted(matches.filter(row=>row.categoryId===category.categoryId)).find(isStrong)}));
   if(picks.length) {
     const first=picks[0]!;
-    const name=labels.category(first.category.categoryId);
-    let story=es?'El hilo más claro de vuestros gustos compartidos pasa por '+name+'.':'The clearest thread among your shared tastes runs through '+name+'.';
-    if(first.example) story+=es?' No es una simple semejanza de respuestas: '+quoted(labels.practice(first.example.practiceId),es)+' figura entre los intereses intensos de ambos.':' This is more than just a similarity in answers: '+quoted(labels.practice(first.example.practiceId),es)+' is among your strong shared interests.';
-    for(const [index,pick] of picks.slice(1).entries()) {
-      const categoryName=labels.category(pick.category.categoryId);
-      const example=pick.example?quoted(labels.practice(pick.example.practiceId),es):undefined;
-      if(index===0) story+=es
-        ? ' Y vuestra complicidad no termina ahí. En '+categoryName+(example?' destaca '+example+'.':' también encontráis gustos en común.')
-        : ' And that is not where your shared tastes end. In '+categoryName+(example?', '+example+' stands out.':' you also find some common ground.');
-      else story+=es
-        ? (example?' A todo ello se suma '+example+', dentro de '+categoryName+'.':' También hay intereses compartidos en '+categoryName+'.')
-        : (example?' Adding to that picture is '+example+', in '+categoryName+'.':' There are also shared interests in '+categoryName+'.');
+    let story=es?'El primer capítulo de esta pequeña aventura de descubrimiento tiene que ver con '+motif(first.category,labels,es)+'.':'The first chapter of this little journey of discovery concerns '+motif(first.category,labels,es)+'.';
+    if(first.example) story+=es?' Entre las preferencias de ese apartado, '+quoted(labels.practice(first.example.practiceId),es)+' destaca por el interés que habéis expresado los dos.':' Among the preferences in that area, '+quoted(labels.practice(first.example.practiceId),es)+' stands out for the interest you both expressed.';
+    const next=picks[1];
+    if(next) {
+      story+=es?' Pero vuestro repertorio no termina ahí: también compartís gustos relacionados con '+motif(next.category,labels,es)+'.':' But your repertoire does not end there: you also share tastes connected with '+motif(next.category,labels,es)+'.';
+      if(next.example) story+=es?' En ese rincón, '+quoted(labels.practice(next.example.practiceId),es)+' aporta un detalle muy particular a vuestro retrato.':' In that corner, '+quoted(labels.practice(next.example.practiceId),es)+' adds a distinctive detail to your portrait.';
+    }
+    const last=picks[2];
+    if(last) {
+      story+=es?' Y aparece un tercer hilo, '+motif(last.category,labels,es)+', que amplía el dibujo de vuestros intereses comunes.':' And a third thread appears, '+motif(last.category,labels,es)+', widening the picture of your shared interests.';
+      if(last.example) story+=es?' Aquí destaca '+quoted(labels.practice(last.example.practiceId),es)+'.':' Here, '+quoted(labels.practice(last.example.practiceId),es)+' stands out.';
     }
     paragraphs.push(story);
   }
   const distant=result.categoryMap.filter(row=>row.band==='distant').sort((a,b)=>a.compatibility-b.compatibility || a.categoryId.localeCompare(b.categoryId)).slice(0,2);
+  if(distant.length) {
+    const names=list(distant.map(row=>quoted(labels.category(row.categoryId),es)),es);
+    paragraphs.push(es?'Claro que toda aventura tiene también sus bifurcaciones. En '+names+' se encuentran algunos de vuestros contrastes más visibles. No son capítulos que tengáis que escribir juntos ni diferencias que debáis resolver: forman parte de lo que hace que cada uno tenga sus propios gustos.':'Of course, every journey also has forks in the road. '+names+' contain some of your most visible contrasts. They are not chapters you must write together or differences you must resolve: they are part of what makes each of you an individual with your own tastes.');
+  }
   const mutual=result.discovery.opportunities.filter(row=>row.bothCurious).length;
   const ending:string[]=[];
-  if(distant.length) {
-    const names=list(distant.map(row=>labels.category(row.categoryId)),es);
-    ending.push(es?'El contraste más visible aparece en '+names+'. No hace falta que esos gustos se parezcan para apreciar los que sí compartís.':'The clearest contrast appears in '+names+'. Those tastes need not align for you to appreciate the ones you share.');
-  }
-  if(mutual>0) ending.push(es?'Y todavía queda un capítulo por descubrir: entre las curiosidades que habéis señalado, algunas os interesan a los dos. ¿Qué os llamó la atención al responder?':'And there is still a chapter to discover: some of the curiosities you have marked interest you both. What caught your attention when answering?');
-  else if(result.discovery.opportunityCount>0) ending.push(es?'También aparecen curiosidades compatibles, aunque no necesariamente os intrigan del mismo modo.':'There are also compatible curiosities, though they do not necessarily intrigue you in the same way.');
-  if(result.boundaryCount>0) ending.push(es?'Los límites expresados conservan su lugar, por encima de cualquier porcentaje.':'Expressed boundaries retain their place, above any percentage.');
+  if(mutual>0) ending.push(es?'Y queda un capítulo sin escribir. Algunas de las curiosidades que habéis señalado despiertan interés en los dos. Tal vez lo más interesante sea descubrir qué imaginaba cada uno cuando respondió: una misma pregunta puede esconder dos motivos completamente distintos.':'And one chapter remains unwritten. Some of the curiosities you marked interest you both. Perhaps the most interesting thing is discovering what each of you had in mind when answering: the same question can conceal two very different reasons.');
+  else if(result.discovery.opportunityCount>0) ending.push(es?'También quedan preguntas por descubrir. Algunas curiosidades encuentran un interés compatible en la otra persona, aunque no nacen necesariamente del mismo deseo. Conocer esos matices puede ser una parte interesante de vuestra historia.':'There are still questions to discover. Some curiosities meet a compatible interest in the other person, although they do not necessarily spring from the same desire. Learning those nuances can be an interesting part of your story.');
+  else if(picks.length) ending.push(es?'Por ahora, son esos gustos ya expresados los que mejor cuentan vuestra historia. No hace falta inventarle un misterio que las respuestas todavía no revelan.':'For now, the tastes you have already expressed tell your story best. There is no need to invent a mystery that the answers have not yet revealed.');
+  if(result.boundaryCount>0) ending.push(es?'Y los límites que habéis expresado siguen siendo parte de ese mapa, por encima de cualquier cifra.':'And the boundaries you have expressed remain part of that map, above any number.');
   if(ending.length) paragraphs.push(ending.join(' '));
   return paragraphs;
 }
