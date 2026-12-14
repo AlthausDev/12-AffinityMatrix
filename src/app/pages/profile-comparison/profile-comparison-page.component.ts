@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { COMPARISON_OVERVIEW_POLICY, ComparisonOverview, SharedActivityId, SharedSemanticTheme } from '../../../application/comparison/comparison-overview';
+import { COMPARISON_OVERVIEW_POLICY, ComparisonOverview, SharedSemanticTheme } from '../../../application/comparison/comparison-overview';
 import { CatalogueStore } from '../../core/state/catalogue.store';
 import { COMPARISON_SERVICE } from '../../core/di/comparison-service.token';
 import { ProfileStore } from '../../core/state/profile.store';
@@ -9,7 +9,7 @@ import { TranslationService } from '../../i18n/translation.service';
 import { DIMENSION_COPY } from '../../shared/ui/semantic-dimension-copy';
 import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
-import { ACTIVITY_IDEAS, categoryEditorial, themeEditorial } from './comparison-editorial-copy';
+import { categoryEditorial, themeEditorial } from './comparison-editorial-copy';
 import { ComparisonChartsComponent } from './comparison-charts.component';
 import { ComparisonAffinityListComponent } from './comparison-affinity-list.component';
 import { ComparisonReadingComponent } from './comparison-reading.component';
@@ -75,7 +75,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
               <p class="alert" role="alert">{{ issueMessage }}</p>
             }
 
-            <app-comparison-navigation [hasIdeas]="result.sharedActivityIdeas.length > 0" />
+            <app-comparison-navigation />
             <section id="comparison-global" class="panel comparison-hero comparison-accent-card" [attr.data-tone]="overviewTone(result)" appPointerGlow aria-labelledby="comparison-overview-title">
               <div class="comparison-hero-copy">
                 <p class="eyebrow">{{ i18n.t('comparison.overview.score') }}</p>
@@ -108,46 +108,6 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
             </section>
 
             <app-comparison-charts id="comparison-graphs" [result]="result" />
-            <app-comparison-affinity-list id="comparison-affinities" [summary]="result.practiceAffinity" [interestDetails]="result.interestDetails" [leftAlias]="leftProfile.metadata.alias || i18n.t('common.firstProfile')" [rightAlias]="rightProfile.metadata.alias || i18n.t('common.secondProfile')" />
-
-            <section id="comparison-themes" class="panel comparison-section" aria-labelledby="comparison-themes-title">
-              <h2 id="comparison-themes-title">{{ i18n.t('comparison.themes.title') }}</h2>
-              <p class="muted">{{ i18n.t('comparison.themes.description') }}</p>
-              @if (result.sharedThemes.length) {
-                <div class="shared-themes">
-                  @for (theme of result.sharedThemes; track theme.dimension + ':' + (theme.direction ?? 0)) {
-                    <article class="theme-card" [attr.data-accent]="themeStyle(theme).accent">
-                      <p class="theme-kicker">{{ i18n.t('comparison.themes.match') }}</p>
-                      <h3>{{ themeLabel(theme) }}</h3>
-                      <div class="theme-meter" [attr.data-level]="theme.level" aria-hidden="true"><i></i><i></i><i></i></div>
-                      <small class="meter-label">{{ i18n.t(themeLevelKey(theme)) }}</small>
-                      <p class="theme-reading">{{ themeStyle(theme).reading[i18n.locale() === 'es' ? 0 : 1] }}</p>
-                    </article>
-                  }
-                </div>
-                <p class="muted chart-legend">{{ i18n.t('comparison.theme.legend') }}</p>
-              } @else { <p class="muted">{{ i18n.t('comparison.themes.empty') }}</p> }
-            </section>
-
-            @if (result.sharedActivityIdeas.length) {
-              <section id="comparison-ideas" class="panel comparison-section ideas-section" aria-labelledby="comparison-ideas-title">
-                <p class="eyebrow">{{ i18n.t('comparison.ideas.eyebrow') }}</p>
-                <h2 id="comparison-ideas-title">{{ i18n.t('comparison.ideas.title') }}</h2>
-                <p class="muted">{{ i18n.t('comparison.ideas.description') }}</p>
-                <div class="activity-ideas">
-                  @for (id of result.sharedActivityIdeas; track id; let index = $index) {
-                    <article class="activity-card" [attr.data-accent]="index % 2 === 0 ? 'rose' : 'violet'">
-                      <span class="idea-number" aria-hidden="true">{{ index + 1 }}</span>
-                      <div class="idea-title"><h3>{{ practiceLabel(id) }}</h3><small>{{ activityCategory(id) }}</small></div>
-                      <p>{{ activityReading(id) }}</p>
-                    </article>
-                  }
-                </div>
-              </section>
-            }
-
-            <app-comparison-reading id="comparison-discoveries" mode="discovery" [result]="result" [leftAlias]="leftProfile.metadata.alias || i18n.t('common.firstProfile')" [rightAlias]="rightProfile.metadata.alias || i18n.t('common.secondProfile')" />
-
             <section id="comparison-categories" class="panel comparison-section" aria-labelledby="comparison-categories-title">
               <h2 id="comparison-categories-title">{{ i18n.t('comparison.categories.title') }}</h2>
               <div class="category-bands">
@@ -178,9 +138,34 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                 <p class="muted category-note">{{ i18n.t('comparison.categories.unanswered', {count: result.totalCategoryCount - result.comparableCategoryCount}) }}</p>
               }
             </section>
+
+
+            <section id="comparison-themes" class="panel comparison-section" aria-labelledby="comparison-themes-title">
+              <h2 id="comparison-themes-title">{{ i18n.t('comparison.themes.title') }}</h2>
+              <p class="muted">{{ i18n.t('comparison.themes.description') }}</p>
+              @if (result.sharedThemes.length) {
+                <div class="shared-themes">
+                  @for (theme of result.sharedThemes; track theme.dimension + ':' + (theme.direction ?? 0)) {
+                    <article class="theme-card" [attr.data-accent]="themeStyle(theme).accent">
+                      <p class="theme-kicker">{{ i18n.t('comparison.themes.match') }}</p>
+                      <h3>{{ themeLabel(theme) }}</h3>
+                      <div class="theme-meter" [attr.data-level]="theme.level" aria-hidden="true"><i></i><i></i><i></i></div>
+                      <small class="meter-label">{{ i18n.t(themeLevelKey(theme)) }}</small>
+                      <p class="theme-reading">{{ themeStyle(theme).reading[i18n.locale() === 'es' ? 0 : 1] }}</p>
+                    </article>
+                  }
+                </div>
+                <p class="muted chart-legend">{{ i18n.t('comparison.theme.legend') }}</p>
+              } @else { <p class="muted">{{ i18n.t('comparison.themes.empty') }}</p> }
+            </section>
+
+            <app-comparison-affinity-list id="comparison-affinities" [summary]="result.practiceAffinity" [interestDetails]="result.interestDetails" [leftAlias]="leftProfile.metadata.alias || i18n.t('common.firstProfile')" [rightAlias]="rightProfile.metadata.alias || i18n.t('common.secondProfile')" />
+
+            <app-comparison-reading id="comparison-discoveries" mode="discovery" [result]="result" [leftAlias]="leftProfile.metadata.alias || i18n.t('common.firstProfile')" [rightAlias]="rightProfile.metadata.alias || i18n.t('common.secondProfile')" />
+
             <app-comparison-reading id="comparison-differences" mode="differences" [result]="result" [leftAlias]="leftProfile.metadata.alias || i18n.t('common.firstProfile')" [rightAlias]="rightProfile.metadata.alias || i18n.t('common.secondProfile')" />
             <details id="comparison-method" class="panel comparison-explanation">
-              <summary>{{ i18n.t('comparison.overview.score') }}</summary>
+              <summary>{{ i18n.t('comparison.nav.method') }}</summary>
               <p>{{ i18n.t('comparison.explanation') }}</p>
               <p>{{ i18n.t('comparison.overview.privacy') }}</p>
               <p>{{ i18n.t('comparison.detail.note') }}</p>
@@ -283,11 +268,6 @@ export class ProfileComparisonPageComponent {
   }
 
   themeStyle(theme: SharedSemanticTheme): ReturnType<typeof themeEditorial> { return themeEditorial(theme); }
-  activityCategory(id: SharedActivityId): string {
-    const practice = this.catalogueStore.snapshot()?.catalogue.practices.find(item => item.id === id);
-    return practice ? this.categoryLabel(practice.categoryId) : '';
-  }
-  activityReading(id: SharedActivityId): string { return ACTIVITY_IDEAS[id][this.i18n.locale() === 'es' ? 0 : 1]; }
   categoryReading(id: string, band: 'aligned' | 'mixed' | 'distant', index: number): string {
     return categoryEditorial(id, band, index, this.i18n.locale() === 'es');
   }

@@ -131,10 +131,10 @@ export class ComparisonChartsComponent {
   readonly distribution = computed(() => {
     const result = this.result();
     return [
-      {key:'comparison.chart.common', color:'#83e3c2', count:result.commonGroundCount-result.discussionCount},
+      {key:'comparison.chart.common', color:'#63dfa2', count:result.commonGroundCount-result.discussionCount},
       {key:'comparison.chart.discuss', color:'#ebc479', count:result.discussionCount},
-      {key:'comparison.chart.unshared', color:'#76cfff', count:result.answeredInteractionCount-result.commonGroundCount-result.boundaryCount},
-      {key:'comparison.chart.boundaries', color:'#f3a5cf', count:result.boundaryCount},
+      {key:'comparison.chart.unshared', color:'#a5afc6', count:result.answeredInteractionCount-result.commonGroundCount-result.boundaryCount},
+      {key:'comparison.chart.boundaries', color:'#f18bb5', count:result.boundaryCount},
     ] as const;
   });
   readonly donut = computed(() => {

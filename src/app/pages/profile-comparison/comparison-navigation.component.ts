@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, input, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { TranslationService } from '../../i18n/translation.service';
 import { activeComparisonSection } from './comparison-scroll-state';
 
@@ -10,10 +10,8 @@ import { activeComparisonSection } from './comparison-scroll-state';
     <nav class="section-index" [attr.aria-label]="i18n.t('comparison.nav.title')">
       <strong>{{ i18n.t('comparison.nav.title') }}</strong>
       @for (item of items; track item.id) {
-        @if (item.id !== 'comparison-ideas' || hasIdeas()) {
-          <button type="button" [class.active]="activeId() === item.id" [attr.aria-current]="activeId() === item.id ? 'location' : null"
-            [attr.data-section]="item.id" (click)="go(item.id)"><i aria-hidden="true"></i>{{ i18n.t(item.key) }}</button>
-        }
+        <button type="button" [class.active]="activeId() === item.id" [attr.aria-current]="activeId() === item.id ? 'location' : null"
+          [attr.data-section]="item.id" (click)="go(item.id)"><i aria-hidden="true"></i>{{ i18n.t(item.key) }}</button>
       }
     </nav>
     <nav class="scroll-controls" [attr.aria-label]="i18n.t('questionnaire.scroll.aria')">
@@ -42,7 +40,6 @@ import { activeComparisonSection } from './comparison-scroll-state';
   `,
 })
 export class ComparisonNavigationComponent {
-  readonly hasIdeas = input(false);
   readonly i18n = inject(TranslationService);
   private readonly document = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -54,11 +51,10 @@ export class ComparisonNavigationComponent {
     {id:'comparison-profiles',key:'comparison.nav.profiles'},
     {id:'comparison-global',key:'comparison.nav.quick'},
     {id:'comparison-graphs',key:'comparison.nav.graphs'},
-    {id:'comparison-affinities',key:'comparison.nav.affinities'},
-    {id:'comparison-themes',key:'comparison.nav.themes'},
-    {id:'comparison-ideas',key:'comparison.nav.ideas'},
-    {id:'comparison-discoveries',key:'comparison.nav.discoveries'},
     {id:'comparison-categories',key:'comparison.nav.categories'},
+    {id:'comparison-themes',key:'comparison.nav.themes'},
+    {id:'comparison-affinities',key:'comparison.nav.affinities'},
+    {id:'comparison-discoveries',key:'comparison.nav.discoveries'},
     {id:'comparison-differences',key:'comparison.nav.differences'},
     {id:'comparison-method',key:'comparison.nav.method'},
   ] as const;
