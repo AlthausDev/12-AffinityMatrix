@@ -101,7 +101,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
               </div>
               <div class="hero-facts">
                 <div><strong>{{ result.practiceAffinity.practices.length }}</strong><span>{{ i18n.t('comparison.hero.matches') }}</span></div>
-                <div><strong>{{ result.discovery.intensityBands[0]?.count ?? 0 }}</strong><span>{{ i18n.t('comparison.quick.highInterest') }}</span></div>
+                <div><strong>{{ highInterestCount() }}</strong><span>{{ i18n.t('comparison.quick.highInterest') }}</span></div>
                 <div><strong>{{ result.discovery.opportunityCount }}</strong><span>{{ i18n.t('comparison.quick.discoveryCount') }}</span></div>
                 <div><strong>{{ result.comparableCategoryCount }}/{{ result.totalCategoryCount }}</strong><span>{{ i18n.t('comparison.quick.coverage') }}</span></div>
               </div>
@@ -221,6 +221,8 @@ export class ProfileComparisonPageComponent {
     const right = this.selectedProfile();
     return snapshot && left && right ? this.comparisonService.compareOverview(snapshot, left, right) : undefined;
   });
+  readonly highInterestCount = computed(() =>
+    this.comparison()?.discovery.intensityBands.find(row => row.band === 'high')?.count ?? 0);
   readonly summaryCategories = computed(() => (this.comparison()?.categories ?? []).filter(row => row.band === 'aligned').slice(0,3).map(row => this.categoryLabel(row.categoryId)));
   readonly summaryPractices = computed(() => {
     const result = this.comparison();

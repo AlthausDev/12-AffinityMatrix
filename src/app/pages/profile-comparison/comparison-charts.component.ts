@@ -106,8 +106,9 @@ export class ComparisonChartsComponent {
   readonly yTicks = this.ticks;
   readonly selection = signal('');
   readonly plotted = computed(() => this.result().categoryMap.filter(point => point.intensity !== null));
-  readonly selected = computed(() => this.result().categoryMap.find(point => point.categoryId === this.selection())
-    ?? this.plotted()[0] ?? this.result().categoryMap[0]);
+  readonly selected = computed<ComparisonOverview['categoryMap'][number] | undefined>(() =>
+    this.result().categoryMap.find(point => point.categoryId === this.selection())
+    ?? this.plotted().at(0) ?? this.result().categoryMap.at(0));
   categoryLabel(id:string):string {
     const category = this.catalogue.snapshot()?.catalogue.categories.find(row => row.id === id);
     return category ? this.catalogueText.categoryLabel(category) : id;
