@@ -12,11 +12,13 @@ import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
 import { ACTIVITY_IDEAS, categoryEditorial, themeEditorial } from './comparison-editorial-copy';
 import { ComparisonChartsComponent } from './comparison-charts.component';
 import { ComparisonAffinityListComponent } from './comparison-affinity-list.component';
+import { ComparisonReadingComponent } from './comparison-reading.component';
+import { ComparisonNavigationComponent } from './comparison-navigation.component';
 
 
 @Component({
   selector: 'app-profile-comparison-page',
-  imports: [RouterLink, BrandMarkComponent, PointerGlowDirective, ComparisonChartsComponent, ComparisonAffinityListComponent],
+  imports: [RouterLink, BrandMarkComponent, PointerGlowDirective, ComparisonChartsComponent, ComparisonAffinityListComponent, ComparisonReadingComponent, ComparisonNavigationComponent],
   template: `
     <main class="page comparison-page">
       @if (profile(); as leftProfile) {
@@ -73,7 +75,9 @@ import { ComparisonAffinityListComponent } from './comparison-affinity-list.comp
               <p class="alert" role="alert">{{ issueMessage }}</p>
             }
 
-            <section class="panel comparison-hero comparison-accent-card" [attr.data-tone]="overviewTone(result)" appPointerGlow aria-labelledby="comparison-overview-title">
+            <app-comparison-navigation [hasIdeas]="result.sharedActivityIdeas.length > 0" />
+            <app-comparison-reading id="comparison-quick" mode="summary" [result]="result" />
+            <section id="comparison-global" class="panel comparison-hero comparison-accent-card" [attr.data-tone]="overviewTone(result)" appPointerGlow aria-labelledby="comparison-overview-title">
               <div class="comparison-hero-copy">
                 <p class="eyebrow">{{ i18n.t('comparison.overview.score') }}</p>
                 <h2 id="comparison-overview-title">{{ i18n.t('comparison.overview.title') }}</h2>
@@ -89,7 +93,6 @@ import { ComparisonAffinityListComponent } from './comparison-affinity-list.comp
               </div>
             </section>
 
-            <app-comparison-charts [result]="result" />
             <section class="comparison-summary" [attr.aria-label]="i18n.t('comparison.summaryAria')">
               <article class="summary-card comparison-accent-card" data-accent="cyan" appPointerGlow><strong>{{ result.answeredInteractionCount }}</strong><span>{{ i18n.t('comparison.summary.answered') }}</span></article>
               <article class="summary-card comparison-accent-card" data-accent="mint" appPointerGlow><strong>{{ result.commonGroundCount }}</strong><span>{{ i18n.t('comparison.summary.commonGround') }}</span></article>
@@ -97,7 +100,7 @@ import { ComparisonAffinityListComponent } from './comparison-affinity-list.comp
               <article class="summary-card comparison-accent-card" data-accent="rose" appPointerGlow><strong>{{ result.boundaryCount }}</strong><span>{{ i18n.t('comparison.summary.boundaries') }}</span></article>
             </section>
 
-            <section class="panel comparison-section" aria-labelledby="comparison-themes-title">
+            <section id="comparison-themes" class="panel comparison-section" aria-labelledby="comparison-themes-title">
               <h2 id="comparison-themes-title">{{ i18n.t('comparison.themes.title') }}</h2>
               <p class="muted">{{ i18n.t('comparison.themes.description') }}</p>
               @if (result.sharedThemes.length) {
@@ -117,7 +120,7 @@ import { ComparisonAffinityListComponent } from './comparison-affinity-list.comp
             </section>
 
             @if (result.sharedActivityIdeas.length) {
-              <section class="panel comparison-section ideas-section" aria-labelledby="comparison-ideas-title">
+              <section id="comparison-ideas" class="panel comparison-section ideas-section" aria-labelledby="comparison-ideas-title">
                 <p class="eyebrow">{{ i18n.t('comparison.ideas.eyebrow') }}</p>
                 <h2 id="comparison-ideas-title">{{ i18n.t('comparison.ideas.title') }}</h2>
                 <p class="muted">{{ i18n.t('comparison.ideas.description') }}</p>
@@ -134,9 +137,11 @@ import { ComparisonAffinityListComponent } from './comparison-affinity-list.comp
               </section>
             }
 
-            <app-comparison-affinity-list [summary]="result.practiceAffinity" />
+            <app-comparison-reading id="comparison-discoveries" mode="discovery" [result]="result" />
+            <app-comparison-affinity-list id="comparison-affinities" [summary]="result.practiceAffinity" />
+            <app-comparison-charts id="comparison-graphs" [result]="result" />
 
-            <section class="panel comparison-section" aria-labelledby="comparison-categories-title">
+            <section id="comparison-categories" class="panel comparison-section" aria-labelledby="comparison-categories-title">
               <h2 id="comparison-categories-title">{{ i18n.t('comparison.categories.title') }}</h2>
               <div class="category-bands">
                 @for (band of categoryBands(); track band.band) {
@@ -147,7 +152,8 @@ import { ComparisonAffinityListComponent } from './comparison-affinity-list.comp
                       @for (id of band.ids.slice(0, band.band === 'aligned' ? 6 : 3); track id; let index = $index) {
                         <article class="category-mini-card comparison-accent-card" [attr.data-tone]="band.band" appPointerGlow>
                           <h4>{{ categoryLabel(id) }}</h4>
-                          @if (result.alignedCategoryScores[id]; as score) {
+                          @let score = result.discovery.categoryScores[id];
+                          @if (score !== undefined) {
                             <div class="aligned-score"><strong>{{ score }}%</strong><span>{{ i18n.t('comparison.overview.score') }}</span></div>
                             <div class="aligned-track" aria-hidden="true"><span [style.width.%]="score"></span></div>
                           } @else { <div class="category-signal" aria-hidden="true"><i></i><i></i><i></i></div> }
@@ -168,6 +174,7 @@ import { ComparisonAffinityListComponent } from './comparison-affinity-list.comp
                 <p class="muted category-note">{{ i18n.t('comparison.categories.unanswered', {count: result.totalCategoryCount - result.comparableCategoryCount}) }}</p>
               }
             </section>
+            <app-comparison-reading id="comparison-differences" mode="differences" [result]="result" />
             <details class="panel comparison-explanation">
               <summary>{{ i18n.t('comparison.overview.score') }}</summary>
               <p>{{ i18n.t('comparison.explanation') }}</p>

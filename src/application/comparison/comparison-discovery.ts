@@ -30,8 +30,8 @@ export function buildComparisonDiscovery(result: ProfileComparisonResult, affini
     group.push(entry);
     groups.set(entry.practiceId, group);
   }
-  const scores = Object.fromEntries(result.categories.flatMap(category =>
-    category.affinityPercentage === null ? [] : [[category.categoryId, category.affinityPercentage]]));
+  const scores: Readonly<Record<string, number>> = Object.fromEntries(result.categories.flatMap(category =>
+    category.affinityPercentage === null ? [] : [[category.categoryId, category.affinityPercentage] as const]));
   const candidates: DiscoveryPractice[] = [];
   const differences: ComparisonDifference[] = [];
   const byId = new Map(affinities.map(row => [row.practiceId, row]));
