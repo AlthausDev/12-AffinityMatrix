@@ -80,7 +80,7 @@ function sharedPracticeIds(interactions: readonly ComparisonInteraction[]): read
 
 /** Positive overlap only. Signed axes are compared pole by pole, not by net zero. */
 export function sharedSemanticThemes(left: VectorProjection, right: VectorProjection): readonly SharedSemanticTheme[] {
-  const coordinates: Coordinate[] = SEMANTIC_DIMENSIONS.flatMap(dimension =>
+  const coordinates: Coordinate[] = SEMANTIC_DIMENSIONS.flatMap<Coordinate>(dimension =>
     BIPOLAR_DIMENSIONS.has(dimension)
       ? [{ dimension, direction: -1 as const }, { dimension, direction: 1 as const }]
       : [{ dimension }]);
@@ -128,7 +128,7 @@ export function buildComparisonOverview(
     categoryCandidates.push({ overview: { categoryId: category.categoryId, band }, score });
   }
   // Sorting remains internal; the exposed result carries no category-specific numerical scores.
-  const categories = categoryCandidates.sort((a, b) => b.score - a.score).map(entry => entry.overview);
+  const categories = categoryCandidates.sort((a, b) => a.overview.band === 'distant' && b.overview.band === 'distant' ? a.score - b.score : b.score - a.score).map(entry => entry.overview);
   return {
     compatibilityPercentage: global === null ? null : Math.round(global),
     answeredInteractionCount: result.answeredInteractionCount,

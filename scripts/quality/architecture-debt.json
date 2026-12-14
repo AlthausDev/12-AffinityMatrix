@@ -19,8 +19,6 @@
   "src/app/i18n/catalogue/catalogue-text.service.ts -> src/domain/profile/models/profile-metadata.ts",
   "src/app/pages/home/home-page.component.ts -> src/domain/profile/models/profile-metadata.ts",
   "src/app/pages/home/home-page.component.ts -> src/domain/profile/models/profile.ts",
-  "src/app/pages/profile-comparison/profile-comparison-page.component.ts -> src/domain/comparison/comparison-model.ts",
-  "src/app/pages/profile-comparison/profile-comparison-page.component.ts -> src/domain/profile/models/preference.ts",
   "src/app/pages/profile-dashboard/profile-dashboard-page.component.ts -> src/domain/profile/models/preference.ts",
   "src/app/pages/profile-dashboard/profile-dashboard-page.component.ts -> src/domain/profile/models/profile-metadata.ts",
   "src/app/pages/profile-editor/profile-editor-page.component.ts -> src/domain/profile/models/physical-preferences.ts",

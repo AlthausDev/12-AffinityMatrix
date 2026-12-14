@@ -1,0 +1,45 @@
+.comparison-page { max-width: 68rem; }
+.comparison-title { display: flex; align-items: center; gap: .9rem; }
+.comparison-title app-brand-mark { width: 2.8rem; height: 2.8rem; flex: none; }
+.comparison-selector { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: 1rem; }
+.comparison-selector h2 { margin-bottom: 0; }
+.select-field { display: grid; gap: .4rem; min-width: min(100%, 19rem); color: var(--text-secondary); font-size: .85rem; }
+.select-field select { width: 100%; padding: .7rem .8rem; border: 1px solid var(--border-strong); border-radius: .5rem; background: var(--surface-elevated); color: var(--text-primary); }
+.comparison-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(9rem, 13rem); gap: 1.5rem; align-items: center; padding: clamp(1.1rem, 3vw, 2rem); border: 1px solid transparent; background: linear-gradient(145deg,#233553,#292841) padding-box,var(--primary-action-border-gradient) border-box; }
+.comparison-reading { font-size: 1.1rem; line-height: 1.5; }
+.comparison-basis { font-size: .85rem; }
+.compatibility-dial { aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; padding: .5rem; background: conic-gradient(#93a7ff calc(var(--compatibility) * 1%), color-mix(in srgb,var(--surface-elevated) 85%,#8994c1) 0); }
+.compatibility-dial > div { width: 100%; height: 100%; display: grid; align-content: center; justify-items: center; text-align: center; gap: .35rem; padding: .65rem; border-radius: 50%; background: var(--surface-panel); }
+.compatibility-dial strong { font-size: clamp(1.9rem,4vw,2.9rem); font-variant-numeric: tabular-nums; }
+.compatibility-dial span { color: var(--text-secondary); font-size: .75rem; }
+.comparison-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .75rem; margin: 1rem 0; }
+.summary-card { display: grid; gap: .25rem; padding: 1rem; border: 1px solid var(--border-subtle); border-radius: .65rem; background: var(--surface-panel); }
+.summary-card strong { font-size: 1.55rem; }
+.summary-card span { color: var(--text-secondary); font-size: .82rem; }
+.comparison-section { margin: 1rem 0; display: grid; gap: .65rem; }
+.comparison-section h2, .comparison-section p { margin: 0; }
+.shared-themes { display: flex; flex-wrap: wrap; gap: .6rem; }
+.theme-chip { padding: .6rem .8rem; border: 1px solid var(--border-strong); border-radius: .55rem; background: color-mix(in srgb,var(--surface-elevated) 75%,#56548e); }
+.shared-group { border: 1px solid var(--border-subtle); border-radius: .55rem; padding: .8rem; background: var(--surface-elevated); }
+.shared-group summary { display: flex; justify-content: space-between; gap: .7rem; cursor: pointer; font-weight: 650; }
+.shared-group summary span:last-child, .shared-group small { color: var(--text-secondary); font-size: .8rem; font-weight: 400; }
+.shared-group small { display: block; }
+.shared-group ul, .category-band ul { padding-inline-start: 1.25rem; margin: .7rem 0 0; }
+.shared-group li, .category-band li { padding-block: .2rem; }
+.category-bands { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: .75rem; }
+.category-band { border: 1px solid var(--border-subtle); border-radius: .65rem; padding: .9rem; background: var(--surface-elevated); }
+.category-band h3 { margin: 0 0 .45rem; font-size: 1rem; }
+.category-band[data-band="aligned"] { border-color: #698ca4; }
+.category-band[data-band="distant"] { border-color: #947a9d; }
+.category-note { font-size: .82rem; }
+.comparison-explanation summary { cursor: pointer; }
+.comparison-explanation p { color: var(--text-secondary); margin: .6rem 0 0; }
+.empty-state { display: grid; gap: .8rem; }
+.button-row { display: flex; flex-wrap: wrap; gap: .75rem; }
+@media(max-width:760px) {
+  .comparison-selector { align-items: stretch; flex-direction: column; }
+  .select-field { min-width: 0; }
+  .comparison-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .comparison-hero { grid-template-columns: 1fr; }
+  .compatibility-dial { width: min(10rem,100%); justify-self: center; }
+}
