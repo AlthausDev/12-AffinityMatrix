@@ -41,7 +41,6 @@ import { TranslationService } from '../../i18n/translation.service';
             <div class="affinity-rows">@for (row of visible().slice(6); track row.practiceId) { <ng-container [ngTemplateOutlet]="affinityRow" [ngTemplateOutletContext]="{ $implicit: row }" /> }</div>
           </details>
         }
-        <p class="muted note">{{ i18n.t('comparison.affinity.formula') }}</p>
       } @else { <p class="muted">{{ i18n.t('comparison.shared.empty') }}</p> }
       @if (summary().physicalInterestCount) {
         <aside class="physical-note"><strong>{{ i18n.t('comparison.physical.title') }}</strong>

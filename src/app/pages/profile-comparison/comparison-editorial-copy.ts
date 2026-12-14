@@ -72,20 +72,20 @@ const DISTANT_READINGS: readonly Copy[] = [
 
 export function categoryEditorial(id: string, band: ComparisonCategoryOverview['band'], index: number, es: boolean): string {
   const copy = band === 'distant' ? DISTANT_READINGS[index % DISTANT_READINGS.length]!
-    : band === 'mixed' ? ['Aquí hay matices. Quedaos con el terreno compartido y no deis por supuestas las demás preferencias.', 'There are nuances here. Focus on the common ground and do not assume the rest.'] as const
+    : band === 'mixed' ? ['No todo tiene el mismo encanto para los dos. Descubrid qué coincidencias merecen una conversación y dejad respirar los demás gustos.', 'Not everything holds the same charm for both of you. Discover which matches deserve a conversation and give the other tastes some room.'] as const
     : CATEGORY_READINGS[id] ?? ['Vuestras respuestas comparables tienen una sintonía clara en esta área. Las coincidencias no sustituyen los acuerdos.', 'Your comparable answers align clearly in this area. Matches do not replace agreements.'];
   return copy[es ? 0 : 1];
 }
 
 export const ACTIVITY_IDEAS: Readonly<Record<SharedActivityId, Copy>> = {
-  suits: ['Una cita de etiqueta, con un detalle secreto que el otro tendrá que descubrir. El misterio también tiene su elegancia.', 'A dress-up date, with a secret detail for the other person to discover. Mystery has its own elegance.'],
+  suits: ['Una cita de etiqueta, una mirada cómplice y un detalle secreto. Que la elegancia también sepa coquetear.', 'A dress-up date, a knowing glance and a secret detail. Let elegance flirt a little.'],
   gloves: ['Un detalle de vestuario inesperado puede cambiar el carácter de un conjunto. Elegid uno que os haga sonreír a ambos.', 'An unexpected wardrobe detail can change the character of an outfit. Pick one that makes you both smile.'],
   uniforms: ['Compartís una preferencia estética. Podéis explorar juntos referencias de vestuario o preparar una sesión de disfraces divertida.', 'You share an aesthetic preference. Explore outfit references together or plan a fun costume session.'],
-  cosplay: ['Un pequeño reto de vestuario: elegid juntos un personaje o una estética divertida, sin obligación de representar nada más.', 'A little wardrobe challenge: choose a fun character or aesthetic together, with no obligation to act anything else out.'],
+  cosplay: ['Elegid una estética que os fascine y dejad que el vestuario cuente una historia. A veces basta un detalle para despertar una sonrisa traviesa.', 'Pick an aesthetic you adore and let the outfit tell a story. Sometimes one detail is enough to spark a playful smile.'],
   'silk-satin': ['Compartís el gusto por estos tejidos. Podéis elegir juntos un detalle de seda o satén para una ocasión especial.', 'You share a liking for these fabrics. Choose a silk or satin detail together for a special occasion.'],
   'lace-clothing': ['Una elección de estilo compartida puede ser una pequeña sorpresa. Dejad que cada persona elija lo que le resulte cómodo.', 'A shared style choice can be a little surprise. Let each person choose what feels comfortable.'],
   'first-date-roleplay': ['Una primera cita, otra vez: elegid un lugar agradable y preguntad algo que nunca os hayáis preguntado. A veces resulta divertido volver a ser desconocidos.', 'A first date all over again: pick a pleasant place and ask something you have never asked each other. Sometimes it is fun to be strangers again.'],
-  kissing: ['¿Y si os regaláis un beso sin mirar el reloj? Si ambos tenéis ganas, lo sencillo puede resultar deliciosamente memorable.', 'How about a kiss without watching the clock? If you both feel like it, simplicity can be delightfully memorable.'],
+  kissing: ['Un beso que interrumpe una conversación, una sonrisa que la retoma. Hay maneras deliciosamente sencillas de seguir flirteando.', 'A kiss that interrupts a conversation, a smile that picks it up again. There are delightfully simple ways to keep flirting.'],
   'holding-hands': ['Una mano entrelazada con la otra durante un paseo. Un gesto pequeño, con mucho que decir.', 'Hands intertwined on a walk. A small gesture with plenty to say.'],
   'verbal-affection': ['Deciros algo bonito que normalmente se queda sin pronunciar. Una sorpresa agradable no necesita grandes preparativos.', 'Tell each other something lovely that usually goes unsaid. A pleasant surprise needs little preparation.'],
   cuddling: ['Reservad un momento tranquilo para un abrazo, si ambos lo queréis. El reloj puede esperar un ratito.', 'Make a little time for a quiet hug, if you both want one. The clock can wait.'],
@@ -93,7 +93,13 @@ export const ACTIVITY_IDEAS: Readonly<Record<SharedActivityId, Copy>> = {
   'face-caressing': ['Una caricia suave en el rostro, si es bienvenida. Hay gestos que no necesitan demasiadas palabras.', 'A gentle touch to the face, if welcome. Some gestures need few words.'],
   'back-rubs': ['Un masaje suave en la espalda, si os resulta agradable a ambos. Un pequeño descanso compartido.', 'A gentle back rub, if you both find it comfortable. A little shared respite.'],
   spooning: ['Un rato de descanso abrazados, en una postura cómoda para ambos. No todo necesita un plan.', 'A little time resting in an embrace, in a position comfortable for both. Not everything needs a plan.'],
-  'eye-contact': ['Una mirada compartida y una sonrisa. Si os sentís cómodos, dejad que el momento encuentre su ritmo.', 'A shared glance and a smile. If you feel comfortable, let the moment find its pace.'],
+  'eye-contact': ['Esa mirada que parece tener un secreto. ¿Cuánto podéis decir sin pronunciar una sola palabra?', 'That glance that seems to hold a secret. How much can you say without a single word?'],
+  'strangers-roleplay': ['Inventad dos nombres y una historia para una cita imaginaria. Lo divertido es redescubrir aquello que ya os gusta del otro.', 'Invent two names and a story for an imaginary date. The fun lies in rediscovering what you already like about each other.'],
+  'fantasy-character-roleplay': ['Dos personajes, un escenario y una historia que solo vosotros conocéis. Que vuestra imaginación escriba la invitación.', 'Two characters, a setting and a story only you know. Let your imagination write the invitation.'],
+  'praise-kink': ['Un cumplido bien elegido tiene una puntería extraordinaria. Decidle al otro qué detalle suyo os sigue conquistando.', 'A well-chosen compliment has extraordinary aim. Tell each other which little detail keeps winning you over.'],
+  'teasing-verbal': ['Una conversación con dobles sentidos y sonrisas cómplices. Lo interesante es descubrir qué clase de humor compartís.', 'A conversation full of double meanings and knowing smiles. Discover which kind of humor you share.'],
+  'feather-sensation': ['Una afinidad por los contrastes delicados. Comparad qué texturas os resultan agradables y cuáles os dejan indiferentes.', 'A shared taste for delicate contrasts. Compare which textures you enjoy and which leave you indifferent.'],
+  'feather-tickler': ['Hasta los pequeños accesorios tienen su estética. Contaros qué os atrae de esos detalles y qué os resulta divertido.', 'Even small accessories have an aesthetic. Share what appeals to you about those details and what you find playful.'],
 };
 
 /** Non-explicit prompts for compatible curiosity. Catalogue labels describe the topic;
@@ -118,7 +124,7 @@ const DISCOVERY_READINGS: Readonly<Record<string, Copy>> = {
 export function discoveryEditorial(categoryId:string, practiceId:string, both:boolean, es:boolean):string {
   const idea=Object.hasOwn(ACTIVITY_IDEAS,practiceId) ? ACTIVITY_IDEAS[practiceId as SharedActivityId] : undefined;
   const copy=idea ?? DISCOVERY_READINGS[categoryId] ?? (both
-    ? ['Dos respuestas curiosas y un tema del que hablar. ¿Qué os llama la atención y qué preferís dejar en la imaginación?', 'Two curious answers and a topic to discuss. What catches your attention, and what would you rather leave to imagination?']
+    ? ['Dos curiosidades, un secreto por descubrir. ¿Qué detalle os intriga más y qué preferís dejar en la imaginación?', 'Two curiosities, one secret to uncover. Which detail intrigues you most, and what would you rather leave to imagination?']
     : ['Hay un punto de encuentro interesante. Comparad qué os despierta curiosidad y qué condiciones necesita cada persona.', 'There is an interesting point of connection. Compare what sparks curiosity and what conditions each person needs.']);
   return copy[es?0:1];
 }

@@ -30,3 +30,9 @@
 
 .affinity-row:hover{border-top-color:color-mix(in srgb,var(--accent) 45%,var(--border-subtle))}
 @media(max-width:420px){.affinity-row{grid-template-columns:minmax(0,1fr) 4rem;column-gap:.6rem}.affinity-score{font-size:1.15rem}}
+
+.affinity-row{padding-inline:.5rem;border-radius:.35rem;transition:background .18s,border-color .18s,box-shadow .18s}
+@media(hover:hover) and (pointer:fine){.affinity-row:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 8%,transparent),transparent);box-shadow:inset 2px 0 color-mix(in srgb,var(--accent) 55%,transparent)}}
+.affinity-row:focus-within{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.affinity-more summary:hover{color:#e2c6ff}
+@media(prefers-reduced-motion:reduce){.affinity-row{transition:none}}

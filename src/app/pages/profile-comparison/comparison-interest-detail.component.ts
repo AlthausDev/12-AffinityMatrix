@@ -43,6 +43,7 @@ import { ComparisonDirectionLabelComponent } from './comparison-direction-label.
     details{font-size:.8rem;color:var(--text-secondary)}
     summary{cursor:pointer;width:fit-content;max-width:100%;color:#ba9aff;padding:.2rem 0;font-weight:600;overflow-wrap:anywhere}
     summary span{font-size:.73rem;font-weight:400;margin-inline-start:.45rem;color:var(--text-secondary)}
+    summary:hover{color:#e2c6ff}
     summary:focus-visible{outline:2px solid #ba9aff;outline-offset:3px}
     .detail-body{margin:.5rem 0 .15rem;padding:.75rem clamp(.35rem,2vw,1.3rem);border-inline-start:2px solid color-mix(in srgb,#ba9aff 55%,transparent);border-radius:.35rem;background:color-mix(in srgb,#111b30 34%,transparent);display:grid;gap:.5rem}
     .detail-body>*{width:100%;max-width:52rem;margin-inline:auto}

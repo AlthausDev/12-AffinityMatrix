@@ -76,11 +76,6 @@
 .theme-meter i:first-child, .theme-meter[data-level="strong"] i:nth-child(2), .theme-meter[data-level="very-strong"] i, [data-tone="aligned"] .category-signal i, [data-tone="mixed"] .category-signal i:nth-child(-n+2), [data-tone="distant"] .category-signal i:first-child { background: var(--compare-accent); box-shadow: 0 0 .45rem color-mix(in srgb,var(--compare-accent) 45%,transparent); }
 .meter-label { color: var(--compare-accent); font-size: .76rem; }
 .category-signal { margin: .55rem 0 .65rem; }
-.comparison-summary { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 0; margin: 1rem 0; border-block: 1px solid var(--border-subtle); }
-.summary-card { display: grid; gap: .25rem; padding: .8rem 1rem; border-inline-start: 1px solid var(--border-subtle); }
-.summary-card:nth-child(4n+1) { border-inline-start: 0; }
-.summary-card strong { font-size: 1.65rem; color: var(--compare-accent); font-variant-numeric: tabular-nums; }
-.summary-card span { color: var(--text-secondary); font-size: .82rem; }
 .comparison-section { margin: 1rem 0; display: grid; gap: .8rem; padding: clamp(1rem,2.4vw,1.5rem); }
 .comparison-section h2, .comparison-section p { margin: 0; }
 .shared-themes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1.5rem; }
@@ -128,9 +123,6 @@
   .select-field { min-width: 0; }
   .profile-pair-card { flex-direction: column; align-items: flex-start; gap: .55rem; padding: .8rem; }
   .comparison-title app-brand-mark { --brand-mark-size: 2.55rem; }
-  .comparison-summary { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .summary-card:nth-child(3) { border-inline-start: 0; }
-  .summary-card:nth-child(n+3) { border-top: 1px solid var(--border-subtle); }
   .comparison-hero { grid-template-columns: 1fr; }
   .compatibility-dial { width: min(10.5rem,100%); justify-self: center; }
 }
@@ -153,3 +145,16 @@
 .hero-facts span { font-size: .8rem; color: var(--text-secondary); }
 .category-mini-card:focus { outline: 2px solid var(--compare-accent); outline-offset: .25rem; }
 @media(max-width:600px) { .hero-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+
+/* Editorial rows get a quiet accent, not another card. */
+.idea-title{display:grid;gap:.2rem;min-width:0}.idea-title small{color:var(--text-secondary);font-size:.73rem}
+.activity-card:nth-child(3n){--compare-accent:var(--compare-cyan)}
+.activity-card:nth-child(4n){--compare-accent:var(--compare-rose)}
+.theme-card,.activity-card,.category-mini-card{position:relative;padding-inline:.55rem;border-radius:.3rem;transition:background .2s,border-color .2s,box-shadow .2s}
+@media(hover:hover) and (pointer:fine){
+  .theme-card:hover,.activity-card:hover,.category-mini-card:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--compare-accent) 9%,transparent),transparent);border-top-color:color-mix(in srgb,var(--compare-accent) 50%,var(--border-subtle));box-shadow:inset 2px 0 color-mix(in srgb,var(--compare-accent) 58%,transparent)}
+  .comparison-explanation summary:hover{color:var(--compare-violet)}
+}
+.category-mini-card:focus-within{background:color-mix(in srgb,var(--compare-accent) 8%,transparent)}
+@media(max-width:899px){.comparison-page:has(app-comparison-navigation){padding-inline-end: max(2.85rem,env(safe-area-inset-right,0px))}}
+@media(prefers-reduced-motion:reduce){.theme-card,.activity-card,.category-mini-card{transition:none}}

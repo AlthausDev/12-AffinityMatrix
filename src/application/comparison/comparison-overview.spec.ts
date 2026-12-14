@@ -282,7 +282,7 @@ describe('category map and explicit boundary attribution', () => {
       {practiceId:'d',categoryId:'close',kind:'different-interest',interactionCount:1,greaterInterest:'right'},
     ]));
   });
-  it('uses valid repeated-category suggestions only to fill remaining slots', () => {
+  it('never fills remaining slots by repeating a category', () => {
     const original = compare({a:'favorite',b:'favorite',c:'favorite'}, {a:'favorite',b:'favorite',c:'favorite'});
     const category = original.categories[0]!;
     const matches = category.interactions.map((entry,index) => {
@@ -291,7 +291,7 @@ describe('category map and explicit boundary attribution', () => {
         right:{...entry.right,answer:{...entry.right.answer,practiceId}}};
     });
     const result = {...original,interactions:matches,categories:[{...category,interactions:matches},...original.categories.slice(1)]};
-    expect(buildComparisonOverview(result).sharedActivityIdeas).toEqual(['kissing','holding-hands','cuddling']);
+    expect(buildComparisonOverview(result).sharedActivityIdeas).toEqual(['kissing']);
   });
 });
 
@@ -413,5 +413,22 @@ describe('optional matched interest detail', () => {
       {context:{direction:'left-to-right'},kind:'positive',leftIntensity:100,rightIntensity:78,sharedIntensity:78,compatibility:90,interactionCount:1},
       {context:{direction:'right-to-left'},kind:'positive',leftIntensity:50,rightIntensity:78,sharedIntensity:50,compatibility:65,interactionCount:1},
     ]);
+  });
+});
+
+
+describe('distinct editorial categories', () => {
+  it('selects at most six ideas and never repeats a category', () => {
+    const ids = ['kissing','holding-hands','cosplay','suits','first-date-roleplay','praise-kink','feather-sensation','feather-tickler','eye-contact'];
+    const categoryIds = ['affection','affection','clothing','clothing','roleplay','psychological','sensation','toys','style'];
+    const catalogue = {categories:[...new Set(categoryIds)].map((id,order)=>({id,label:id,order})),
+      practices:ids.map((id,index)=>({id,categoryId:categoryIds[index]!,label:id,
+        roles:[{id:'mutual',label:'Mutual',perspective:'neutral' as const}],compatibleRolePairs:[{leftRoleId:'mutual',rightRoleId:'mutual'}]}))};
+    const values = Object.fromEntries(ids.map(id=>[id,'favorite' as const]));
+    const subject = (id:string) => createProfile({id,now:'2026-12-14T00:00:00Z',answers:answers(values)});
+    const result = new ProfileComparator().compare({...snapshot,catalogue},subject('left'),subject('right'));
+    const ideas = buildComparisonOverview(result,undefined,undefined,catalogue).sharedActivityIdeas;
+    expect(ideas).toHaveLength(6);
+    expect(new Set(ideas.map(id=>catalogue.practices.find(practice=>practice.id===id)?.categoryId)).size).toBe(6);
   });
 });

@@ -25,6 +25,7 @@ export const COMPARISON_OVERVIEW_POLICY = {
 export const SHARED_ACTIVITY_IDS = [
   'kissing', 'holding-hands', 'verbal-affection', 'cuddling', 'hair-stroking',
   'face-caressing', 'back-rubs', 'spooning', 'eye-contact', 'cosplay', 'silk-satin', 'lace-clothing', 'first-date-roleplay', 'suits', 'gloves', 'uniforms',
+  'strangers-roleplay', 'fantasy-character-roleplay', 'praise-kink', 'teasing-verbal', 'feather-sensation', 'feather-tickler',
 ] as const;
 export type SharedActivityId = (typeof SHARED_ACTIVITY_IDS)[number];
 
@@ -137,7 +138,7 @@ function sharedActivityIdeas(
     (average(interactions.filter(entry => entry.practiceId === b)) ?? 0) -
     (average(interactions.filter(entry => entry.practiceId === a)) ?? 0));
   const distinct = ranked.filter((id, index) => ranked.findIndex(other => categoryOf(other) === categoryOf(id)) === index);
-  return [...distinct, ...ranked.filter(id => !distinct.includes(id))].slice(0, 4);
+  return distinct.slice(0, 6);
 }
 
 function positivePracticeCount(projection: VectorProjection, coordinate: Coordinate): number {

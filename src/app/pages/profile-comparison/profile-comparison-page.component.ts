@@ -138,8 +138,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                   @for (id of result.sharedActivityIdeas; track id; let index = $index) {
                     <article class="activity-card" [attr.data-accent]="index % 2 === 0 ? 'rose' : 'violet'">
                       <span class="idea-number" aria-hidden="true">{{ index + 1 }}</span>
-                      <h3>{{ practiceLabel(id) }}</h3>
-                      
+                      <div class="idea-title"><h3>{{ practiceLabel(id) }}</h3><small>{{ activityCategory(id) }}</small></div>
                       <p>{{ activityReading(id) }}</p>
                     </article>
                   }
@@ -180,11 +179,12 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
               }
             </section>
             <app-comparison-reading id="comparison-differences" mode="differences" [result]="result" [leftAlias]="leftProfile.metadata.alias || i18n.t('common.firstProfile')" [rightAlias]="rightProfile.metadata.alias || i18n.t('common.secondProfile')" />
-            <details class="panel comparison-explanation">
+            <details id="comparison-method" class="panel comparison-explanation">
               <summary>{{ i18n.t('comparison.overview.score') }}</summary>
               <p>{{ i18n.t('comparison.explanation') }}</p>
               <p>{{ i18n.t('comparison.overview.privacy') }}</p>
               <p>{{ i18n.t('comparison.detail.note') }}</p>
+              <p>{{ i18n.t('comparison.affinity.formula') }}</p>
             </details>
           } @else if (catalogueStore.loading()) {
             <section class="panel"><h2>{{ i18n.t('comparison.loading.title') }}</h2><p class="muted">{{ i18n.t('comparison.loading.description') }}</p></section>
@@ -283,6 +283,10 @@ export class ProfileComparisonPageComponent {
   }
 
   themeStyle(theme: SharedSemanticTheme): ReturnType<typeof themeEditorial> { return themeEditorial(theme); }
+  activityCategory(id: SharedActivityId): string {
+    const practice = this.catalogueStore.snapshot()?.catalogue.practices.find(item => item.id === id);
+    return practice ? this.categoryLabel(practice.categoryId) : '';
+  }
   activityReading(id: SharedActivityId): string { return ACTIVITY_IDEAS[id][this.i18n.locale() === 'es' ? 0 : 1]; }
   categoryReading(id: string, band: 'aligned' | 'mixed' | 'distant', index: number): string {
     return categoryEditorial(id, band, index, this.i18n.locale() === 'es');
