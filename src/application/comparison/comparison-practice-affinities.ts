@@ -15,13 +15,11 @@ export interface PracticeAffinitySummary {
   readonly physicalInterestCount: number;
 }
 
-/** Positive overlap only. Never expose a practice with a rejected or bounded pairing,
- * or a practice in a distant category. Physical preferences cannot establish attraction
+/** Positive overlap only. Reject any practice with a rejected or bounded pairing.
+ * Category-wide disagreement does not erase a concrete match. Physical preferences cannot establish attraction
  * to a particular person without physical profile data. */
-export function buildPracticeAffinities(result: ProfileComparisonResult, distantThreshold: number): PracticeAffinitySummary {
+export function buildPracticeAffinities(result: ProfileComparisonResult): PracticeAffinitySummary {
   const groups = new Map<string, ComparisonInteraction[]>();
-  const eligible = new Set(result.categories.filter(category =>
-    category.affinityPercentage !== null && category.affinityPercentage > distantThreshold).map(category => category.categoryId));
   for (const entry of result.interactions) {
     const group = groups.get(entry.practiceId) ?? [];
     group.push(entry);
@@ -31,7 +29,7 @@ export function buildPracticeAffinities(result: ProfileComparisonResult, distant
   let physicalInterestCount = 0;
   for (const [practiceId, entries] of groups) {
     const categoryId = entries[0]!.categoryId;
-    if (!eligible.has(categoryId) || !entries.every(entry => entry.compatibility.commonGround &&
+    if (!entries.every(entry => entry.compatibility.commonGround &&
       entry.compatibility.classification !== 'boundary')) continue;
     if (categoryId === 'body-fetishes') { physicalInterestCount++; continue; }
     const answers = entries.flatMap(entry => [entry.left.answer, entry.right.answer]);

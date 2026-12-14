@@ -68,7 +68,8 @@ describe('Comparator 2.0 collective overview', () => {
     expect(overview.sharedPractices).toEqual([{ categoryId: 'close', practiceIds: ['a', 'b', 'c'], preliminary: false }]);
     expect(overview.categories).toEqual([{ categoryId: 'close', band: 'aligned' }, { categoryId: 'distant', band: 'distant' }]);
     expect(overview.limitedCategoryCount).toBe(2);
-    expect(JSON.stringify(overview)).not.toContain('secret-');
+    expect(JSON.stringify(overview.practiceAffinity)).not.toContain('secret-');
+    expect(overview.discovery.differences.map(row => row.practiceId)).toContain('secret-boundary');
     expect(JSON.stringify(overview)).not.toContain('answerKey');
     expect(JSON.stringify(overview)).not.toContain('preference');
     expect(buildComparisonOverview(compare(right, left))).toEqual(overview);
@@ -216,13 +217,28 @@ describe('concrete shared preference intensity', () => {
       {practiceId:'c',categoryId:'close',percentage:38,conditional:true,exploratory:false},
     ]);
   });
-  it('does not expose practice affinity in distant categories or turn shared physical tastes into attraction', () => {
+  it('preserves isolated positive matches even in distant categories without inferring physical attraction', () => {
     const original = compare({a:'favorite', b:'favorite', c:'favorite', 'secret-1':'favorite','secret-2':'favorite','secret-3':'favorite'},
       {a:'favorite', b:'favorite', c:'favorite', 'secret-1':'favorite','secret-2':'not-interested','secret-3':'not-interested'});
     const physical = {...original, interactions: original.interactions.map(entry => entry.categoryId === 'close' ? {...entry,categoryId:'body-fetishes'} : entry),
       categories: original.categories.map(category => category.categoryId === 'close' ? {...category,categoryId:'body-fetishes'} : category)};
-    expect(buildComparisonOverview(physical).practiceAffinity).toEqual({practices:[],physicalInterestCount:3});
+    expect(buildComparisonOverview(physical).practiceAffinity).toEqual({practices:[{practiceId:'secret-1',categoryId:'distant',percentage:100,conditional:false,exploratory:false}],physicalInterestCount:3});
     expect(buildComparisonOverview(original).categoryEvidence).toContainEqual({band:'distant',size:'small'});
     expect(buildComparisonOverview(original).alignedCategoryScores).toEqual({close:100});
+  });
+});
+
+
+describe('shared discoveries and final differences', () => {
+  it('distinguishes mutual curiosity, shared positive intensity and differences', () => {
+    const overview = buildComparisonOverview(compare({a:'curious',b:'favorite',c:'favorite',d:'not-interested'}, {a:'curious',b:'favorite',c:'favorite',d:'not-interested'}));
+    expect(overview.discovery.opportunities).toEqual([{practiceId:'a',categoryId:'close',percentage:50,bothCurious:true}]);
+    expect(overview.discovery.differences).toEqual([{practiceId:'d',categoryId:'close',kind:'both-uninterested',interactionCount:1}]);
+    expect(overview.discovery.intensityBands).toEqual([{band:'high',count:2},{band:'medium',count:1},{band:'low',count:0}]);
+  });
+  it('never promotes a bounded or rejected practice as a discovery', () => {
+    const overview = buildComparisonOverview(compare({a:'curious',b:'favorite',c:'favorite',d:'favorite'}, {a:'boundary',b:'favorite',c:'favorite',d:'not-interested'}));
+    expect(overview.discovery.opportunities).toEqual([]);
+    expect(overview.discovery.differences.map(row=>row.kind)).toEqual(['boundary','different-interest']);
   });
 });

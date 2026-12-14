@@ -6,6 +6,7 @@ import { resolveSemanticEvidence } from '../profile/analysis/semantic-evidence';
 import { projectVectorProfile, VectorProjection } from '../profile/analysis/vector-profile-analysis';
 import { analyzeDimension, Coordinate, coordinateWeight } from '../profile/analysis/vector-statistics';
 import { buildPracticeAffinities, PracticeAffinitySummary } from './comparison-practice-affinities';
+import { buildComparisonDiscovery, ComparisonDiscovery } from './comparison-discovery';
 
 /** Disclosure thresholds for this presentation contract, not new preference weights. */
 export const COMPARISON_OVERVIEW_POLICY = {
@@ -21,7 +22,7 @@ export const COMPARISON_OVERVIEW_POLICY = {
 /** Curated everyday gestures only; catalogue affinity alone is not an activity recommendation. */
 export const SHARED_ACTIVITY_IDS = [
   'kissing', 'holding-hands', 'verbal-affection', 'cuddling', 'hair-stroking',
-  'face-caressing', 'back-rubs', 'spooning', 'eye-contact', 'cosplay', 'silk-satin', 'lace-clothing', 'first-date-roleplay',
+  'face-caressing', 'back-rubs', 'spooning', 'eye-contact', 'cosplay', 'silk-satin', 'lace-clothing', 'first-date-roleplay', 'suits', 'gloves', 'uniforms',
 ] as const;
 export type SharedActivityId = (typeof SHARED_ACTIVITY_IDS)[number];
 
@@ -44,8 +45,8 @@ export interface ComparisonCategoryOverview {
   readonly band: 'aligned' | 'mixed' | 'distant';
 }
 
-/** The UI receives only collective aggregates and explicitly shared positive interests.
- * No per-person scores, raw answers, roles, scopes, notes or mismatch practice IDs. */
+/** Collective results, positive highlights and a separate list of differences.
+ * No per-person scores, raw answer keys, roles, scopes or private notes. */
 export interface ComparisonOverview {
   readonly compatibilityPercentage: number | null;
   readonly answeredInteractionCount: number;
@@ -60,6 +61,7 @@ export interface ComparisonOverview {
   readonly contextIssues: ComparisonContextIssues;
   readonly sharedPractices: readonly SharedPracticeGroup[];
   readonly practiceAffinity: PracticeAffinitySummary;
+  readonly discovery: ComparisonDiscovery;
   readonly categoryEvidence: readonly { band: ComparisonCategoryOverview['band']; size: 'small' | 'medium' | 'large' }[];
   readonly alignedCategoryScores: Readonly<Record<string, number>>;
   readonly sharedActivityIdeas: readonly SharedActivityId[];
@@ -121,7 +123,7 @@ function sharedActivityIdeas(
         entry.answer.details?.context === 'fantasy-only' || !!entry.answer.details?.dependsOn?.trim() ||
         !!entry.answer.details?.refinements?.length)));
   });
-  const family = (id: SharedActivityId) => ['cosplay', 'silk-satin', 'lace-clothing'].includes(id) ? 'style'
+  const family = (id: SharedActivityId) => ['cosplay', 'silk-satin', 'lace-clothing', 'suits', 'gloves', 'uniforms'].includes(id) ? 'style'
     : id === 'first-date-roleplay' || id === 'eye-contact' ? 'play'
     : id === 'back-rubs' || id === 'hair-stroking' || id === 'face-caressing' ? 'care' : 'affection';
   const categoryScore = (id: SharedActivityId) => {
@@ -201,10 +203,11 @@ export function buildComparisonOverview(
     categoryEvidence.push({band, size: count >= 15 ? 'large' : count >= 6 ? 'medium' : 'small'});
     if (band === 'aligned') alignedCategoryScores[category.categoryId] = Math.round(score);
   }
-  // Sorting remains internal; the exposed result carries no category-specific numerical scores.
+  // Rank high compatibility first; low compatibility receives a separate final section.
   const categories = categoryCandidates.sort((a, b) => a.overview.band === 'distant' && b.overview.band === 'distant' ? a.score - b.score : b.score - a.score).map(entry => entry.overview);
   const mayHighlight = (projection: VectorProjection): VectorProjection => projectVectorProfile(projection, question =>
     !reservedPractices.has(question.practiceId) && !reservedCategories.has(question.categoryId ?? ''));
+  const practiceAffinity = buildPracticeAffinities(result);
   return {
     compatibilityPercentage: global === null ? null : Math.round(global),
     answeredInteractionCount: result.answeredInteractionCount,
@@ -220,6 +223,6 @@ export function buildComparisonOverview(
     sharedPractices: sharedPractices.filter(group => group.categoryId !== 'body-fetishes').sort((a, b) => b.practiceIds.length - a.practiceIds.length), sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
     sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
     categories, limitedCategoryCount, categoryEvidence, alignedCategoryScores,
-    practiceAffinity: buildPracticeAffinities(result, COMPARISON_OVERVIEW_POLICY.distant),
+    practiceAffinity, discovery: buildComparisonDiscovery(result, practiceAffinity.practices),
   };
 }

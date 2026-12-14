@@ -78,6 +78,9 @@ export function categoryEditorial(id: string, band: ComparisonCategoryOverview['
 }
 
 export const ACTIVITY_IDEAS: Readonly<Record<SharedActivityId, Copy>> = {
+  suits: ['Una cita con un código de vestimenta elegante. Elegid juntos los detalles; un poco de misterio le sienta bien a la ocasión.', 'A date with an elegant dress code. Pick the details together; a little mystery suits the occasion.'],
+  gloves: ['Un detalle de vestuario inesperado puede cambiar el carácter de un conjunto. Elegid uno que os haga sonreír a ambos.', 'An unexpected wardrobe detail can change the character of an outfit. Pick one that makes you both smile.'],
+  uniforms: ['Compartís una preferencia estética. Podéis explorar juntos referencias de vestuario o preparar una sesión de disfraces divertida.', 'You share an aesthetic preference. Explore outfit references together or plan a fun costume session.'],
   cosplay: ['Un pequeño reto de vestuario: elegid juntos un personaje o una estética divertida, sin obligación de representar nada más.', 'A little wardrobe challenge: choose a fun character or aesthetic together, with no obligation to act anything else out.'],
   'silk-satin': ['Compartís el gusto por estos tejidos. Podéis elegir juntos un detalle de seda o satén para una ocasión especial.', 'You share a liking for these fabrics. Choose a silk or satin detail together for a special occasion.'],
   'lace-clothing': ['Una elección de estilo compartida puede ser una pequeña sorpresa. Dejad que cada persona elija lo que le resulte cómodo.', 'A shared style choice can be a little surprise. Let each person choose what feels comfortable.'],
