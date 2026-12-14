@@ -1,6 +1,6 @@
 # DesireSync 0.5 — Comparator 2.0
 
-Status: 0.5.0.0 opened on 2026-12-14 from the verified main release `e09e7e6`. Detailed design and subdivision remain proposals for review. Stable baseline: 0.4.9.0 (CI 49181753198 and quality audit 49181753313 successful). See the [completed 0.4 roadmap](roadmap-0.4.md) and [final engineering audit](final-audit-0.4.9.md).
+Status: 0.5.0.0 completed and approved for main consolidation on 2026-12-14. Final functional commit `431cade` verified: CI 49408980425 and quality audit 49408980431 passed. The chronological entries below record earlier design iterations; the release closure summarizes the final contract.
 
 ## Objective
 
@@ -116,3 +116,11 @@ The overview now composes coherent paragraphs from the existing result: global a
 ### Long-form narrative refinement
 
 Expanded the overview into an evidence-led account with an opening, category-linked thematic motifs and strong examples, meaningful contrasts and a closing curiosity chapter. Motifs describe interests rather than imagined events or real attraction; sparse and no-positive cases remain concise. Explicit boundaries stay separate from interest, and distant, partial, conditional or fantasy-only examples are not promoted. Both languages retained. Added two focused narrative regressions. No matching, scoring, layout or storage changes.
+
+## Release closure (0.5.0.0)
+
+Accepted by the user after iterative local visual review; final narrative refinement included in the verified functional head `431cade545fc430dc4e5cd7604bc5de670adee06`. CI passed 99 test files / 559 tests and the production build. Quality audit coverage, security and duplication jobs passed. The build remains within error budgets but reports non-blocking initial-bundle and component-style warning budgets; these remain follow-up engineering debt, not silently waived or claimed resolved.
+
+Final behavior: unified evidence-led narrative and global compatibility, response distribution, interactive category affinity map, ranked categories, shared semantic interests, direction/site-aware positive practice affinities and optional per-profile intensity details, expandable discoveries, attributed boundaries and differing interests, active section index and scroll shortcuts. Partial positive matches survive unrelated disagreements. The standalone curated ideas panel was removed from the UI; its tested selector and copy are retained for potential reuse. Individual scores in the optional detail are derived only from comparable responses; no raw notes, remote processing, scoring formula or profile-format migration was introduced. Earlier disclosure descriptions above are historical iterations superseded by this final behavior.
+
+The 0.6 series is reserved for human-readable reports and document export. Its detailed design is not authorized by this closure. Preserve the historical development branch.

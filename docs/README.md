@@ -8,7 +8,7 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 - [Architecture, contracts and storage formats](architecture.md)
 - [Roadmap 0.4 (completed)](roadmap-0.4.md)
 - [Semantic vector model](semantic-vector-model-0.4.md)
-- [Roadmap 0.5: Comparator 2.0](roadmap-0.5.md)
+- [Roadmap 0.5: Comparator 2.0 (completed)](roadmap-0.5.md)
 - [Catalogue semantics and insights](catalogue-insights.md)
 
 ## Source navigation
@@ -19,10 +19,11 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 
 ## Current increment
 
-- [0.5.0 Comparator 2.0 inventory and design](roadmap-0.5.md#initial-work-0500)
+- Next planned series: 0.6, human-readable reports and document export. Detailed scope remains to be agreed.
 
 ## Stable release
 
+- [0.5.0 Comparator 2.0 closure](roadmap-0.5.md#release-closure-0500)
 - [0.4.9 final engineering audit and closure](final-audit-0.4.9.md)
 
 ## Versioned review evidence

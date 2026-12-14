@@ -1,6 +1,6 @@
 # DesireSync
 
-**Stable release: 0.4.9.0** · Current development: 0.5.0.0, Comparator 2.0.
+**Stable release: 0.5.0.0** · Comparator 2.0.
 
 A local-first web application for exploring intimate preferences, creating structured profiles, and comparing two profiles privately and clearly.
 
@@ -19,7 +19,9 @@ The product may gain additional convenience features over time, including richer
 - Store profiles locally in the browser without requiring an account.
 - Export and import profiles through a portable, versioned representation.
 - Compare two profiles by matching explicitly compatible roles and responses.
-- Show category-level affinity based on comparable answered pairs.
+- Explore comparative compatibility, response distribution and interactive category affinity maps.
+- Inspect shared interests by compatible role, direction and target site, with optional per-profile intensity detail.
+- Discover compatible curiosities, distinguish differing interests and explicit boundaries, and read a bilingual evidence-led comparison narrative.
 - Explore the bilingual catalogue of 510 practices in 23 categories and 95 subcategories, with contextual glossary help.
 - View an individual semantic profile across 49 dimensions (38 unipolar and 11 bipolar), relative trends, evidence coverage and weighted preference maps.
 - Ship the interface and catalogue in Spanish and English, with localization structured to support additional languages.
@@ -101,7 +103,7 @@ A few rules guide that work:
 
 ## Status
 
-The 0.4 engineering and semantic refinement series is complete. Its final audit records 514 passing application tests, 81.96% line coverage of reported files, and zero known npm dependency findings at verification. These are measured results, not security or psychometric guarantees. See [final engineering audit](docs/final-audit-0.4.9.md) and [0.4 roadmap](docs/roadmap-0.4.md). The next series focuses on Comparator 2.0; no remote profile processing or synchronization is planned for that scope.
+The 0.4 engineering and semantic refinement series is complete. Its final audit records 514 passing application tests, 81.96% line coverage of reported files, and zero known npm dependency findings at verification. These are measured results, not security or psychometric guarantees. See [final engineering audit](docs/final-audit-0.4.9.md) and [0.4 roadmap](docs/roadmap-0.4.md). Comparator 2.0 is complete in 0.5.0.0. Its final functional commit passed 559 tests across 99 test files, the production build and the quality audit. See [0.5 roadmap and closure](docs/roadmap-0.5.md). The next planned series is 0.6, human-readable reports and document export; local-first privacy remains a constraint.
 
 ## License and attribution
 

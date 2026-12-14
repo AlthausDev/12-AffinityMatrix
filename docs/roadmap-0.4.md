@@ -11,7 +11,7 @@ Baseline: stable 0.3.1.0 (6ac1aa83e9bc469ae4d94a7e433bd94972d7a8de), 2026-12-12.
 | 0.2 | Catalogue and domain (complete) |
 | 0.3 | Profile, dashboard and UX (complete) |
 | 0.4 | Engineering and semantic refinement (complete) |
-| 0.5 | [Comparator 2.0](roadmap-0.5.md) (next series) |
+| 0.5 | [Comparator 2.0](roadmap-0.5.md) (complete) |
 | 0.6 | Human-readable reports and document export |
 | 0.7 | Further internationalization |
 | 0.8 | API and integrations (provisional; not authorized for implementation) |
