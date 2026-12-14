@@ -279,7 +279,7 @@ export const ES_UI_TRANSLATIONS = {
   'comparison.affinity.more': "Ver {count} afinidades más",
   'comparison.affinity.formula': "La intensidad compartida es la media del menor peso de cada interacción: favorito 100, gusta 78, curiosidad 50, depende 38. No es el porcentaje de compatibilidad global.",
   'comparison.affinity.conditional': "Hay terreno común, pero no todo está decidido. Las condiciones merecen su espacio.",
-  'comparison.affinity.exploratory': "Una curiosidad o una fantasía compartida. No implica intención de llevarla a la realidad.",
+  'comparison.affinity.exploratory': "Hay curiosidad o respuestas de fantasía entre las coincidencias. No implica intención de llevarlas a la realidad.",
   'comparison.affinity.veryHigh': "Un interés que destaca con claridad en las respuestas compatibles.",
   'comparison.affinity.high': "Una coincidencia que merece atención, sin dar nada por supuesto.",
   'comparison.physical.title': "Gustos físicos compartidos",

@@ -281,7 +281,7 @@ export const EN_UI_TRANSLATIONS = {
   'comparison.affinity.more': "See {count} more shared interests",
   'comparison.affinity.formula': "Shared intensity is the mean of the lower weight in each interaction: favorite 100, like 78, curious 50, depends 38. It is not the global compatibility percentage.",
   'comparison.affinity.conditional': "There is common ground, but not everything is settled. Conditions deserve their space.",
-  'comparison.affinity.exploratory': "A shared curiosity or fantasy. It does not imply intent to enact it.",
+  'comparison.affinity.exploratory': "There is curiosity or fantasy-related evidence among these matches. It does not imply intent to enact it.",
   'comparison.affinity.veryHigh': "An interest that stands out clearly in compatible answers.",
   'comparison.affinity.high': "A match worth noticing, without assuming anything.",
   'comparison.physical.title': "Shared physical tastes",
