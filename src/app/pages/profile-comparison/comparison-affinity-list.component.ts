@@ -1,0 +1,61 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import type { PracticeAffinity, PracticeAffinitySummary } from '../../../application/comparison/comparison-practice-affinities';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
+import { TranslationService } from '../../i18n/translation.service';
+
+@Component({
+  selector:'app-comparison-affinity-list',
+  changeDetection:ChangeDetectionStrategy.OnPush,
+  styleUrl:'./comparison-affinity-list.component.css',
+  template: `
+    <section class="panel affinity-panel" aria-labelledby="affinity-title">
+      <div><p class="eyebrow">{{ i18n.t('comparison.affinity.eyebrow') }}</p><h2 id="affinity-title">{{ i18n.t('comparison.affinity.title') }}</h2></div>
+      <p class="muted">{{ i18n.t('comparison.affinity.description') }}</p>
+      @if (summary().practices.length) {
+        <label class="affinity-filter"><span>{{ i18n.t('comparison.affinity.filter') }}</span><select [value]="category()" (change)="changeCategory($event)">
+          <option value="">{{ i18n.t('comparison.affinity.all') }}</option>
+          @for (id of categories(); track id) { <option [value]="id">{{ categoryLabel(id) }}</option> }
+        </select></label>
+        <div class="affinity-rows">
+          @for (row of visible().slice(0,6); track row.practiceId) { <ng-container [ngTemplateOutlet]="affinityRow" [ngTemplateOutletContext]="{ $implicit: row }" /> }
+        </div>
+        @if (visible().length > 6) {
+          <details class="affinity-more"><summary>{{ i18n.t('comparison.affinity.more', {count:visible().length-6}) }}</summary>
+            <div class="affinity-rows">@for (row of visible().slice(6); track row.practiceId) { <ng-container [ngTemplateOutlet]="affinityRow" [ngTemplateOutletContext]="{ $implicit: row }" /> }</div>
+          </details>
+        }
+        <p class="muted note">{{ i18n.t('comparison.affinity.formula') }}</p>
+      } @else { <p class="muted">{{ i18n.t('comparison.shared.empty') }}</p> }
+      @if (summary().physicalInterestCount) {
+        <aside class="physical-note"><strong>{{ i18n.t('comparison.physical.title') }}</strong>
+          <p>{{ i18n.t('comparison.physical.description', {count:summary().physicalInterestCount}) }}</p>
+        </aside>
+      }
+    </section>
+    <ng-template #affinityRow let-row>
+      <article class="affinity-row" [attr.data-tone]="tone(row)">
+        <div class="affinity-name"><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }}</small></div>
+        <strong class="affinity-score">{{ row.percentage }}%</strong>
+        <div class="affinity-track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
+        <small class="affinity-reading">{{ i18n.t(row.conditional ? 'comparison.affinity.conditional' : row.exploratory ? 'comparison.affinity.exploratory' : row.percentage >= 90 ? 'comparison.affinity.veryHigh' : 'comparison.affinity.high') }}</small>
+      </article>
+    </ng-template>
+  `,
+  imports:[NgTemplateOutlet],
+})
+export class ComparisonAffinityListComponent {
+  readonly summary = input.required<PracticeAffinitySummary>();
+  readonly i18n = inject(TranslationService);
+  private readonly catalogue = inject(CatalogueStore);
+  private readonly text = inject(CatalogueTextService);
+  private readonly selection = signal('');
+  readonly categories = computed(() => [...new Set(this.summary().practices.map(row => row.categoryId))]);
+  readonly category = computed(() => this.categories().includes(this.selection()) ? this.selection() : '');
+  readonly visible = computed(() => this.summary().practices.filter(row => !this.category() || row.categoryId === this.category()));
+  changeCategory(event:Event):void { this.selection.set((event.target as HTMLSelectElement).value); }
+  tone(row:PracticeAffinity):string { return row.conditional || row.exploratory ? 'mixed' : row.percentage >= 90 ? 'very-high' : 'high'; }
+  categoryLabel(id:string):string { const category=this.catalogue.snapshot()?.catalogue.categories.find(item=>item.id===id); return category?this.text.categoryLabel(category):id; }
+  practiceLabel(id:string):string { const practice=this.catalogue.snapshot()?.catalogue.practices.find(item=>item.id===id); return practice?this.text.practiceLabel(practice):id; }
+}

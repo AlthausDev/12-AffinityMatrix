@@ -217,7 +217,7 @@ export function buildComparisonOverview(
     boundaryCount: result.boundaryCount,
     discussionCount: result.classifications.conditioned + result.classifications.explorable + result.classifications['intensity-mismatch'],
     contextIssues: result.contextIssues,
-    sharedPractices: sharedPractices.sort((a, b) => b.practiceIds.length - a.practiceIds.length), sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
+    sharedPractices: sharedPractices.filter(group => group.categoryId !== 'body-fetishes').sort((a, b) => b.practiceIds.length - a.practiceIds.length), sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
     sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
     categories, limitedCategoryCount, categoryEvidence, alignedCategoryScores,
     practiceAffinity: buildPracticeAffinities(result, COMPARISON_OVERVIEW_POLICY.distant),
