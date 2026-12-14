@@ -219,6 +219,7 @@ describe('Profile mutation contract', () => {
     expect(await service.findById(current.id)).toBe(current);
   });
   it('accepts a shared identity once, recognizes unchanged snapshots and requires explicit revision approval for changes',async()=>{
+    const {service,repository}=setup();
     const source=await service.create({alias:'Original',sex:'female'},{filterQuestionnaireByMetadata:false});
     const portable=toPortableProfile(source);
     const transfer={sourceId:'shared-fixture',portable};
@@ -238,6 +239,7 @@ describe('Profile mutation contract', () => {
     expect(updated.createdAt).toBe(imported.createdAt);
   });
   it('reports and applies answer additions, modifications and deletions as a snapshot',async()=>{
+    const {service}=setup();
     const source=await service.create({alias:'Source'});
     const a=createAnswerKey('kissing','give'),b=createAnswerKey('cuddling','mutual'),c=createAnswerKey('kissing','receive');
     const oldAnswers={[a]:{practiceId:'kissing',roleId:'give',preference:'like' as const},[b]:{practiceId:'cuddling',roleId:'mutual',preference:'like' as const}};
@@ -249,6 +251,7 @@ describe('Profile mutation contract', () => {
     expect(next.answers[b]).toBeUndefined();
   });
   it('never infers an update from a legacy alias or a different stable identity',async()=>{
+    const {service}=setup();
     const profile=await service.create({alias:'Same name'});
     const portable=toPortableProfile(profile);
     expect(inspectProfileTransfer([profile],{portable}).kind).toBe('new');
