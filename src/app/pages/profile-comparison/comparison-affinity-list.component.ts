@@ -1,6 +1,6 @@
 import { ComparisonInterestDetailComponent } from './comparison-interest-detail.component';
 import type { ComparisonInterestDetails } from '../../../application/comparison/comparison-interest-details';
-import { contextCopy, directionCopy } from './comparison-direction-copy';
+import { ComparisonDirectionLabelComponent } from './comparison-direction-label.component';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { PracticeAffinity, PracticeAffinitySummary } from '../../../application/comparison/comparison-practice-affinities';
@@ -51,26 +51,30 @@ import { TranslationService } from '../../i18n/translation.service';
     </section>
     <ng-template #affinityRow let-row>
       <article class="affinity-row" [attr.data-tone]="tone(row)">
-        <div class="affinity-name"><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }}</small><span class="direction-label">{{ direction(row) }}</span></div>
-        <strong class="affinity-score">{{ row.percentage }}%</strong>
-        <div class="affinity-track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
-        <small class="affinity-reading">{{ i18n.t(row.conditional ? 'comparison.affinity.conditional' : row.exploratory ? 'comparison.affinity.exploratory' : row.percentage >= 90 ? 'comparison.affinity.veryHigh' : 'comparison.affinity.high') }} @if (row.partial) { {{ i18n.t('comparison.affinity.partial') }} }</small>
+        <div class="affinity-name">
+          <strong>{{ practiceLabel(row.practiceId) }}</strong>
+          <div class="affinity-meta"><small>{{ categoryLabel(row.categoryId) }}</small>
+            @if (row.partial) { <span class="meta-flag">{{ i18n.t('comparison.affinity.partial') }}</span> }
+            @if (row.conditional) { <span class="meta-flag conditional">{{ i18n.t('comparison.affinity.conditionTag') }}</span> }
+            @if (row.exploratory) { <span class="meta-flag exploratory">{{ i18n.t('comparison.affinity.exploreTag') }}</span> }
+          </div>
+          <app-comparison-direction-label [contexts]="row.matchContexts ?? []" [directions]="row.directions" [leftAlias]="leftAlias()" [rightAlias]="rightAlias()" />
+        </div>
+        <div class="affinity-score-group"><strong class="affinity-score">{{ row.percentage }}%</strong>
+          <div class="affinity-track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
+        </div>
         <app-comparison-interest-detail class="affinity-detail" [details]="interestDetails()" [practiceId]="row.practiceId"
           kind="positive" [leftAlias]="leftAlias()" [rightAlias]="rightAlias()" />
       </article>
     </ng-template>
   `,
-  imports:[NgTemplateOutlet,ComparisonInterestDetailComponent],
+  imports:[NgTemplateOutlet,ComparisonInterestDetailComponent,ComparisonDirectionLabelComponent],
 })
 export class ComparisonAffinityListComponent {
   readonly summary = input.required<PracticeAffinitySummary>();
   readonly interestDetails = input<ComparisonInterestDetails>({});
   readonly leftAlias = input('');
   readonly rightAlias = input('');
-  direction(row:PracticeAffinity):string {
-    return row.matchContexts?.length ? contextCopy(this.i18n,row.matchContexts,this.leftAlias(),this.rightAlias())
-      : directionCopy(this.i18n,row.directions,this.leftAlias(),this.rightAlias());
-  }
   readonly i18n = inject(TranslationService);
   private readonly catalogue = inject(CatalogueStore);
   private readonly text = inject(CatalogueTextService);

@@ -184,6 +184,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
               <summary>{{ i18n.t('comparison.overview.score') }}</summary>
               <p>{{ i18n.t('comparison.explanation') }}</p>
               <p>{{ i18n.t('comparison.overview.privacy') }}</p>
+              <p>{{ i18n.t('comparison.detail.note') }}</p>
             </details>
           } @else if (catalogueStore.loading()) {
             <section class="panel"><h2>{{ i18n.t('comparison.loading.title') }}</h2><p class="muted">{{ i18n.t('comparison.loading.description') }}</p></section>

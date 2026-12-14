@@ -6,12 +6,13 @@ import { CatalogueStore } from '../../core/state/catalogue.store';
 import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import { discoveryEditorial } from './comparison-editorial-copy';
-import { comparisonAlias, contextCopy, directionCopy } from './comparison-direction-copy';
+import { comparisonAlias } from './comparison-direction-copy';
+import { ComparisonDirectionLabelComponent } from './comparison-direction-label.component';
 import type { ComparisonDifference, DiscoveryPractice } from '../../../application/comparison/comparison-discovery';
 
 @Component({
   selector:'app-comparison-reading',
-  imports:[NgTemplateOutlet,ComparisonInterestDetailComponent],
+  imports:[NgTemplateOutlet,ComparisonInterestDetailComponent,ComparisonDirectionLabelComponent],
   changeDetection:ChangeDetectionStrategy.OnPush,
   styleUrl:'./comparison-reading.component.css',
   template:`
@@ -59,14 +60,15 @@ import type { ComparisonDifference, DiscoveryPractice } from '../../../applicati
           <p class="muted">{{ i18n.t('comparison.differences.description') }}</p>
           @if (result().discovery.differences.length) {
             @for (group of differenceGroups(); track group.kind) {
-              <details class="difference-list">
-                <summary>{{ i18n.t(group.key) }} · {{ group.rows.length }}</summary>
+              <details class="difference-list" [attr.data-kind]="group.kind">
+                <summary><span>{{ i18n.t(group.key) }}</span><span class="difference-count">{{ group.rows.length }}</span></summary>
                 @for (row of group.rows; track row.practiceId) {
-                  <article class="difference-row"><div><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }} · {{ i18n.t('comparison.differences.interactions',{count:row.interactionCount}) }}</small>
-                    @if (row.matchContexts?.length) { <small>{{ differenceContext(row) }}</small> }
-                    @if (row.partial) { <small>{{ i18n.t('comparison.differences.partial') }}</small> }
+                  <article class="difference-row"><div class="difference-main"><strong>{{ practiceLabel(row.practiceId) }}</strong><div class="difference-meta"><small>{{ categoryLabel(row.categoryId) }}</small>
+                    @if (row.partial) { <small class="partial-note">{{ i18n.t('comparison.differences.partial') }}</small> }
+                    </div>
+                    @if (row.matchContexts?.length) { <app-comparison-direction-label [contexts]="row.matchContexts" [leftAlias]="leftAlias()" [rightAlias]="rightAlias()" /> }
                   </div>
-                    <span [attr.data-kind]="row.kind">{{ differenceLabel(row) }}</span>
+                    <span class="difference-label" [attr.data-kind]="row.kind" [attr.data-side]="row.kind === 'boundary' ? row.boundarySide : row.greaterInterest">{{ differenceLabel(row) }}</span>
                     @if (row.kind === 'different-interest') {
                       <app-comparison-interest-detail class="difference-detail" [details]="result().interestDetails" [practiceId]="row.practiceId"
                         kind="different-interest" [leftAlias]="leftAlias()" [rightAlias]="rightAlias()" />
@@ -85,12 +87,12 @@ import type { ComparisonDifference, DiscoveryPractice } from '../../../applicati
                     <small>{{ categoryLabel(row.categoryId) }}</small>
                     <h3>{{ practiceLabel(row.practiceId) }}</h3>
                     <small class="tag">{{ curiosityLabel(row) }}</small>
-                    <span class="direction-label">{{ direction(row) }}</span>
+                    <app-comparison-direction-label [contexts]="row.matchContexts ?? []" [directions]="row.directions" [leftAlias]="leftAlias()" [rightAlias]="rightAlias()" />
                   </div>
                   <div class="discovery-score"><strong>{{ row.percentage }}%</strong>
                     <div class="track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
                   </div>
-                  <p>{{ discoveryReading(row.categoryId, row.practiceId, row.bothCurious) }} @if (row.partial) { {{ i18n.t('comparison.affinity.partial') }} }</p>
+                  <p>{{ discoveryReading(row.categoryId, row.practiceId, row.bothCurious) }} @if (row.partial) { <span class="partial-note">{{ i18n.t('comparison.affinity.partial') }}</span> }</p>
                 </article>
 
     </ng-template>
@@ -124,11 +126,6 @@ export class ComparisonReadingComponent {
     return this.i18n.t('comparison.differences.boundaryProfile',{profile:this.alias(row.boundarySide)});
   }
   private alias(side:'left'|'right'):string { return comparisonAlias(this.i18n,this.leftAlias(),this.rightAlias(),side); }
-  direction(row:DiscoveryPractice):string {
-    return row.matchContexts?.length ? contextCopy(this.i18n,row.matchContexts,this.leftAlias(),this.rightAlias())
-      : directionCopy(this.i18n,row.directions,this.leftAlias(),this.rightAlias());
-  }
-  differenceContext(row:ComparisonDifference):string { return contextCopy(this.i18n,row.matchContexts ?? [],this.leftAlias(),this.rightAlias()); }
   curiosityLabel(row:DiscoveryPractice):string {
     if (row.bothCurious) return this.i18n.t('comparison.discovery.both');
     if (row.curiousSide === 'both') return this.i18n.t('comparison.discovery.bothDifferent');

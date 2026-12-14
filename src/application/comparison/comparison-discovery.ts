@@ -72,7 +72,7 @@ export function buildComparisonDiscovery(result: ProfileComparisonResult, affini
       differences.push({practiceId, categoryId, kind, interactionCount: rows.length,
         ...(boundarySide ? {boundarySide} : {}), ...(kind !== 'boundary' ? {greaterInterest} : {}),
         ...(positive.length ? {partial:true as const} : {}),
-        ...(rows.length !== entries.length || matchContexts.some(context => context.targetSite) ? {matchContexts} : {})});
+        ...(rows.length !== entries.length || matchContexts.some(context => context.targetSite || context.direction !== 'mutual') ? {matchContexts} : {})});
     }
     const affinity = byId.get(practiceId);
     if (!affinity || (scores[categoryId] ?? 0) <= 40) continue;

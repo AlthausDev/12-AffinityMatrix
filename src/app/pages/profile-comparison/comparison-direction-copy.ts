@@ -34,3 +34,43 @@ export function contextCopy(i18n: TranslationService, contexts: readonly Compari
     return direction + ' (' + i18n.t(key) + ')';
   }).join(' · ');
 }
+
+
+export type DisplayDirection = ComparisonDirection | 'bidirectional';
+export interface DirectionGroup {
+  readonly direction: DisplayDirection;
+  readonly sites: readonly NonNullable<ComparisonMatchContext['targetSite']>[];
+}
+
+/** Combine reciprocal matches only at the same site, then compact identical directions
+ * across sites. Unscoped evidence remains a separate group. */
+export function groupDirections(contexts: readonly ComparisonMatchContext[], directions: readonly ComparisonDirection[] = []): readonly DirectionGroup[] {
+  const bySite = new Map<ComparisonMatchContext['targetSite'], Set<ComparisonDirection>>();
+  const entries = contexts.length ? contexts : directions.map(direction => ({direction}));
+  for (const context of entries) {
+    const site = 'targetSite' in context ? context.targetSite : undefined;
+    const set = bySite.get(site) ?? new Set<ComparisonDirection>();
+    set.add(context.direction);
+    bySite.set(site,set);
+  }
+  const groups = new Map<string, {direction:DisplayDirection;sites:NonNullable<ComparisonMatchContext['targetSite']>[]}>();
+  for (const [site,set] of bySite) {
+    const reciprocal = set.has('left-to-right') && set.has('right-to-left');
+    const display: DisplayDirection[] = reciprocal
+      ? ['bidirectional',...[...set].filter(direction => direction !== 'left-to-right' && direction !== 'right-to-left')]
+      : [...set];
+    for (const direction of display) {
+      const key = direction + ':' + (site ? 'scoped' : 'unscoped');
+      const group = groups.get(key) ?? {direction,sites:[]};
+      if (site) group.sites.push(site);
+      groups.set(key,group);
+    }
+  }
+  const order: readonly DisplayDirection[] = ['bidirectional','left-to-right','right-to-left','mutual','parallel','complementary'];
+  return [...groups.values()].sort((a,b) => order.indexOf(a.direction)-order.indexOf(b.direction) || a.sites.length-b.sites.length);
+}
+
+export function siteLabel(i18n: TranslationService, site: NonNullable<ComparisonMatchContext['targetSite']>): string {
+  const key: TranslationKey = `questionnaireRole.targetSite.${site === 'external-genitals' ? 'externalGenitals' : site}`;
+  return i18n.t(key);
+}

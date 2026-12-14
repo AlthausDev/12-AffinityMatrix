@@ -11,18 +11,22 @@
 .affinity-row[data-tone="mixed"]{--accent:#ebc479}
 .affinity-name{display:grid;gap:.25rem;overflow-wrap:anywhere}
 .affinity-name small{font-size:.75rem;color:var(--text-secondary)}
+.affinity-score-group{display:grid;gap:.38rem;align-self:center;grid-column:2;grid-row:1}
 .affinity-score{font-size:1.25rem;color:var(--accent);font-variant-numeric:tabular-nums;text-align:right}
-.affinity-track{grid-column:2;grid-row:2;align-self:center;height:.38rem;background:#131e32;border-radius:.25rem;overflow:hidden}
+.affinity-track{height:.42rem;background:#131e32;border-radius:.25rem;overflow:hidden}
+.affinity-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .5rem}
+.meta-flag{font-size:.72rem;color:var(--text-secondary);border-inline-start:1px solid var(--border-subtle);padding-inline-start:.5rem}
+.meta-flag.conditional{color:#ebc479}.meta-flag.exploratory{color:#f3a5cf}
 .affinity-track span{display:block;height:100%;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 55%,#263d61),var(--accent));box-shadow:0 0 .6rem var(--accent)}
-.affinity-reading{grid-column:1;grid-row:2;font-size:.8rem;color:var(--text-secondary)}
 .affinity-more summary{cursor:pointer;color:#ba9aff;margin-bottom:.6rem}
 .note{font-size:.8rem}
 .physical-note{border-left:2px solid #76cfff;padding:.7rem .9rem;background:#1a2c43;border-radius:.35rem;color:var(--text-secondary)}
 .physical-note strong{color:#76cfff}
 .physical-note p{font-size:.86rem;line-height:1.5;margin-top:.35rem}
-@media(max-width:420px){.affinity-reading{grid-column:1/-1;grid-row:3}.affinity-track{grid-column:1/-1}}
 @media(forced-colors:active){.affinity-track{border:1px solid CanvasText}.affinity-track span{background:Highlight}}
 
-.direction-label{font-size:.8rem;color:var(--accent);font-weight:600;overflow-wrap:anywhere;line-height:1.35}
 
 .affinity-detail{grid-column:1/-1}
+
+.affinity-row:hover{border-top-color:color-mix(in srgb,var(--accent) 45%,var(--border-subtle))}
+@media(max-width:420px){.affinity-row{grid-template-columns:minmax(0,1fr) 4rem;column-gap:.6rem}.affinity-score{font-size:1.15rem}}
