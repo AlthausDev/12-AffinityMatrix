@@ -77,7 +77,9 @@ export function comparisonNarrative(result:NarrativeResult, labels:NarrativeLabe
   if(score===null) return [es?'Todavía no hay suficientes respuestas en común para valorar vuestra sintonía.':'There are not yet enough answers in common to assess your alignment.'];
   if(result.scoredPracticeCount<COMPARISON_OVERVIEW_POLICY.categoryPracticeMinimum) return [es?'Esto es apenas un primer vistazo. Con algunas respuestas más podremos contar una historia que os represente mejor.':'This is only a first glimpse. With more answers we can tell a story that represents you better.'];
   const matches=result.practiceAffinity.practices;
-  if(!matches.length) return [es?'Podéis coincidir incluso en aquello que no os interesa. Por ahora no aparecen gustos positivos compartidos que podamos destacar, así que la cifra no debe confundirse con entusiasmo mutuo.':'You can agree even about things neither of you wants. There are no positive shared tastes to highlight for now, so the score should not be mistaken for mutual enthusiasm.'];
+  if(!matches.length) return [result.practiceAffinity.physicalInterestCount
+    ? es?'Vuestras respuestas revelan algunos gustos físicos en común, aunque todavía no aparecen coincidencias positivas en prácticas. Compartir preferencias estéticas no demuestra atracción entre vosotros.':'Your answers reveal some physical tastes in common, although no positive practice matches appear yet. Shared aesthetic preferences do not establish attraction between you.'
+    : es?'Podéis coincidir incluso en aquello que no os interesa. Por ahora no aparecen gustos positivos compartidos que podamos destacar, así que la cifra no debe confundirse con entusiasmo mutuo.':'You can agree even about things neither of you wants. There are no positive shared tastes to highlight for now, so the score should not be mistaken for mutual enthusiasm.'];
   const strong=matches.filter(row=>row.percentage>=78).length;
   const share=strong/matches.length;
   const positive=es
@@ -95,13 +97,18 @@ export function comparisonNarrative(result:NarrativeResult, labels:NarrativeLabe
   if(picks.length) {
     const first=picks[0]!;
     const name=labels.category(first.category.categoryId);
-    let story=es?'Uno de vuestros puntos de encuentro más claros está en '+name+'.':'One of your clearest points of connection is '+name+'.';
-    if(first.example) story+=es?' Ahí, '+quoted(labels.practice(first.example.practiceId),es)+' destaca entre los gustos de ambos.':' There, '+quoted(labels.practice(first.example.practiceId),es)+' stands out among your shared tastes.';
-    const rest=picks.slice(1);
-    const examples=rest.filter(row=>row.example).map(row=>quoted(labels.practice(row.example!.practiceId),es)+' ('+labels.category(row.category.categoryId)+')');
-    const others=rest.filter(row=>!row.example).map(row=>labels.category(row.category.categoryId));
-    if(examples.length) story+=es?' También aparecen afinidades intensas en '+list(examples,es)+', que dan otro matiz al conjunto.':' Strong matches also appear in '+list(examples,es)+', adding another dimension to the picture.';
-    if(others.length) story+=es?' A esto se suman otros intereses en '+list(others,es)+'.':' Other shared interests in '+list(others,es)+' add to that picture.';
+    let story=es?'El hilo más claro de vuestros gustos compartidos pasa por '+name+'.':'The clearest thread among your shared tastes runs through '+name+'.';
+    if(first.example) story+=es?' No es una simple semejanza de respuestas: '+quoted(labels.practice(first.example.practiceId),es)+' figura entre los intereses intensos de ambos.':' This is more than just a similarity in answers: '+quoted(labels.practice(first.example.practiceId),es)+' is among your strong shared interests.';
+    for(const [index,pick] of picks.slice(1).entries()) {
+      const categoryName=labels.category(pick.category.categoryId);
+      const example=pick.example?quoted(labels.practice(pick.example.practiceId),es):undefined;
+      if(index===0) story+=es
+        ? ' Y vuestra complicidad no termina ahí. En '+categoryName+(example?' destaca '+example+'.':' también encontráis gustos en común.')
+        : ' And that is not where your shared tastes end. In '+categoryName+(example?', '+example+' stands out.':' you also find some common ground.');
+      else story+=es
+        ? (example?' A todo ello se suma '+example+', dentro de '+categoryName+'.':' También hay intereses compartidos en '+categoryName+'.')
+        : (example?' Adding to that picture is '+example+', in '+categoryName+'.':' There are also shared interests in '+categoryName+'.');
+    }
     paragraphs.push(story);
   }
   const distant=result.categoryMap.filter(row=>row.band==='distant').sort((a,b)=>a.compatibility-b.compatibility || a.categoryId.localeCompare(b.categoryId)).slice(0,2);
@@ -111,7 +118,7 @@ export function comparisonNarrative(result:NarrativeResult, labels:NarrativeLabe
     const names=list(distant.map(row=>labels.category(row.categoryId)),es);
     ending.push(es?'El contraste más visible aparece en '+names+'. No hace falta que esos gustos se parezcan para apreciar los que sí compartís.':'The clearest contrast appears in '+names+'. Those tastes need not align for you to appreciate the ones you share.');
   }
-  if(mutual>0) ending.push(es?'Y hay una pequeña sorpresa: algunas de vuestras preguntas pendientes despiertan curiosidad en los dos. ¿Qué os llamó la atención al responder?':'And there is a little surprise: some of your unanswered questions intrigue you both. What caught your attention when answering?');
+  if(mutual>0) ending.push(es?'Y todavía queda un capítulo por descubrir: entre las curiosidades que habéis señalado, algunas os interesan a los dos. ¿Qué os llamó la atención al responder?':'And there is still a chapter to discover: some of the curiosities you have marked interest you both. What caught your attention when answering?');
   else if(result.discovery.opportunityCount>0) ending.push(es?'También aparecen curiosidades compatibles, aunque no necesariamente os intrigan del mismo modo.':'There are also compatible curiosities, though they do not necessarily intrigue you in the same way.');
   if(result.boundaryCount>0) ending.push(es?'Los límites expresados conservan su lugar, por encima de cualquier porcentaje.':'Expressed boundaries retain their place, above any percentage.');
   if(ending.length) paragraphs.push(ending.join(' '));
