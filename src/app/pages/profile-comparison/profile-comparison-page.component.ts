@@ -76,12 +76,20 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
             }
 
             <app-comparison-navigation [hasIdeas]="result.sharedActivityIdeas.length > 0" />
-            <app-comparison-reading id="comparison-quick" mode="summary" [result]="result" />
             <section id="comparison-global" class="panel comparison-hero comparison-accent-card" [attr.data-tone]="overviewTone(result)" appPointerGlow aria-labelledby="comparison-overview-title">
               <div class="comparison-hero-copy">
                 <p class="eyebrow">{{ i18n.t('comparison.overview.score') }}</p>
                 <h2 id="comparison-overview-title">{{ i18n.t('comparison.overview.title') }}</h2>
                 <p class="comparison-reading">{{ overviewReading(result) }}</p>
+                @if (summaryCategories().length) {
+                  <p class="hero-detail">{{ i18n.t('comparison.hero.categories',{categories:summaryCategories().join(' · ')}) }}</p>
+                }
+                @if (summaryPractices().length) {
+                  <p class="hero-detail">{{ i18n.t('comparison.hero.practices',{practices:summaryPractices().join(' · ')}) }}</p>
+                }
+                @if (result.discovery.opportunityCount) {
+                  <p class="hero-detail">{{ i18n.t('comparison.hero.curiosity',{count:result.discovery.opportunityCount}) }}</p>
+                }
                 <p class="muted comparison-basis">{{ i18n.t('comparison.overview.basis', {
                   scored: result.scoredInteractionCount, practices: result.comparablePracticeCount,
                   categories: result.comparableCategoryCount, total: result.totalCategoryCount
@@ -91,14 +99,16 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                 <div><strong>{{ result.compatibilityPercentage === null ? '—' : result.compatibilityPercentage + '%' }}</strong>
                   <span>{{ i18n.t('comparison.overview.score') }}</span></div>
               </div>
+              <div class="hero-facts">
+                <div><strong>{{ result.practiceAffinity.practices.length }}</strong><span>{{ i18n.t('comparison.hero.matches') }}</span></div>
+                <div><strong>{{ result.discovery.intensityBands[0]?.count ?? 0 }}</strong><span>{{ i18n.t('comparison.quick.highInterest') }}</span></div>
+                <div><strong>{{ result.discovery.opportunityCount }}</strong><span>{{ i18n.t('comparison.quick.discoveryCount') }}</span></div>
+                <div><strong>{{ result.comparableCategoryCount }}/{{ result.totalCategoryCount }}</strong><span>{{ i18n.t('comparison.quick.coverage') }}</span></div>
+              </div>
             </section>
 
-            <section class="comparison-summary" [attr.aria-label]="i18n.t('comparison.summaryAria')">
-              <article class="summary-card" data-accent="cyan" ><strong>{{ result.answeredInteractionCount }}</strong><span>{{ i18n.t('comparison.summary.answered') }}</span></article>
-              <article class="summary-card" data-accent="mint" ><strong>{{ result.commonGroundCount }}</strong><span>{{ i18n.t('comparison.summary.commonGround') }}</span></article>
-              <article class="summary-card" data-accent="amber" ><strong>{{ result.discussionCount }}</strong><span>{{ i18n.t('comparison.summary.discuss') }}</span></article>
-              <article class="summary-card" data-accent="rose" ><strong>{{ result.boundaryCount }}</strong><span>{{ i18n.t('comparison.summary.boundaries') }}</span></article>
-            </section>
+            <app-comparison-charts id="comparison-graphs" [result]="result" />
+            <app-comparison-affinity-list id="comparison-affinities" [summary]="result.practiceAffinity" />
 
             <section id="comparison-themes" class="panel comparison-section" aria-labelledby="comparison-themes-title">
               <h2 id="comparison-themes-title">{{ i18n.t('comparison.themes.title') }}</h2>
@@ -138,8 +148,6 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
             }
 
             <app-comparison-reading id="comparison-discoveries" mode="discovery" [result]="result" />
-            <app-comparison-affinity-list id="comparison-affinities" [summary]="result.practiceAffinity" />
-            <app-comparison-charts id="comparison-graphs" [result]="result" />
 
             <section id="comparison-categories" class="panel comparison-section" aria-labelledby="comparison-categories-title">
               <h2 id="comparison-categories-title">{{ i18n.t('comparison.categories.title') }}</h2>
@@ -150,7 +158,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                     <p class="muted">{{ i18n.t(band.description) }}</p>
                     <div class="category-band-cards">
                       @for (id of band.ids; track id; let index = $index) {
-                        <article class="category-mini-card" [attr.data-tone]="band.band">
+                        <article class="category-mini-card" [attr.data-tone]="band.band" [id]="'comparison-category-' + id">
                           <h4>{{ categoryLabel(id) }}</h4>
                           @let score = result.discovery.categoryScores[id];
                           @if (score !== undefined) {
@@ -171,7 +179,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                 <p class="muted category-note">{{ i18n.t('comparison.categories.unanswered', {count: result.totalCategoryCount - result.comparableCategoryCount}) }}</p>
               }
             </section>
-            <app-comparison-reading id="comparison-differences" mode="differences" [result]="result" />
+            <app-comparison-reading id="comparison-differences" mode="differences" [result]="result" [leftAlias]="leftProfile.metadata.alias || i18n.t('common.firstProfile')" [rightAlias]="rightProfile.metadata.alias || i18n.t('common.secondProfile')" />
             <details class="panel comparison-explanation">
               <summary>{{ i18n.t('comparison.overview.score') }}</summary>
               <p>{{ i18n.t('comparison.explanation') }}</p>
@@ -212,6 +220,15 @@ export class ProfileComparisonPageComponent {
     const left = this.profile();
     const right = this.selectedProfile();
     return snapshot && left && right ? this.comparisonService.compareOverview(snapshot, left, right) : undefined;
+  });
+  readonly summaryCategories = computed(() => (this.comparison()?.categories ?? []).filter(row => row.band === 'aligned').slice(0,3).map(row => this.categoryLabel(row.categoryId)));
+  readonly summaryPractices = computed(() => {
+    const result = this.comparison();
+    if (!result) return [];
+    const aligned = new Set(result.categories.filter(row => row.band === 'aligned').map(row => row.categoryId));
+    const matches = result.practiceAffinity.practices.filter(row => aligned.has(row.categoryId) && row.percentage >= 78 && !row.conditional && !row.exploratory);
+    return matches.filter((row,index) => matches.findIndex(other => other.categoryId === row.categoryId) === index)
+      .slice(0,3).map(row => this.practiceLabel(row.practiceId));
   });
   readonly categoryBands = computed(() => {
     const categories = this.comparison()?.categories ?? [];

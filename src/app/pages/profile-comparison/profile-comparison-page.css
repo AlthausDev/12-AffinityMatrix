@@ -145,3 +145,11 @@
 @media (min-width:80rem) and (max-width:95.999rem) {
   .comparison-page:has(app-comparison-navigation) { width:min(calc(100% - 14rem),68rem); margin-left:max(13rem,calc((100% - 68rem)/2)); margin-right:auto; }
 }
+
+.hero-detail { color: var(--text-secondary); font-size: .92rem; line-height: 1.65; }
+.hero-facts { grid-column: 1/-1; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .8rem; border-top: 1px solid var(--border-subtle); padding-top: 1rem; }
+.hero-facts > div { display: grid; align-content: start; gap: .25rem; }
+.hero-facts strong { color: var(--compare-accent); font-size: 1.55rem; font-variant-numeric: tabular-nums; }
+.hero-facts span { font-size: .8rem; color: var(--text-secondary); }
+.category-mini-card:focus { outline: 2px solid var(--compare-accent); outline-offset: .25rem; }
+@media(max-width:600px) { .hero-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }

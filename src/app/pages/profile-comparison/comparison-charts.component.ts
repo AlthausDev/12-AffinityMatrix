@@ -1,5 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { ComparisonOverview } from '../../../application/comparison/comparison-overview';
+import { DOCUMENT } from '@angular/common';
+import { CatalogueStore } from '../../core/state/catalogue.store';
+import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 
 @Component({
@@ -32,25 +35,57 @@ import { TranslationService } from '../../i18n/translation.service';
       <div class="coverage"><span>{{ i18n.t('comparison.chart.coverage') }}</span><strong>{{ result().comparableCategoryCount }}/{{ result().totalCategoryCount }}</strong>
         <div class="mini-track" aria-hidden="true"><span [style.width.%]="percent(result().comparableCategoryCount, result().totalCategoryCount)"></span></div></div>
     </section>
-    @if (result().categoryEvidence.length) {
+    @if (result().categoryMap.length) {
       <section class="panel chart-panel" aria-labelledby="category-map-title">
         <h2 id="category-map-title">{{ i18n.t('comparison.points.title') }}</h2>
         <p class="muted">{{ i18n.t('comparison.points.description') }}</p>
-        <div class="point-grid">
-          <span class="point-axis-title">{{ i18n.t('comparison.points.count') }}</span>
-          <span class="point-column-title">{{ i18n.t('comparison.points.axis') }}</span>
-          <span></span>
-          @for (band of bands; track band.id) { <strong class="point-axis" [style.color]="band.color">{{ i18n.t(band.key) }}</strong> }
-          @for (size of sizes; track size.id) {
-            <span class="point-axis">{{ i18n.t(size.key) }}</span>
-            @for (band of bands; track band.id) {
-              <div class="point-cell" [style.--accent]="band.color" [attr.aria-label]="i18n.t(band.key) + ' · ' + i18n.t(size.key) + ': ' + cells()[band.id][size.id]">
-                <div class="dots" aria-hidden="true">@for (dot of dots(cells()[band.id][size.id]); track $index) { <i></i> }</div>
-                <small>{{ cells()[band.id][size.id] }}</small>
+        <div class="map-layout">
+          <div class="map-visual">
+            <p class="axis-label">{{ i18n.t('comparison.points.intensity') }} ↑</p>
+            <div class="scatter-wrap">
+              <div class="y-ticks" aria-hidden="true">@for (tick of yTicks; track tick) { <span [style.bottom.%]="tick">{{ tick }}</span> }</div>
+              <div class="scatter">
+                <div class="scatter-zones" aria-hidden="true"><i></i><i></i><i></i></div>
+                @for (tick of ticks; track tick) {
+                  <i class="grid-line horizontal" [style.bottom.%]="tick" aria-hidden="true"></i>
+                  <i class="grid-line vertical" [style.left.%]="tick" aria-hidden="true"></i>
+                }
+                @for (point of plotted(); track point.categoryId) {
+                  <button type="button" class="map-point" [class.selected]="selected()?.categoryId === point.categoryId"
+                    [style.left.%]="point.compatibility" [style.bottom.%]="point.intensity"
+                    [style.--point-size.px]="pointSize(point.scoredPracticeCount)" [attr.data-band]="point.band"
+                    [attr.aria-label]="pointLabel(point)" [attr.aria-pressed]="selected()?.categoryId === point.categoryId"
+                    [title]="pointLabel(point)" (click)="selection.set(point.categoryId)"></button>
+                }
+              </div>
+              <div class="x-ticks" aria-hidden="true">@for (tick of ticks; track tick) { <span [style.left.%]="tick">{{ tick }}</span> }</div>
+            </div>
+            <p class="axis-label x-label">{{ i18n.t('comparison.points.axis') }} →</p>
+          </div>
+          <div class="map-details">
+            <label>{{ i18n.t('comparison.points.select') }}
+              <select [value]="selected()?.categoryId ?? ''" (change)="choose($event)">
+                @for (point of result().categoryMap; track point.categoryId) {
+                  <option [value]="point.categoryId">{{ categoryLabel(point.categoryId) }}</option>
+                }
+              </select>
+            </label>
+            @if (selected(); as point) {
+              <div class="map-detail-values" [attr.data-band]="point.band" aria-live="polite">
+                <h3>{{ categoryLabel(point.categoryId) }}</h3>
+                <dl>
+                  <div><dt>{{ i18n.t('comparison.points.axis') }}</dt><dd>{{ point.compatibility }}%</dd></div>
+                  <div><dt>{{ i18n.t('comparison.points.intensity') }}</dt><dd>{{ point.intensity === null ? '—' : point.intensity + '%' }}</dd></div>
+                  <div><dt>{{ i18n.t('comparison.points.count') }}</dt><dd>{{ point.scoredPracticeCount }}</dd></div>
+                  <div><dt>{{ i18n.t('comparison.points.shared') }}</dt><dd>{{ point.sharedPracticeCount }}</dd></div>
+                </dl>
+                @if (point.intensity === null) { <p class="muted note">{{ i18n.t('comparison.points.noIntensity') }}</p> }
+                <button class="map-jump" type="button" (click)="goCategory(point.categoryId)">{{ i18n.t('comparison.points.jump') }} ↗</button>
               </div>
             }
-          }
+          </div>
         </div>
+        <div class="map-legend">@for (band of bands; track band.id) { <span [style.--accent]="band.color"><i aria-hidden="true"></i>{{ i18n.t(band.key) }}</span> }</div>
         <p class="muted note">{{ i18n.t('comparison.points.legend') }}</p>
       </section>
     }
@@ -64,14 +99,34 @@ export class ComparisonChartsComponent {
     {id:'mixed',key:'comparison.points.mixed',color:'#ebc479'},
     {id:'aligned',key:'comparison.points.aligned',color:'#83e3c2'},
   ] as const;
-  readonly sizes = [
-    {id:'large',key:'comparison.points.large'}, {id:'medium',key:'comparison.points.medium'}, {id:'small',key:'comparison.points.small'},
-  ] as const;
-  readonly cells = computed(() => {
-    const cells = { distant:{small:0,medium:0,large:0}, mixed:{small:0,medium:0,large:0}, aligned:{small:0,medium:0,large:0} };
-    for (const entry of this.result().categoryEvidence) cells[entry.band][entry.size]++;
-    return cells;
-  });
+  private readonly catalogue = inject(CatalogueStore);
+  private readonly catalogueText = inject(CatalogueTextService);
+  private readonly document = inject(DOCUMENT);
+  readonly ticks = [0,25,50,75,100] as const;
+  readonly yTicks = this.ticks;
+  readonly selection = signal('');
+  readonly plotted = computed(() => this.result().categoryMap.filter(point => point.intensity !== null));
+  readonly selected = computed(() => this.result().categoryMap.find(point => point.categoryId === this.selection())
+    ?? this.plotted()[0] ?? this.result().categoryMap[0]);
+  categoryLabel(id:string):string {
+    const category = this.catalogue.snapshot()?.catalogue.categories.find(row => row.id === id);
+    return category ? this.catalogueText.categoryLabel(category) : id;
+  }
+  pointLabel(point:ComparisonOverview['categoryMap'][number]):string {
+    return this.categoryLabel(point.categoryId) + ' · ' + this.i18n.t('comparison.points.axis') + ': ' + point.compatibility + '% · '
+      + this.i18n.t('comparison.points.intensity') + ': ' + (point.intensity === null ? '—' : point.intensity + '%');
+  }
+  pointSize(count:number):number { return Math.min(34, 10 + Math.sqrt(count) * 2.7); }
+  choose(event:Event):void { this.selection.set((event.target as HTMLSelectElement).value); }
+  goCategory(id:string):void {
+    const target = this.document.getElementById('comparison-category-' + id);
+    if (!target) return;
+    target.setAttribute('tabindex','-1');
+    target.focus({preventScroll:true});
+    target.style.scrollMarginTop = '6rem';
+    const reduced = this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({behavior:reduced?'instant':'smooth',block:'center'});
+  }
   readonly distribution = computed(() => {
     const result = this.result();
     return [
@@ -92,5 +147,4 @@ export class ComparisonChartsComponent {
     }).join(', ') + ')';
   });
   percent(count: number, total: number): number { return total ? Math.round(100 * count / total) : 0; }
-  dots(count: number): readonly number[] { return Array.from({length:count}, (_, index) => index); }
 }

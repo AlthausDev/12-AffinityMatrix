@@ -63,6 +63,7 @@ export interface ComparisonOverview {
   readonly practiceAffinity: PracticeAffinitySummary;
   readonly discovery: ComparisonDiscovery;
   readonly categoryEvidence: readonly { band: ComparisonCategoryOverview['band']; size: 'small' | 'medium' | 'large' }[];
+  readonly categoryMap: readonly { readonly categoryId: string; readonly band: ComparisonCategoryOverview['band']; readonly compatibility: number; readonly intensity: number | null; readonly scoredPracticeCount: number; readonly sharedPracticeCount: number }[];
   readonly alignedCategoryScores: Readonly<Record<string, number>>;
   readonly sharedActivityIdeas: readonly SharedActivityId[];
   readonly sharedThemes: readonly SharedSemanticTheme[];
@@ -123,18 +124,15 @@ function sharedActivityIdeas(
         entry.answer.details?.context === 'fantasy-only' || !!entry.answer.details?.dependsOn?.trim() ||
         !!entry.answer.details?.refinements?.length)));
   });
-  const family = (id: SharedActivityId) => ['cosplay', 'silk-satin', 'lace-clothing', 'suits', 'gloves', 'uniforms'].includes(id) ? 'style'
-    : id === 'first-date-roleplay' || id === 'eye-contact' ? 'play'
-    : id === 'back-rubs' || id === 'hair-stroking' || id === 'face-caressing' ? 'care' : 'affection';
+  const categoryOf = (id: SharedActivityId) => interactions.find(entry => entry.practiceId === id)?.categoryId;
   const categoryScore = (id: SharedActivityId) => {
-    const categoryId = interactions.find(entry => entry.practiceId === id)?.categoryId;
+    const categoryId = categoryOf(id);
     return average(interactions.filter(entry => entry.categoryId === categoryId && entry.compatibility.classification !== 'boundary')) ?? 0;
   };
   const ranked = candidates.sort((a, b) => categoryScore(b) - categoryScore(a) ||
     (average(interactions.filter(entry => entry.practiceId === b)) ?? 0) -
     (average(interactions.filter(entry => entry.practiceId === a)) ?? 0));
-  const distinct = ranked.filter((id, index) => ranked.findIndex(other => family(other) === family(id)) === index);
-  return [...distinct, ...ranked.filter(id => !distinct.includes(id))].slice(0, 4);
+  return ranked.filter((id, index) => ranked.findIndex(other => categoryOf(other) === categoryOf(id)) === index).slice(0, 4);
 }
 
 function positivePracticeCount(projection: VectorProjection, coordinate: Coordinate): number {
@@ -208,6 +206,14 @@ export function buildComparisonOverview(
   const mayHighlight = (projection: VectorProjection): VectorProjection => projectVectorProfile(projection, question =>
     !reservedPractices.has(question.practiceId) && !reservedCategories.has(question.categoryId ?? ''));
   const practiceAffinity = buildPracticeAffinities(result);
+  const categoryMap = categoryCandidates.map(({overview, score}) => {
+    const matches = practiceAffinity.practices.filter(row => row.categoryId === overview.categoryId);
+    const category = result.categories.find(row => row.categoryId === overview.categoryId);
+    const scored = category?.interactions.filter(entry => entry.compatibility.classification !== 'boundary') ?? [];
+    return { ...overview, compatibility: Math.round(score),
+      intensity: matches.length ? Math.round(matches.reduce((sum, row) => sum + row.percentage, 0) / matches.length) : null,
+      scoredPracticeCount: distinctPractices(scored), sharedPracticeCount: matches.length };
+  });
   return {
     compatibilityPercentage: global === null ? null : Math.round(global),
     answeredInteractionCount: result.answeredInteractionCount,
@@ -222,7 +228,7 @@ export function buildComparisonOverview(
     contextIssues: result.contextIssues,
     sharedPractices: sharedPractices.filter(group => group.categoryId !== 'body-fetishes').sort((a, b) => b.practiceIds.length - a.practiceIds.length), sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
     sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
-    categories, limitedCategoryCount, categoryEvidence, alignedCategoryScores,
+    categories, limitedCategoryCount, categoryEvidence, categoryMap, alignedCategoryScores,
     practiceAffinity, discovery: buildComparisonDiscovery(result, practiceAffinity.practices),
   };
 }

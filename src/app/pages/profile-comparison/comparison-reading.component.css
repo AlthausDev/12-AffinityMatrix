@@ -1,15 +1,8 @@
 :host{display:block;scroll-margin-top:5rem}
 .reading-panel{display:grid;gap:.7rem;margin:1rem 0;padding:clamp(1rem,2.4vw,1.5rem)}
 .reading-panel h2,.reading-panel h3,.reading-panel p{margin:0}
-.quick{border:1px solid #9b83ce;background:linear-gradient(130deg,#28324d,#2e2444)}
-.quick .eyebrow{color:#f3a5cf}
-.quick-text{font-size:1.04rem;line-height:1.5}
 .note{font-size:.8rem}
 .discovery .eyebrow{color:#f3a5cf}
-.quick-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--border-subtle);padding-top:.75rem;gap:.8rem}
-.quick-facts div{display:grid;gap:.3rem;align-content:start}
-.quick-facts strong{font-size:1.5rem;font-variant-numeric:tabular-nums;color:#f3a5cf}
-.quick-facts span{font-size:.8rem;color:var(--text-secondary)}
 .discovery-grid{display:grid;gap:0}
 .discovery-card{--accent:#ba9aff;display:grid;grid-template-columns:minmax(0,1fr) minmax(4rem,8rem);gap:.45rem 1rem;align-items:center;padding:.85rem 0;border-top:1px solid var(--border-subtle)}
 .discovery-card[data-mutual="true"]{--accent:#f3a5cf}
@@ -18,7 +11,6 @@
 .discovery-score{display:grid;gap:.35rem;text-align:right}
 .discovery-score strong{color:var(--accent);font-size:1.35rem;font-variant-numeric:tabular-nums}
 .discovery-card>p{grid-column:1/-1}
-@media(max-width:420px){.quick-facts{gap:.4rem}.quick-facts strong{font-size:1.2rem}.quick-facts span{font-size:.72rem}}
 .discovery-card h3{font-size:1.03rem;color:var(--text-primary)}
 .discovery-card p{font-size:.86rem;line-height:1.5;color:var(--text-secondary)}
 .tag{color:var(--accent);font-size:.78rem}
@@ -36,5 +28,6 @@
 .difference-row small{display:block;color:var(--text-secondary);font-size:.75rem;margin-top:.2rem}
 .difference-row>span{color:var(--text-secondary);font-size:.78rem;text-align:right}
 .difference-row>span[data-kind="boundary"]{color:#e7a5a9}
-.difference-rest{margin-top:.7rem}
 @media(forced-colors:active){.track{border:1px solid CanvasText}.track span{background:Highlight}}
+
+.difference-list{border-top:1px solid var(--border-subtle);padding:.65rem 0}.difference-list summary{font-weight:600;color:var(--text-primary)}

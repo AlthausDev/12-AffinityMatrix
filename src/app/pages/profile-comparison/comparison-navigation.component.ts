@@ -31,13 +31,12 @@ export class ComparisonNavigationComponent {
   private readonly document = inject(DOCUMENT);
   readonly items = [
     {id:'comparison-profiles',key:'comparison.nav.profiles'},
-    {id:'comparison-quick',key:'comparison.nav.quick'},
-    {id:'comparison-global',key:'comparison.nav.global'},
+    {id:'comparison-global',key:'comparison.nav.quick'},
+    {id:'comparison-graphs',key:'comparison.nav.graphs'},
+    {id:'comparison-affinities',key:'comparison.nav.affinities'},
     {id:'comparison-themes',key:'comparison.nav.themes'},
     {id:'comparison-ideas',key:'comparison.nav.ideas'},
     {id:'comparison-discoveries',key:'comparison.nav.discoveries'},
-    {id:'comparison-affinities',key:'comparison.nav.affinities'},
-    {id:'comparison-graphs',key:'comparison.nav.graphs'},
     {id:'comparison-categories',key:'comparison.nav.categories'},
     {id:'comparison-differences',key:'comparison.nav.differences'},
   ] as const;

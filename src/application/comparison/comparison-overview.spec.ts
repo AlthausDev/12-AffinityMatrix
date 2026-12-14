@@ -72,7 +72,11 @@ describe('Comparator 2.0 collective overview', () => {
     expect(overview.discovery.differences.map(row => row.practiceId)).toContain('secret-boundary');
     expect(JSON.stringify(overview)).not.toContain('answerKey');
     expect(JSON.stringify(overview)).not.toContain('preference');
-    expect(buildComparisonOverview(compare(right, left))).toEqual(overview);
+    const reversed = buildComparisonOverview(compare(right, left));
+    expect(reversed.discovery.differences.find(row => row.practiceId === 'secret-boundary')?.boundarySide).toBe('left');
+    expect(overview.discovery.differences.find(row => row.practiceId === 'secret-boundary')?.boundarySide).toBe('right');
+    expect({...reversed, discovery: {...reversed.discovery, differences: reversed.discovery.differences.map(row =>
+      row.boundarySide === 'left' ? {...row, boundarySide: 'right'} : row)}}).toEqual(overview);
   });
 
   it('keeps absent and boundary-only evidence distinct from a measured zero', () => {
@@ -251,4 +255,36 @@ it('includes explicit want-to-try evidence but excludes fantasy-only and conditi
   });
   const result={...original,interactions:matches,categories:original.categories.map(category=>({...category,interactions:matches.filter(entry=>entry.categoryId===category.categoryId)}))};
   expect(buildComparisonOverview(result).discovery.opportunities.map(row=>row.practiceId)).toEqual(['a','b']);
+});
+
+
+describe('category map and explicit boundary attribution', () => {
+  it('uses the existing compatibility and mean positive practice intensity, distinguishing absent intensity', () => {
+    const overview = buildComparisonOverview(compare(
+      {a:'favorite',b:'like',c:'curious','secret-1':'favorite','secret-2':'favorite','secret-3':'favorite'},
+      {a:'favorite',b:'like',c:'curious','secret-1':'not-interested','secret-2':'not-interested','secret-3':'not-interested'}));
+    expect(overview.categoryMap).toContainEqual({categoryId:'close',band:'aligned',compatibility:92,intensity:76,scoredPracticeCount:3,sharedPracticeCount:3});
+    expect(overview.categoryMap).toContainEqual({categoryId:'distant',band:'distant',compatibility:0,intensity:null,scoredPracticeCount:3,sharedPracticeCount:0});
+  });
+  it('attributes explicit limits to each side, including both, without attributing disinterest', () => {
+    const overview = buildComparisonOverview(compare({a:'boundary',b:'favorite',c:'boundary',d:'not-interested'},
+      {a:'favorite',b:'boundary',c:'boundary',d:'favorite'}));
+    expect(overview.discovery.differences).toEqual(expect.arrayContaining([
+      expect.objectContaining({practiceId:'a',boundarySide:'left'}),
+      expect.objectContaining({practiceId:'b',boundarySide:'right'}),
+      expect.objectContaining({practiceId:'c',boundarySide:'both'}),
+      {practiceId:'d',categoryId:'close',kind:'different-interest',interactionCount:1},
+    ]));
+  });
+  it('never repeats a category to fill the editorial suggestions', () => {
+    const original = compare({a:'favorite',b:'favorite',c:'favorite'}, {a:'favorite',b:'favorite',c:'favorite'});
+    const category = original.categories[0]!;
+    const matches = category.interactions.map((entry,index) => {
+      const practiceId = ['kissing','holding-hands','cuddling'][index]!;
+      return {...entry,practiceId,left:{...entry.left,answer:{...entry.left.answer,practiceId}},
+        right:{...entry.right,answer:{...entry.right.answer,practiceId}}};
+    });
+    const result = {...original,interactions:matches,categories:[{...category,interactions:matches},...original.categories.slice(1)]};
+    expect(buildComparisonOverview(result).sharedActivityIdeas).toEqual(['kissing']);
+  });
 });

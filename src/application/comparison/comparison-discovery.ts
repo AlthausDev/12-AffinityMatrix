@@ -12,6 +12,8 @@ export interface ComparisonDifference {
   readonly categoryId: string;
   readonly kind: 'boundary' | 'different-interest' | 'both-uninterested';
   readonly interactionCount: number;
+  /** Explicit limits in matched interactions only; not inferred from disinterest. */
+  readonly boundarySide?: 'left' | 'right' | 'both';
 }
 export interface ComparisonDiscovery {
   readonly opportunities: readonly DiscoveryPractice[];
@@ -42,7 +44,11 @@ export function buildComparisonDiscovery(result: ProfileComparisonResult, affini
       const kind = excluded.some(entry => entry.compatibility.classification === 'boundary') ? 'boundary'
         : excluded.every(entry => entry.left.answer.preference === 'not-interested' && entry.right.answer.preference === 'not-interested') && excluded.length === entries.length
           ? 'both-uninterested' : 'different-interest';
-      differences.push({practiceId, categoryId, kind, interactionCount: excluded.length});
+      const leftBoundary = excluded.some(entry => entry.left.answer.preference === 'boundary');
+      const rightBoundary = excluded.some(entry => entry.right.answer.preference === 'boundary');
+      const boundarySide = leftBoundary && rightBoundary ? 'both' : leftBoundary ? 'left' : rightBoundary ? 'right' : undefined;
+      differences.push({practiceId, categoryId, kind, interactionCount: excluded.length,
+        ...(boundarySide ? {boundarySide} : {})});
     }
     const affinity = byId.get(practiceId);
     if (!affinity || affinity.conditional || (scores[categoryId] ?? 0) <= 40) continue;

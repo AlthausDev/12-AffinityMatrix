@@ -4,6 +4,7 @@ import { CatalogueStore } from '../../core/state/catalogue.store';
 import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import { discoveryEditorial } from './comparison-editorial-copy';
+import type { ComparisonDifference } from '../../../application/comparison/comparison-discovery';
 
 @Component({
   selector:'app-comparison-reading',
@@ -11,29 +12,6 @@ import { discoveryEditorial } from './comparison-editorial-copy';
   styleUrl:'./comparison-reading.component.css',
   template:`
     @switch (mode()) {
-      @case ('summary') {
-        <section class="panel reading-panel quick" aria-labelledby="quick-title">
-          <p class="eyebrow">{{ i18n.t('comparison.quick.eyebrow') }}</p>
-          <h2 id="quick-title">{{ i18n.t('comparison.quick.title') }}</h2>
-          <p class="quick-text">{{ i18n.t(quickKey()) }}</p>
-          @if (topCategory(); as category) {
-            <p>{{ i18n.t('comparison.quick.best',{category:categoryLabel(category)}) }}</p>
-          }
-          @if (result().practiceAffinity.practices.length) {
-            <p class="muted">{{ i18n.t('comparison.quick.matches',{count:result().practiceAffinity.practices.length}) }}
-              @if(result().discovery.opportunityCount){ {{ i18n.t('comparison.quick.curiosity',{count:result().discovery.opportunityCount}) }} }
-            </p>
-          }
-          @if (result().practiceAffinity.practices.length) {
-            <div class="quick-facts" [attr.aria-label]="i18n.t('comparison.quick.facts')">
-              <div><strong>{{ highInterestCount() }}</strong><span>{{ i18n.t('comparison.quick.highInterest') }}</span></div>
-              <div><strong>{{ result().discovery.opportunityCount }}</strong><span>{{ i18n.t('comparison.quick.discoveryCount') }}</span></div>
-              <div><strong>{{ result().comparableCategoryCount }}/{{ result().totalCategoryCount }}</strong><span>{{ i18n.t('comparison.quick.coverage') }}</span></div>
-            </div>
-          }
-          @if (result().boundaryCount) { <p class="muted note">{{ i18n.t('comparison.quick.boundaries') }}</p> }
-        </section>
-      }
       @case ('discovery') {
         <section class="panel reading-panel discovery" aria-labelledby="discovery-title">
           <p class="eyebrow">{{ i18n.t('comparison.discovery.eyebrow') }}</p>
@@ -79,21 +57,15 @@ import { discoveryEditorial } from './comparison-editorial-copy';
           <h2 id="differences-title">{{ i18n.t('comparison.differences.title') }}</h2>
           <p class="muted">{{ i18n.t('comparison.differences.description') }}</p>
           @if (result().discovery.differences.length) {
-            <details class="difference-list">
-              <summary>{{ i18n.t('comparison.differences.count',{count:result().discovery.differences.length}) }}</summary>
-              @for (row of result().discovery.differences.slice(0,6); track row.practiceId) {
-                <article class="difference-row"><div><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }} · {{ i18n.t('comparison.differences.interactions',{count:row.interactionCount}) }}</small></div>
-                  <span [attr.data-kind]="row.kind">{{ i18n.t(row.kind === 'boundary' ? 'comparison.differences.boundary' : row.kind === 'both-uninterested' ? 'comparison.differences.both' : 'comparison.differences.mismatch') }}</span></article>
-              }
-              @if(result().discovery.differences.length>6){
-                <details class="difference-rest"><summary>{{ i18n.t('comparison.differences.more',{count:result().discovery.differences.length-6}) }}</summary>
-                  @for (row of result().discovery.differences.slice(6); track row.practiceId) {
-                    <article class="difference-row"><div><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }} · {{ i18n.t('comparison.differences.interactions',{count:row.interactionCount}) }}</small></div>
-                      <span [attr.data-kind]="row.kind">{{ i18n.t(row.kind === 'boundary' ? 'comparison.differences.boundary' : row.kind === 'both-uninterested' ? 'comparison.differences.both' : 'comparison.differences.mismatch') }}</span></article>
-                  }
-                </details>
-              }
-            </details>
+            @for (group of differenceGroups(); track group.kind) {
+              <details class="difference-list">
+                <summary>{{ i18n.t(group.key) }} · {{ group.rows.length }}</summary>
+                @for (row of group.rows; track row.practiceId) {
+                  <article class="difference-row"><div><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }} · {{ i18n.t('comparison.differences.interactions',{count:row.interactionCount}) }}</small></div>
+                    <span [attr.data-kind]="row.kind">{{ differenceLabel(row) }}</span></article>
+                }
+              </details>
+            }
           } @else { <p class="muted">{{ i18n.t('comparison.differences.empty') }}</p> }
         </section>
       }
@@ -101,19 +73,31 @@ import { discoveryEditorial } from './comparison-editorial-copy';
   `,
 })
 export class ComparisonReadingComponent {
-  readonly mode = input.required<'summary'|'discovery'|'differences'>();
+  readonly mode = input.required<'discovery'|'differences'>();
   readonly result = input.required<ComparisonOverview>();
   readonly i18n = inject(TranslationService);
   private readonly catalogue = inject(CatalogueStore);
   private readonly text = inject(CatalogueTextService);
-  readonly highInterestCount = computed(() => this.result().discovery.intensityBands.find(row => row.band === 'high')?.count ?? 0);
-  readonly topCategory = computed(() => [...this.result().categories].filter(category => category.band === 'aligned')
-    .sort((a,b) => (this.result().discovery.categoryScores[b.categoryId] ?? 0) - (this.result().discovery.categoryScores[a.categoryId] ?? 0))[0]?.categoryId);
-  readonly quickKey = computed(() => {
-    const result = this.result();
-    if (result.compatibilityPercentage === null || result.scoredPracticeCount < 3) return 'comparison.quick.early';
-    return result.compatibilityPercentage >= 75 ? 'comparison.quick.high' : result.compatibilityPercentage <= 40 ? 'comparison.quick.low' : 'comparison.quick.medium';
+  readonly leftAlias = input('');
+  readonly rightAlias = input('');
+  readonly differenceGroups = computed(() => {
+    const groups = [
+      {kind:'boundary',key:'comparison.differences.groupBoundaries'},
+      {kind:'different-interest',key:'comparison.differences.groupMismatch'},
+      {kind:'both-uninterested',key:'comparison.differences.groupBoth'},
+    ] as const;
+    return groups.map(group => ({...group,rows:this.result().discovery.differences.filter(row => row.kind === group.kind)}))
+      .filter(group => group.rows.length > 0);
   });
+  differenceLabel(row: ComparisonDifference): string {
+    if (row.kind !== 'boundary') return this.i18n.t(row.kind === 'both-uninterested' ? 'comparison.differences.both' : 'comparison.differences.mismatch');
+    if (row.boundarySide === 'both') return this.i18n.t('comparison.differences.boundaryBoth');
+    if (!row.boundarySide) return this.i18n.t('comparison.differences.boundary');
+    const left = this.leftAlias(), right = this.rightAlias();
+    const profile = row.boundarySide === 'left' ? left : right;
+    return this.i18n.t('comparison.differences.boundaryProfile',{profile: left === right
+      ? profile + ' (' + this.i18n.t(row.boundarySide === 'left' ? 'common.firstProfile' : 'common.secondProfile') + ')' : profile});
+  }
   discoveryReading(categoryId:string, practiceId:string, both:boolean):string {
     return discoveryEditorial(categoryId, practiceId, both, this.i18n.locale()==='es');
   }
