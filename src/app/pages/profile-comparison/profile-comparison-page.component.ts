@@ -196,7 +196,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
       }
     </main>
   `,
-  styleUrl: './profile-comparison-page.css',
+  styleUrls: ['./profile-comparison-page.css', './comparison-editorial.css'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ProfileComparisonPageComponent {

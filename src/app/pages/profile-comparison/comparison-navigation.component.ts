@@ -36,7 +36,7 @@ import { activeComparisonSection } from './comparison-scroll-state';
     .scroll-controls button:focus-visible{outline:2px solid #ba9aff;outline-offset:-4px}
     .scroll-controls button:disabled{opacity:.35;cursor:default}
     @media(min-width:80rem){:host{position:fixed;top:7rem;left:max(1rem,calc(50% - 46.5rem));width:11.5rem;margin:0}.section-index{display:grid;gap:.2rem;max-height:calc(100dvh - 8rem);overflow:auto;padding:.75rem}.section-index strong{display:block;color:#ba9aff;font-size:.85rem;padding:.3rem .5rem}.section-index button{white-space:normal}}
-    @media(max-width:899px){.scroll-controls{right:.45rem;bottom:calc(.65rem + env(safe-area-inset-bottom,0px));gap:.3rem}.scroll-controls button{width:2.15rem;font-size:1rem}}
+    @media(max-width:899px){:host{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.35rem}.section-index{min-width:0}.scroll-controls{position:static;display:flex;gap:.3rem}.scroll-controls button{width:2.15rem;font-size:1rem}}
     @media(prefers-reduced-motion:reduce){.section-index button,.scroll-controls button{transition:none}.scroll-controls button:not(:disabled):hover{transform:none}}
     @media(forced-colors:active){.section-index button.active{border:2px solid Highlight;color:Highlight}.scroll-controls button{border:1px solid ButtonText;clip-path:none}}
   `,
@@ -109,15 +109,18 @@ export class ComparisonNavigationComponent {
       const element = this.document.getElementById(item.id);
       return element ? [{id:item.id,top:element.getBoundingClientRect().top}] : [];
     });
-    const next = activeComparisonSection(sections,this.readingLine(),end && !top);
+    const next = activeComparisonSection(sections,this.readingLine()+2,end && !top);
     if (next === this.activeId()) return;
     this.activeId.set(next);
     const index = this.host.nativeElement.querySelector<HTMLElement>('.section-index');
     const button = index?.querySelector<HTMLElement>('[data-section="' + next + '"]');
-    if (!index || !button || index.scrollWidth <= index.clientWidth) return;
+    if (!index || !button) return;
     const item = button.getBoundingClientRect(), viewport = index.getBoundingClientRect();
-    if (item.left < viewport.left || item.right > viewport.right) {
+    if (index.scrollWidth > index.clientWidth && (item.left < viewport.left || item.right > viewport.right)) {
       index.scrollTo({left:index.scrollLeft + item.left - viewport.left - (viewport.width-item.width)/2,behavior:'auto'});
+    }
+    if (index.scrollHeight > index.clientHeight && (item.top < viewport.top || item.bottom > viewport.bottom)) {
+      index.scrollTo({top:index.scrollTop + item.top - viewport.top - (viewport.height-item.height)/2,behavior:'auto'});
     }
   }
 

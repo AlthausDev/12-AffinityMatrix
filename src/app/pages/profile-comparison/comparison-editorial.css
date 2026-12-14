@@ -1,0 +1,67 @@
+/* Editorial sections: themes, curated ideas and category ranking. */
+.aligned-score{display:flex;align-items:baseline;gap:.45rem;margin:.5rem 0;color:var(--compare-accent)}
+.aligned-score strong{font-size:1.35rem}
+.aligned-score span{font-size:.7rem;color:var(--text-secondary)}
+.aligned-track{height:.3rem;background:#152039;border-radius:.2rem;overflow:hidden;margin-bottom:.65rem}
+.aligned-track span{display:block;height:100%;background:var(--compare-accent);box-shadow:0 0 .5rem var(--compare-accent)}
+.theme-meter, .category-signal { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .3rem; height: .32rem; }
+.theme-meter i, .category-signal i { background: #10192e; border-radius: .2rem; }
+.theme-meter i:first-child, .theme-meter[data-level="strong"] i:nth-child(2), .theme-meter[data-level="very-strong"] i, [data-tone="aligned"] .category-signal i, [data-tone="mixed"] .category-signal i:nth-child(-n+2), [data-tone="distant"] .category-signal i:first-child { background: var(--compare-accent); box-shadow: 0 0 .45rem color-mix(in srgb,var(--compare-accent) 45%,transparent); }
+.meter-label { color: var(--compare-accent); font-size: .76rem; }
+.category-signal { margin: .55rem 0 .65rem; }
+.comparison-section { margin: 1rem 0; display: grid; gap: .8rem; padding: clamp(1rem,2.4vw,1.5rem); }
+.comparison-section h2, .comparison-section p { margin: 0; }
+.shared-themes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1.5rem; }
+.activity-ideas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 1.5rem; }
+@media(max-width:600px) { .shared-themes, .activity-ideas { grid-template-columns: 1fr; } }
+.chart-legend { font-size: .78rem; line-height: 1.45; }
+.theme-card, .activity-card { padding: .9rem 0; display: grid; align-content: start; gap: .45rem; border-top: 1px solid var(--border-subtle); }
+.theme-card { --compare-accent: var(--compare-violet); }
+.theme-card[data-accent="rose"] { --compare-accent: var(--compare-rose); }
+.theme-card[data-accent="cyan"] { --compare-accent: var(--compare-cyan); }
+.theme-card[data-accent="mint"] { --compare-accent: var(--compare-mint); }
+.theme-card[data-accent="amber"] { --compare-accent: var(--compare-amber); }
+.activity-card { --compare-accent: var(--compare-violet); grid-template-columns: 2rem minmax(0,1fr); align-items: baseline; }
+.activity-card[data-accent="rose"] { --compare-accent: var(--compare-rose); }
+.activity-card p { grid-column: 2; }
+.idea-number { grid-row: 1 / span 2; font-size: 1.55rem; color: var(--compare-accent); font-variant-numeric: tabular-nums; }
+.theme-card h3, .activity-card h3 { margin: 0; font-size: 1.08rem; color: var(--compare-accent); }
+.theme-card .theme-kicker { font-size: .68rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .075em; }
+.theme-reading, .activity-card p, .category-mini-card p, .shared-reading { font-size: .88rem; line-height: 1.55; color: var(--text-secondary); }
+.ideas-section { border-color: color-mix(in srgb,var(--compare-rose) 48%,var(--border-subtle)); background: linear-gradient(135deg,#24243d,#222e48); }
+.ideas-section .eyebrow { color: var(--compare-rose); }
+.category-bands { display: grid; gap: 1.1rem; }
+.category-band { --band-accent: var(--compare-mint); border-top: 1px solid var(--border-subtle); padding-top: .9rem; }
+.category-band[data-band="mixed"] { --band-accent: var(--compare-amber); }
+.category-band[data-band="distant"] { --band-accent: var(--compare-distant); }
+.band-heading { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-bottom: .35rem; }
+.band-heading h3 { margin: 0; font-size: 1.13rem; color: var(--band-accent); }
+.band-count { font-size: .85rem; color: var(--band-accent); font-variant-numeric: tabular-nums; }
+.category-band-cards { display: grid; gap: 0; margin-top: .7rem; }
+.category-mini-card { display: grid; grid-template-columns: minmax(0,1fr) minmax(6rem,10rem); gap: .25rem .8rem; align-items: center; padding: .7rem 0; border-top: 1px solid var(--border-subtle); }
+.category-mini-card h4 { margin: 0; font-size: .98rem; color: var(--text-primary); }
+.category-mini-card .aligned-score { margin: 0; justify-content: flex-end; }
+.category-mini-card .aligned-score span { display: none; }
+.category-mini-card .aligned-track, .category-mini-card .category-signal { grid-column: 2; grid-row: 2; margin: 0; }
+.category-mini-card p { grid-column: 1; grid-row: 2; }
+[data-band="distant"] .category-mini-card p { font-size: .78rem; }
+@media(max-width:520px) { .category-mini-card p { grid-column: 1 / -1; grid-row: 3; } .category-mini-card .aligned-track { grid-column: 1 / -1; } }
+.category-note { font-size: .82rem; }
+/* Editorial rows get a quiet accent, not another card. */
+.idea-title{display:grid;gap:.2rem;min-width:0}.idea-title small{color:var(--text-secondary);font-size:.73rem}
+.activity-card:nth-child(3n){--compare-accent:var(--compare-cyan)}
+.activity-card:nth-child(4n){--compare-accent:var(--compare-rose)}
+.theme-card,.activity-card,.category-mini-card{position:relative;padding-inline:.55rem;border-radius:.3rem;transition:background .2s,border-color .2s,box-shadow .2s}
+@media(hover:hover) and (pointer:fine){
+  .theme-card:hover,.activity-card:hover,.category-mini-card:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--compare-accent) 9%,transparent),transparent);border-top-color:color-mix(in srgb,var(--compare-accent) 50%,var(--border-subtle));box-shadow:inset 2px 0 color-mix(in srgb,var(--compare-accent) 58%,transparent)}
+  .comparison-explanation summary:hover{color:var(--compare-violet)}
+}
+.category-mini-card:focus-within{background:color-mix(in srgb,var(--compare-accent) 8%,transparent)}
+@media(prefers-reduced-motion:reduce){.theme-card,.activity-card,.category-mini-card{transition:none}}
+.category-mini-card:focus { outline: 2px solid var(--compare-accent); outline-offset: .25rem; }
+
+@media(forced-colors: active) {
+  .ideas-section { border: 1px solid CanvasText; background: Canvas; box-shadow: none; }
+  .theme-meter i, .category-signal i { border: 1px solid CanvasText; }
+  .theme-meter i:first-child, .category-signal i:first-child { background: Highlight; }
+}
