@@ -22,3 +22,5 @@
 .physical-note p{font-size:.86rem;line-height:1.5;margin-top:.35rem}
 @media(max-width:420px){.affinity-reading{grid-column:1/-1;grid-row:3}.affinity-track{grid-column:1/-1}}
 @media(forced-colors:active){.affinity-track{border:1px solid CanvasText}.affinity-track span{background:Highlight}}
+
+.direction-label{font-size:.8rem;color:var(--accent);font-weight:600;overflow-wrap:anywhere;line-height:1.35}

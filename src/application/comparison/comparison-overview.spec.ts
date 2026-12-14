@@ -76,7 +76,8 @@ describe('Comparator 2.0 collective overview', () => {
     expect(reversed.discovery.differences.find(row => row.practiceId === 'secret-boundary')?.boundarySide).toBe('left');
     expect(overview.discovery.differences.find(row => row.practiceId === 'secret-boundary')?.boundarySide).toBe('right');
     expect({...reversed, discovery: {...reversed.discovery, differences: reversed.discovery.differences.map(row =>
-      row.boundarySide === 'left' ? {...row, boundarySide: 'right'} : row)}}).toEqual(overview);
+      ({...row, ...(row.boundarySide === 'left' ? {boundarySide:'right'} : {}),
+        ...(row.greaterInterest === 'left' ? {greaterInterest:'right'} : row.greaterInterest === 'right' ? {greaterInterest:'left'} : {})}))}}).toEqual(overview);
   });
 
   it('keeps absent and boundary-only evidence distinct from a measured zero', () => {
@@ -216,9 +217,9 @@ describe('concrete shared preference intensity', () => {
       {a:'favorite', b:'like', c:'depends', d:'favorite'},
       {a:'favorite', b:'like', c:'favorite', d:'not-interested'}));
     expect(overview.practiceAffinity.practices).toEqual([
-      {practiceId:'a',categoryId:'close',percentage:100,conditional:false,exploratory:false},
-      {practiceId:'b',categoryId:'close',percentage:78,conditional:false,exploratory:false},
-      {practiceId:'c',categoryId:'close',percentage:38,conditional:true,exploratory:false},
+      {practiceId:'a',categoryId:'close',percentage:100,conditional:false,exploratory:false,directions:['mutual']},
+      {practiceId:'b',categoryId:'close',percentage:78,conditional:false,exploratory:false,directions:['mutual']},
+      {practiceId:'c',categoryId:'close',percentage:38,conditional:true,exploratory:false,directions:['mutual']},
     ]);
   });
   it('preserves isolated positive matches even in distant categories without inferring physical attraction', () => {
@@ -226,7 +227,7 @@ describe('concrete shared preference intensity', () => {
       {a:'favorite', b:'favorite', c:'favorite', 'secret-1':'favorite','secret-2':'not-interested','secret-3':'not-interested'});
     const physical = {...original, interactions: original.interactions.map(entry => entry.categoryId === 'close' ? {...entry,categoryId:'body-fetishes'} : entry),
       categories: original.categories.map(category => category.categoryId === 'close' ? {...category,categoryId:'body-fetishes'} : category)};
-    expect(buildComparisonOverview(physical).practiceAffinity).toEqual({practices:[{practiceId:'secret-1',categoryId:'distant',percentage:100,conditional:false,exploratory:false}],physicalInterestCount:3});
+    expect(buildComparisonOverview(physical).practiceAffinity).toEqual({practices:[{practiceId:'secret-1',categoryId:'distant',percentage:100,conditional:false,exploratory:false,directions:['mutual']}],physicalInterestCount:3});
     expect(buildComparisonOverview(original).categoryEvidence).toContainEqual({band:'distant',size:'small'});
     expect(buildComparisonOverview(original).alignedCategoryScores).toEqual({close:100});
   });
@@ -236,8 +237,8 @@ describe('concrete shared preference intensity', () => {
 describe('shared discoveries and final differences', () => {
   it('distinguishes mutual curiosity, shared positive intensity and differences', () => {
     const overview = buildComparisonOverview(compare({a:'curious',b:'favorite',c:'favorite',d:'not-interested'}, {a:'curious',b:'favorite',c:'favorite',d:'not-interested'}));
-    expect(overview.discovery.opportunities).toEqual([{practiceId:'a',categoryId:'close',percentage:50,bothCurious:true}]);
-    expect(overview.discovery.differences).toEqual([{practiceId:'d',categoryId:'close',kind:'both-uninterested',interactionCount:1}]);
+    expect(overview.discovery.opportunities).toEqual([{practiceId:'a',categoryId:'close',percentage:50,bothCurious:true,curiousSide:'both',directions:['mutual']}]);
+    expect(overview.discovery.differences).toEqual([{practiceId:'d',categoryId:'close',kind:'both-uninterested',interactionCount:1,greaterInterest:'equal'}]);
     expect(overview.discovery.intensityBands).toEqual([{band:'high',count:2},{band:'medium',count:1},{band:'low',count:0}]);
   });
   it('never promotes a bounded or rejected practice as a discovery', () => {
@@ -273,10 +274,10 @@ describe('category map and explicit boundary attribution', () => {
       expect.objectContaining({practiceId:'a',boundarySide:'left'}),
       expect.objectContaining({practiceId:'b',boundarySide:'right'}),
       expect.objectContaining({practiceId:'c',boundarySide:'both'}),
-      {practiceId:'d',categoryId:'close',kind:'different-interest',interactionCount:1},
+      {practiceId:'d',categoryId:'close',kind:'different-interest',interactionCount:1,greaterInterest:'right'},
     ]));
   });
-  it('never repeats a category to fill the editorial suggestions', () => {
+  it('uses valid repeated-category suggestions only to fill remaining slots', () => {
     const original = compare({a:'favorite',b:'favorite',c:'favorite'}, {a:'favorite',b:'favorite',c:'favorite'});
     const category = original.categories[0]!;
     const matches = category.interactions.map((entry,index) => {
@@ -285,6 +286,37 @@ describe('category map and explicit boundary attribution', () => {
         right:{...entry.right,answer:{...entry.right.answer,practiceId}}};
     });
     const result = {...original,interactions:matches,categories:[{...category,interactions:matches},...original.categories.slice(1)]};
-    expect(buildComparisonOverview(result).sharedActivityIdeas).toEqual(['kissing']);
+    expect(buildComparisonOverview(result).sharedActivityIdeas).toEqual(['kissing','holding-hands','cuddling']);
+  });
+});
+
+
+describe('direction and relative interest', () => {
+  it('projects active and receptive roles in the real profile order and retains both orientations', () => {
+    const catalogue = { ...snapshot.catalogue, practices: snapshot.catalogue.practices.map(practice => practice.id === 'a'
+      ? {...practice, roles:[{id:'give',label:'Give',perspective:'active' as const},{id:'receive',label:'Receive',perspective:'receptive' as const}],
+        compatibleRolePairs:[{leftRoleId:'give',rightRoleId:'receive'}]} : practice) };
+    const subject = (id:string, roles:readonly string[]) => createProfile({id,now:'2026-12-14T00:00:00Z',
+      answers:Object.fromEntries(roles.map(roleId => [createAnswerKey('a',roleId),{practiceId:'a',roleId,preference:'curious' as const}]))});
+    const result = (left:readonly string[],right:readonly string[]) => buildComparisonOverview(
+      new ProfileComparator().compare({...snapshot,catalogue},subject('left',left),subject('right',right)),undefined,undefined,catalogue);
+    expect(result(['give'],['receive']).practiceAffinity.practices[0]?.directions).toEqual(['left-to-right']);
+    expect(result(['receive'],['give']).discovery.opportunities[0]?.directions).toEqual(['right-to-left']);
+    expect(result(['give','receive'],['give','receive']).practiceAffinity.practices[0]?.directions).toEqual(['left-to-right','right-to-left']);
+  });
+  it('keeps all eligible discoveries rather than truncating the application result', () => {
+    const original = compare({a:'curious',b:'curious',c:'curious',d:'curious'},{a:'curious',b:'curious',c:'curious',d:'curious'});
+    const category = original.categories[0]!;
+    const matches = Array.from({length:8},(_,index) => ({...category.interactions[0]!,id:'discovery-'+index,practiceId:'discovery-'+index}));
+    const result = {...original,interactions:matches,categories:[{...category,interactions:matches},...original.categories.slice(1)]};
+    expect(buildComparisonOverview(result).discovery.opportunities).toHaveLength(8);
+  });
+  it('does not claim one profile is more interested when the disinterest is mutual', () => {
+    const overview = buildComparisonOverview(compare({a:'like',b:'not-interested',c:'not-interested'},{a:'not-interested',b:'favorite',c:'not-interested'}));
+    expect(overview.discovery.differences).toEqual(expect.arrayContaining([
+      expect.objectContaining({practiceId:'a',greaterInterest:'left'}),
+      expect.objectContaining({practiceId:'b',greaterInterest:'right'}),
+      expect.objectContaining({practiceId:'c',greaterInterest:'equal'}),
+    ]));
   });
 });

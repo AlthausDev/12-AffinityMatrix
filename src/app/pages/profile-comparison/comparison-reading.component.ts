@@ -1,13 +1,16 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import type { ComparisonOverview } from '../../../application/comparison/comparison-overview';
 import { CatalogueStore } from '../../core/state/catalogue.store';
 import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import { discoveryEditorial } from './comparison-editorial-copy';
-import type { ComparisonDifference } from '../../../application/comparison/comparison-discovery';
+import { comparisonAlias, directionCopy } from './comparison-direction-copy';
+import type { ComparisonDifference, DiscoveryPractice } from '../../../application/comparison/comparison-discovery';
 
 @Component({
   selector:'app-comparison-reading',
+  imports:[NgTemplateOutlet],
   changeDetection:ChangeDetectionStrategy.OnPush,
   styleUrl:'./comparison-reading.component.css',
   template:`
@@ -19,22 +22,19 @@ import type { ComparisonDifference } from '../../../application/comparison/compa
           <p class="muted">{{ i18n.t('comparison.discovery.description') }}</p>
           @if (result().discovery.opportunities.length) {
             <div class="discovery-grid">
-              @for (row of result().discovery.opportunities; track row.practiceId) {
-                <article class="discovery-card" [attr.data-mutual]="row.bothCurious">
-                  <div class="discovery-topic">
-                    <small>{{ categoryLabel(row.categoryId) }}</small>
-                    <h3>{{ practiceLabel(row.practiceId) }}</h3>
-                    <small class="tag">{{ i18n.t(row.bothCurious ? 'comparison.discovery.both' : 'comparison.discovery.one') }}</small>
-                  </div>
-                  <div class="discovery-score"><strong>{{ row.percentage }}%</strong>
-                    <div class="track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
-                  </div>
-                  <p>{{ discoveryReading(row.categoryId, row.practiceId, row.bothCurious) }}</p>
-                </article>
+              @for (row of result().discovery.opportunities.slice(0,6); track row.practiceId) {
+                <ng-container [ngTemplateOutlet]="discoveryRow" [ngTemplateOutletContext]="{ $implicit: row }" />
               }
             </div>
-            @if (result().discovery.opportunityCount > result().discovery.opportunities.length) {
-              <p class="muted note">{{ i18n.t('comparison.discovery.more',{count:result().discovery.opportunityCount-result().discovery.opportunities.length}) }}</p>
+            @if (result().discovery.opportunities.length > 6) {
+              <details class="discovery-more">
+                <summary>{{ i18n.t('comparison.discovery.more',{count:result().discovery.opportunities.length-6}) }}</summary>
+                <div class="discovery-grid">
+                  @for (row of result().discovery.opportunities.slice(6); track row.practiceId) {
+                    <ng-container [ngTemplateOutlet]="discoveryRow" [ngTemplateOutletContext]="{ $implicit: row }" />
+                  }
+                </div>
+              </details>
             }
           } @else { <p class="muted">{{ i18n.t('comparison.discovery.empty') }}</p> }
           @if(result().practiceAffinity.practices.length){
@@ -70,6 +70,21 @@ import type { ComparisonDifference } from '../../../application/comparison/compa
         </section>
       }
     }
+    <ng-template #discoveryRow let-row>
+                <article class="discovery-card" [attr.data-mutual]="row.bothCurious">
+                  <div class="discovery-topic">
+                    <small>{{ categoryLabel(row.categoryId) }}</small>
+                    <h3>{{ practiceLabel(row.practiceId) }}</h3>
+                    <small class="tag">{{ curiosityLabel(row) }}</small>
+                    <span class="direction-label">{{ direction(row) }}</span>
+                  </div>
+                  <div class="discovery-score"><strong>{{ row.percentage }}%</strong>
+                    <div class="track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
+                  </div>
+                  <p>{{ discoveryReading(row.categoryId, row.practiceId, row.bothCurious) }}</p>
+                </article>
+
+    </ng-template>
   `,
 })
 export class ComparisonReadingComponent {
@@ -90,13 +105,21 @@ export class ComparisonReadingComponent {
       .filter(group => group.rows.length > 0);
   });
   differenceLabel(row: ComparisonDifference): string {
-    if (row.kind !== 'boundary') return this.i18n.t(row.kind === 'both-uninterested' ? 'comparison.differences.both' : 'comparison.differences.mismatch');
+    if (row.kind !== 'boundary') {
+      if (row.kind === 'both-uninterested') return this.i18n.t('comparison.differences.both');
+      if (row.greaterInterest === 'left' || row.greaterInterest === 'right') return this.i18n.t('comparison.differences.greater',{profile: this.alias(row.greaterInterest)});
+      return this.i18n.t(row.greaterInterest === 'mixed' ? 'comparison.differences.mixed' : 'comparison.differences.equal');
+    }
     if (row.boundarySide === 'both') return this.i18n.t('comparison.differences.boundaryBoth');
     if (!row.boundarySide) return this.i18n.t('comparison.differences.boundary');
-    const left = this.leftAlias(), right = this.rightAlias();
-    const profile = row.boundarySide === 'left' ? left : right;
-    return this.i18n.t('comparison.differences.boundaryProfile',{profile: left === right
-      ? profile + ' (' + this.i18n.t(row.boundarySide === 'left' ? 'common.firstProfile' : 'common.secondProfile') + ')' : profile});
+    return this.i18n.t('comparison.differences.boundaryProfile',{profile:this.alias(row.boundarySide)});
+  }
+  private alias(side:'left'|'right'):string { return comparisonAlias(this.i18n,this.leftAlias(),this.rightAlias(),side); }
+  direction(row:DiscoveryPractice):string { return directionCopy(this.i18n,row.directions,this.leftAlias(),this.rightAlias()); }
+  curiosityLabel(row:DiscoveryPractice):string {
+    if (row.bothCurious) return this.i18n.t('comparison.discovery.both');
+    if (row.curiousSide === 'both') return this.i18n.t('comparison.discovery.bothDifferent');
+    return this.i18n.t('comparison.discovery.curiousProfile',{profile:this.alias(row.curiousSide)});
   }
   discoveryReading(categoryId:string, practiceId:string, both:boolean):string {
     return discoveryEditorial(categoryId, practiceId, both, this.i18n.locale()==='es');

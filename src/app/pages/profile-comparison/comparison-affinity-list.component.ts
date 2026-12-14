@@ -1,3 +1,4 @@
+import { directionCopy } from './comparison-direction-copy';
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { PracticeAffinity, PracticeAffinitySummary } from '../../../application/comparison/comparison-practice-affinities';
@@ -48,7 +49,7 @@ import { TranslationService } from '../../i18n/translation.service';
     </section>
     <ng-template #affinityRow let-row>
       <article class="affinity-row" [attr.data-tone]="tone(row)">
-        <div class="affinity-name"><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }}</small></div>
+        <div class="affinity-name"><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }}</small><span class="direction-label">{{ direction(row) }}</span></div>
         <strong class="affinity-score">{{ row.percentage }}%</strong>
         <div class="affinity-track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
         <small class="affinity-reading">{{ i18n.t(row.conditional ? 'comparison.affinity.conditional' : row.exploratory ? 'comparison.affinity.exploratory' : row.percentage >= 90 ? 'comparison.affinity.veryHigh' : 'comparison.affinity.high') }}</small>
@@ -59,6 +60,9 @@ import { TranslationService } from '../../i18n/translation.service';
 })
 export class ComparisonAffinityListComponent {
   readonly summary = input.required<PracticeAffinitySummary>();
+  readonly leftAlias = input('');
+  readonly rightAlias = input('');
+  direction(row:PracticeAffinity):string { return directionCopy(this.i18n,row.directions,this.leftAlias(),this.rightAlias()); }
   readonly i18n = inject(TranslationService);
   private readonly catalogue = inject(CatalogueStore);
   private readonly text = inject(CatalogueTextService);

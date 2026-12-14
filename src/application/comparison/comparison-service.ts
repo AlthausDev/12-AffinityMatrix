@@ -25,6 +25,7 @@ export class ComparisonService {
     const rightProjection = this.semanticAnalysis?.analyze(right).vectorProfile;
     return buildComparisonOverview(result,
       leftProjection ? projectCounterpartEvidence(leftProjection, right.metadata.sex) : undefined,
-      rightProjection ? projectCounterpartEvidence(rightProjection, left.metadata.sex) : undefined);
+      rightProjection ? projectCounterpartEvidence(rightProjection, left.metadata.sex) : undefined,
+      snapshot.catalogue);
   }
 }

@@ -1,3 +1,4 @@
+import type { PracticeCatalogue } from '../../domain/catalogue/models/catalogue';
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS, SemanticDimension } from '../../domain/catalogue/models/semantic-vector';
 import { ComparisonContextIssues, ComparisonInteraction, ProfileComparisonResult } from '../../domain/comparison/comparison-model';
 import { Sex } from '../../domain/profile/models/profile-metadata';
@@ -132,7 +133,8 @@ function sharedActivityIdeas(
   const ranked = candidates.sort((a, b) => categoryScore(b) - categoryScore(a) ||
     (average(interactions.filter(entry => entry.practiceId === b)) ?? 0) -
     (average(interactions.filter(entry => entry.practiceId === a)) ?? 0));
-  return ranked.filter((id, index) => ranked.findIndex(other => categoryOf(other) === categoryOf(id)) === index).slice(0, 4);
+  const distinct = ranked.filter((id, index) => ranked.findIndex(other => categoryOf(other) === categoryOf(id)) === index);
+  return [...distinct, ...ranked.filter(id => !distinct.includes(id))].slice(0, 4);
 }
 
 function positivePracticeCount(projection: VectorProjection, coordinate: Coordinate): number {
@@ -169,6 +171,7 @@ export function buildComparisonOverview(
   result: ProfileComparisonResult,
   left?: VectorProjection,
   right?: VectorProjection,
+  catalogue?: PracticeCatalogue,
 ): ComparisonOverview {
   const scored = result.interactions.filter(entry => entry.compatibility.classification !== 'boundary');
   const global = average(scored);
@@ -205,7 +208,7 @@ export function buildComparisonOverview(
   const categories = categoryCandidates.sort((a, b) => a.overview.band === 'distant' && b.overview.band === 'distant' ? a.score - b.score : b.score - a.score).map(entry => entry.overview);
   const mayHighlight = (projection: VectorProjection): VectorProjection => projectVectorProfile(projection, question =>
     !reservedPractices.has(question.practiceId) && !reservedCategories.has(question.categoryId ?? ''));
-  const practiceAffinity = buildPracticeAffinities(result);
+  const practiceAffinity = buildPracticeAffinities(result, catalogue);
   const categoryMap = categoryCandidates.map(({overview, score}) => {
     const matches = practiceAffinity.practices.filter(row => row.categoryId === overview.categoryId);
     const category = result.categories.find(row => row.categoryId === overview.categoryId);
@@ -229,6 +232,6 @@ export function buildComparisonOverview(
     sharedPractices: sharedPractices.filter(group => group.categoryId !== 'body-fetishes').sort((a, b) => b.practiceIds.length - a.practiceIds.length), sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
     sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
     categories, limitedCategoryCount, categoryEvidence, categoryMap, alignedCategoryScores,
-    practiceAffinity, discovery: buildComparisonDiscovery(result, practiceAffinity.practices),
+    practiceAffinity, discovery: buildComparisonDiscovery(result, practiceAffinity.practices, catalogue),
   };
 }
