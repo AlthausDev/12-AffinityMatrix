@@ -1,8 +1,8 @@
 import type { ComparisonInteraction, ProfileComparisonResult } from '../../domain/comparison/comparison-model';
 import type { PracticeCatalogue } from '../../domain/catalogue/models/catalogue';
-import { comparisonDirections, type ComparisonDirection } from './comparison-directions';
+import { comparisonDirections, comparisonMatchContexts, type ComparisonDirection, type ComparisonMatchContext } from './comparison-directions';
 import { preferenceAffinity } from '../profile/analysis/preference-affinity';
-import type { PracticeAffinity } from './comparison-practice-affinities';
+import { positiveInteractions, sharedInteractionIntensity, type PracticeAffinity } from './comparison-practice-affinities';
 
 export interface DiscoveryPractice {
   readonly practiceId: string;
@@ -11,6 +11,8 @@ export interface DiscoveryPractice {
   readonly bothCurious: boolean;
   readonly curiousSide: 'left' | 'right' | 'both';
   readonly directions: readonly ComparisonDirection[];
+  readonly partial?: true;
+  readonly matchContexts?: readonly ComparisonMatchContext[];
 }
 export interface ComparisonDifference {
   readonly practiceId: string;
@@ -21,6 +23,8 @@ export interface ComparisonDifference {
   readonly boundarySide?: 'left' | 'right' | 'both';
   /** Relative declared interest in non-boundary, non-shared interactions only. */
   readonly greaterInterest?: 'left' | 'right' | 'equal' | 'mixed';
+  readonly partial?: true;
+  readonly matchContexts?: readonly ComparisonMatchContext[];
 }
 export interface ComparisonDiscovery {
   readonly opportunities: readonly DiscoveryPractice[];
@@ -46,35 +50,49 @@ export function buildComparisonDiscovery(result: ProfileComparisonResult, affini
   const byId = new Map(affinities.map(row => [row.practiceId, row]));
   for (const [practiceId, entries] of groups) {
     const categoryId = entries[0]!.categoryId;
-    const excluded = entries.filter(entry => !entry.compatibility.commonGround);
-    if (excluded.length) {
-      const kind = excluded.some(entry => entry.compatibility.classification === 'boundary') ? 'boundary'
-        : excluded.every(entry => entry.left.answer.preference === 'not-interested' && entry.right.answer.preference === 'not-interested') && excluded.length === entries.length
-          ? 'both-uninterested' : 'different-interest';
-      const leftBoundary = excluded.some(entry => entry.left.answer.preference === 'boundary');
-      const rightBoundary = excluded.some(entry => entry.right.answer.preference === 'boundary');
+    const positive = positiveInteractions(entries);
+    const excluded = entries.filter(entry => !entry.compatibility.commonGround || entry.compatibility.classification === 'boundary');
+    // Keep distinct types of disagreement, including a boundary alongside a separate valid match.
+    const groupsByKind = [
+      {kind:'boundary', rows:excluded.filter(entry => entry.compatibility.classification === 'boundary')},
+      {kind:'both-uninterested', rows:excluded.filter(entry => entry.compatibility.classification !== 'boundary' &&
+        entry.left.answer.preference === 'not-interested' && entry.right.answer.preference === 'not-interested')},
+      {kind:'different-interest', rows:excluded.filter(entry => entry.compatibility.classification !== 'boundary' &&
+        !(entry.left.answer.preference === 'not-interested' && entry.right.answer.preference === 'not-interested'))},
+    ] as const;
+    for (const {kind, rows} of groupsByKind) {
+      if (!rows.length) continue;
+      const leftBoundary = rows.some(entry => entry.left.answer.preference === 'boundary');
+      const rightBoundary = rows.some(entry => entry.right.answer.preference === 'boundary');
       const boundarySide = leftBoundary && rightBoundary ? 'both' : leftBoundary ? 'left' : rightBoundary ? 'right' : undefined;
-      const nonBounded = excluded.filter(entry => entry.compatibility.classification !== 'boundary');
-      const deltas = nonBounded.map(entry => preferenceAffinity(entry.left.answer.preference) - preferenceAffinity(entry.right.answer.preference));
+      const deltas = rows.map(entry => preferenceAffinity(entry.left.answer.preference) - preferenceAffinity(entry.right.answer.preference));
       const leftHigher = deltas.some(delta => delta > 0), rightHigher = deltas.some(delta => delta < 0);
       const greaterInterest = leftHigher && rightHigher ? 'mixed' : leftHigher ? 'left' : rightHigher ? 'right' : 'equal';
-      differences.push({practiceId, categoryId, kind, interactionCount: excluded.length,
-        ...(boundarySide ? {boundarySide} : {}), ...(kind !== 'boundary' ? {greaterInterest} : {})});
+      const matchContexts = comparisonMatchContexts(rows, catalogue);
+      differences.push({practiceId, categoryId, kind, interactionCount: rows.length,
+        ...(boundarySide ? {boundarySide} : {}), ...(kind !== 'boundary' ? {greaterInterest} : {}),
+        ...(positive.length ? {partial:true as const} : {}),
+        ...(rows.length !== entries.length || matchContexts.some(context => context.targetSite) ? {matchContexts} : {})});
     }
     const affinity = byId.get(practiceId);
-    if (!affinity || affinity.conditional || (scores[categoryId] ?? 0) <= 40) continue;
-    const answers = entries.flatMap(entry => [entry.left.answer, entry.right.answer]);
-    if (answers.some(answer => answer.details?.context === 'fantasy-only')) continue;
+    if (!affinity || (scores[categoryId] ?? 0) <= 40) continue;
     const curious = (answer: ComparisonInteraction['left']['answer']) =>
       answer.preference === 'curious' || answer.details?.context === 'want-to-try';
-    const exploratory = entries.filter(entry => curious(entry.left.answer) || curious(entry.right.answer));
+    const eligible = (answer: ComparisonInteraction['left']['answer']) =>
+      answer.preference !== 'depends' && answer.details?.context !== 'fantasy-only' &&
+      !answer.details?.dependsOn?.trim() && !answer.details?.refinements?.length;
+    const exploratory = positive.filter(entry => eligible(entry.left.answer) && eligible(entry.right.answer) &&
+      (curious(entry.left.answer) || curious(entry.right.answer)));
     if (!exploratory.length) continue;
     const leftCurious = exploratory.some(entry => curious(entry.left.answer));
     const rightCurious = exploratory.some(entry => curious(entry.right.answer));
     const bothCurious = exploratory.some(entry => curious(entry.left.answer) && curious(entry.right.answer));
-    candidates.push({practiceId,categoryId,percentage:affinity.percentage,bothCurious,
+    const matchContexts = comparisonMatchContexts(exploratory, catalogue);
+    candidates.push({practiceId,categoryId,percentage:sharedInteractionIntensity(exploratory),bothCurious,
       curiousSide: leftCurious && rightCurious ? 'both' : leftCurious ? 'left' : 'right',
-      directions: comparisonDirections(exploratory, catalogue)});
+      directions: comparisonDirections(exploratory, catalogue),
+      ...(affinity.partial ? {partial:true as const} : {}),
+      ...(affinity.partial || exploratory.length !== positive.length || matchContexts.some(context => context.targetSite) ? {matchContexts} : {})});
   }
   candidates.sort((a,b) => Number(b.bothCurious)-Number(a.bothCurious) ||
     (scores[b.categoryId] ?? 0)-(scores[a.categoryId] ?? 0) || b.percentage-a.percentage ||

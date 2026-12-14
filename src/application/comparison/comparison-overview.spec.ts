@@ -323,3 +323,65 @@ describe('direction and relative interest', () => {
     ]));
   });
 });
+
+
+describe('partial practice overlap across role and target-site contexts', () => {
+  const practice = {
+    id:'scoped-example',categoryId:'close',label:'Scoped example',
+    roles:[
+      {id:'use-on-self',label:'Self',perspective:'neutral' as const,contextAxes:['targetSite'] as const,contextValues:{targetSite:['anal','body'] as const}},
+      {id:'use-on-partner',label:'Active',perspective:'active' as const,contextAxes:['counterpartSex','targetSite'] as const,contextValues:{targetSite:['anal','body'] as const}},
+      {id:'partner-uses-on-me',label:'Receive',perspective:'receptive' as const,contextAxes:['counterpartSex','targetSite'] as const,contextValues:{targetSite:['anal','body'] as const}},
+    ],
+    compatibleRolePairs:[{leftRoleId:'use-on-self',rightRoleId:'use-on-self'},{leftRoleId:'use-on-partner',rightRoleId:'partner-uses-on-me'}],
+  };
+  const catalogue = {...snapshot.catalogue,practices:[practice]};
+  type ScopedRow = {roleId:string; preference:Preference; scope:AnswerScope};
+  const subject = (id:string,sex:'male'|'female',rows:readonly ScopedRow[]) => createProfile({
+    id,now:'2026-12-14T00:00:00Z',metadata:{sex},
+    answers:Object.fromEntries(rows.map(row => [createAnswerKey(practice.id,row.roleId,row.scope),{practiceId:practice.id,...row}])),
+  });
+  const result = (left:readonly ScopedRow[],right:readonly ScopedRow[]) => {
+    const comparison = new ProfileComparator().compare({...snapshot,catalogue},subject('left','female',left),subject('right','male',right));
+    return buildComparisonOverview(comparison,undefined,undefined,catalogue);
+  };
+  const row = (roleId:string,preference:Preference,targetSite:'anal'|'body',counterpartSex?:'male'|'female'):ScopedRow =>
+    ({roleId,preference,scope:{targetSite,...(counterpartSex?{counterpartSex}:{})}});
+  it('retains the compatible direction even when self and the reverse direction are rejected', () => {
+    const left = [row('use-on-self','like','anal'),row('use-on-partner','like','anal','male'),
+      row('partner-uses-on-me','like','anal','male')];
+    const right = [row('use-on-self','not-interested','anal'),row('use-on-partner','favorite','anal','female'),
+      row('partner-uses-on-me','not-interested','anal','female')];
+    const overview = result(left,right);
+    expect(overview.practiceAffinity.practices).toEqual([
+      {practiceId:practice.id,categoryId:'close',percentage:78,conditional:false,exploratory:false,directions:['right-to-left'],
+        partial:true,matchContexts:[{direction:'right-to-left',targetSite:'anal'}]},
+    ]);
+    expect(overview.discovery.differences).toContainEqual(expect.objectContaining({practiceId:practice.id,kind:'different-interest',
+      greaterInterest:'left',interactionCount:2,partial:true,matchContexts:[{direction:'left-to-right',targetSite:'anal'},{direction:'parallel',targetSite:'anal'}]}));
+    expect(overview.compatibilityPercentage).toBe(30);
+  });
+  it('retains a positive site without suggesting the same direction at a bounded site', () => {
+    const overview = result(
+      [row('use-on-partner','favorite','anal','male'),row('use-on-partner','favorite','body','male')],
+      [row('partner-uses-on-me','like','anal','female'),row('partner-uses-on-me','boundary','body','female')]);
+    expect(overview.practiceAffinity.practices[0]).toMatchObject({percentage:78,partial:true,matchContexts:[{direction:'left-to-right',targetSite:'anal'}]});
+    expect(overview.discovery.differences[0]).toMatchObject({kind:'boundary',boundarySide:'right',partial:true,
+      matchContexts:[{direction:'left-to-right',targetSite:'body'}]});
+    expect(overview.sharedActivityIdeas).toEqual([]);
+  });
+  it('uses only positive, eligible exploratory interactions for discovery intensity and direction', () => {
+    const overview = result(
+      [row('use-on-partner','curious','anal','male'),row('use-on-partner','depends','body','male'),row('partner-uses-on-me','boundary','anal','male')],
+      [row('partner-uses-on-me','favorite','anal','female'),row('partner-uses-on-me','favorite','body','female'),row('use-on-partner','favorite','anal','female')]);
+    expect(overview.practiceAffinity.practices[0]).toMatchObject({percentage:44,partial:true,conditional:true});
+    expect(overview.discovery.opportunities[0]).toMatchObject({percentage:50,curiousSide:'left',partial:true,
+      directions:['left-to-right'],matchContexts:[{direction:'left-to-right',targetSite:'anal'}]});
+  });
+  it('never pairs a different counterpart or target site to manufacture a match', () => {
+    const overview = result([row('use-on-partner','favorite','anal','female'),row('use-on-partner','favorite','body','male')],
+      [row('partner-uses-on-me','favorite','anal','female')]);
+    expect(overview.practiceAffinity.practices).toEqual([]);
+    expect(overview.discovery.opportunities).toEqual([]);
+  });
+});

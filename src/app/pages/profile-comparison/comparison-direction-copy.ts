@@ -1,4 +1,4 @@
-import type { ComparisonDirection } from '../../../application/comparison/comparison-directions';
+import type { ComparisonDirection, ComparisonMatchContext } from '../../../application/comparison/comparison-directions';
 import type { TranslationService } from '../../i18n/translation.service';
 
 export function comparisonAlias(i18n: TranslationService, left: string, right: string, side: 'left' | 'right'): string {
@@ -18,4 +18,19 @@ export function directionCopy(i18n: TranslationService, directions: readonly Com
   if (directions.includes('parallel')) labels.push(i18n.t('comparison.direction.parallel'));
   if (directions.includes('complementary')) labels.push(i18n.t('comparison.direction.complementary'));
   return labels.join(' · ');
+}
+
+/** Keep each site's direction attached to its own context, rather than combining unrelated sites. */
+export function contextCopy(i18n: TranslationService, contexts: readonly ComparisonMatchContext[], left: string, right: string): string {
+  const groups = new Map<string, ComparisonDirection[]>();
+  for (const context of contexts) {
+    const key = context.targetSite ?? '';
+    groups.set(key, [...(groups.get(key) ?? []), context.direction]);
+  }
+  return [...groups].map(([site,directions]) => {
+    const direction = directionCopy(i18n,directions,left,right);
+    if (!site) return direction;
+    const key = site === 'external-genitals' ? 'externalGenitals' : site;
+    return direction + ' (' + i18n.t('questionnaireRole.targetSite.' + key) + ')';
+  }).join(' · ');
 }

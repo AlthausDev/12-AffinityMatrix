@@ -1,4 +1,5 @@
 import type { PracticeCatalogue } from '../../domain/catalogue/models/catalogue';
+import type { TargetSite } from '../../domain/profile/models/profile-answer';
 import type { ComparisonInteraction } from '../../domain/comparison/comparison-model';
 
 export type ComparisonDirection = 'left-to-right' | 'right-to-left' | 'mutual' | 'parallel' | 'complementary';
@@ -29,4 +30,22 @@ export function comparisonDirections(entries: readonly ComparisonInteraction[], 
     }
   }
   return ORDER.filter(value => values.has(value));
+}
+
+/** A matched role direction and target site, not a raw answer or an inferred scope. */
+export interface ComparisonMatchContext {
+  readonly direction: ComparisonDirection;
+  readonly targetSite?: TargetSite;
+}
+
+export function comparisonMatchContexts(entries: readonly ComparisonInteraction[], catalogue?: PracticeCatalogue): readonly ComparisonMatchContext[] {
+  const contexts = new Map<string, ComparisonMatchContext>();
+  for (const entry of entries) {
+    const targetSite = entry.left.answer.scope?.targetSite ?? entry.right.answer.scope?.targetSite;
+    for (const direction of comparisonDirections([entry], catalogue)) {
+      contexts.set(direction + ':' + (targetSite ?? ''), {direction, ...(targetSite ? {targetSite} : {})});
+    }
+  }
+  return [...contexts.values()].sort((a,b) => ORDER.indexOf(a.direction) - ORDER.indexOf(b.direction) ||
+    (a.targetSite ?? '').localeCompare(b.targetSite ?? ''));
 }

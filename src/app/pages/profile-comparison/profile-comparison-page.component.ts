@@ -228,7 +228,7 @@ export class ProfileComparisonPageComponent {
     const result = this.comparison();
     if (!result) return [];
     const aligned = new Set(result.categories.filter(row => row.band === 'aligned').map(row => row.categoryId));
-    const matches = result.practiceAffinity.practices.filter(row => aligned.has(row.categoryId) && row.percentage >= 78 && !row.conditional && !row.exploratory);
+    const matches = result.practiceAffinity.practices.filter(row => aligned.has(row.categoryId) && row.percentage >= 78 && !row.conditional && !row.exploratory && !row.partial);
     return matches.filter((row,index) => matches.findIndex(other => other.categoryId === row.categoryId) === index)
       .slice(0,3).map(row => this.practiceLabel(row.practiceId));
   });
