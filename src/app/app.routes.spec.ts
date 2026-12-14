@@ -101,6 +101,7 @@ describe('application routes', () => {
     expect(await router.navigateByUrl(`/profiles/${profile!.id}/export`)).toBe(true);
     await fixture.whenStable();
     fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.share-advanced[open]')).toBeNull();
     expect(fixture.nativeElement.querySelector('#profile-export-code')).not.toBeNull();
     (fixture.nativeElement.querySelector('[data-mode="personal"]') as HTMLButtonElement).click();
     fixture.detectChanges();

@@ -1,6 +1,9 @@
+import { Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PortableProfile } from '../../../application/profile/portability/portable-profile';
+import { inspectProfileTransfer, type ProfileTransfer, type TransferInspection } from '../../../application/profile/portability/profile-transfer';
+import { decodeSharedProfile } from '../../shared/portability/profile-share';
 import { Sex, SexualOrientation } from '../../../domain/profile/models/profile-metadata';
 import { ProfileStore } from '../../core/state/profile.store';
 import { PROFILE_CODE_CODEC } from '../../core/di/profile-codec.token';
@@ -24,6 +27,7 @@ import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
         <p class="muted">{{ i18n.t('import.description') }}</p>
       </header>
 
+      @if (!fromLink()) {
       <section class="profile-entry-panel form-grid">
         <label class="field">
           <span>{{ i18n.t('import.codeLabel') }}</span>
@@ -43,11 +47,17 @@ import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
         }
 
         <div class="form-actions">
-          <button class="button" type="button" [disabled]="!code().trim()" (click)="inspectCode()">
+          <label class="button secondary">{{ i18n.t('share.openFile') }}<input type="file" accept=".txt,.desiresync,text/plain" hidden (change)="openFile($event)"/></label>
+          <button class="button" type="button" [disabled]="!code().trim() || busy()" (click)="inspectCode()">
             {{ i18n.t('import.inspect') }}
           </button>
         </div>
       </section>
+      } @else {
+        @if (busy()) { <p role="status">{{ i18n.t('share.preparing') }}</p> }
+        @if (codeError(); as error) { <p class="alert" role="alert">{{ i18n.t(error) }}</p> }
+        <button class="button secondary" type="button" (click)="manual()">{{ i18n.t('share.manual') }}</button>
+      }
 
       @if (preview(); as portable) {
         <section
@@ -72,19 +82,38 @@ import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
             </div>
             <div>
               <dt>{{ i18n.t('import.localSettings') }}</dt>
-              <dd>{{ i18n.t('import.localSettingsReset') }}</dd>
+              <dd>{{ i18n.t(inspection()?.kind==='update'?'share.keepSettings':'import.localSettingsReset') }}</dd>
             </div>
           </dl>
 
-          <div class="form-actions import-actions">
-            <button class="button secondary" type="button" disabled>{{ i18n.t('import.compareWithoutSaving') }}</button>
-            <button class="button" type="button" [disabled]="profileStore.saving()" (click)="saveProfile()">
-              {{ profileStore.saving() ? i18n.t('common.saving') : i18n.t('import.saveBrowser') }}
-            </button>
-          </div>
+          @if (inspection(); as state) {
+            <div class="share-import-status" [attr.data-state]="state.kind">
+              <strong>{{ i18n.t(state.kind==='same'?'share.exists':state.kind==='update'?'share.changed':'share.new') }}</strong>
+              @if (state.kind==='update') {
+                <p>{{ i18n.t('share.updateWarning') }}</p>
+                <p>{{ i18n.t('share.changeCounts',{old:countAnswers(state.existing.answers),next:countAnswers(portable.answers)}) }}</p>
+              } @else if (state.kind==='same') { <p>{{ i18n.t('share.existsDescription') }}</p> }
+              @else { <p>{{ i18n.t('share.newDescription') }}</p> }
+            </div>
+            <div class="form-actions import-actions">
+              <a class="button secondary" routerLink="/">{{ i18n.t('share.cancel') }}</a>
+              @if (state.kind==='same') {
+                <a class="button" [routerLink]="['/profiles',state.existing.id]">{{ i18n.t('share.viewExisting') }}</a>
+              } @else {
+                <button class="button" type="button" [disabled]="profileStore.saving()||busy()" (click)="saveProfile()">
+                  {{ i18n.t(state.kind==='update'?'share.update':'share.add') }}
+                </button>
+              }
+            </div>
+          }
         </section>
       }
     </main>
+  `,
+  styles:`
+    .share-import-status{padding:.85rem 1rem;border-inline-start:3px solid #83e3c2;background:color-mix(in srgb,#83e3c2 7%,transparent);border-radius:.35rem}
+    .share-import-status[data-state="update"]{border-color:#ebc479;background:color-mix(in srgb,#ebc479 7%,transparent)}
+    .share-import-status p{margin:.35rem 0 0}
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -93,35 +122,67 @@ export class ProfileImportPageComponent {
   readonly i18n = inject(TranslationService);
   private readonly codec = inject(PROFILE_CODE_CODEC);
   private readonly router = inject(Router);
+  private readonly route=inject(ActivatedRoute);
+  private readonly location=inject(Location);
+  readonly fromLink=signal(false);
+  readonly busy=signal(false);
+  readonly inspection=signal<TransferInspection|null>(null);
+  private transfer:ProfileTransfer|null=null;
+  private generation=0;
 
   readonly code = signal('');
   readonly preview = signal<PortableProfile | null>(null);
   readonly codeError = signal<TranslationKey | null>(null);
 
-  updateCode(event: Event): void {
-    this.code.set((event.target as HTMLTextAreaElement).value);
-    this.preview.set(null);
-    this.codeError.set(null);
-  }
-
-  inspectCode(): void {
-    try {
-      this.preview.set(this.codec.decode(this.code()));
-      this.codeError.set(null);
-    } catch {
-      this.preview.set(null);
-      this.codeError.set('import.error.read');
+  constructor(){
+    const fragment=this.route.snapshot.fragment;
+    if(fragment?.startsWith('share=')){
+      this.fromLink.set(true);
+      this.code.set(fragment.slice(6));
+      this.location.replaceState('/profiles/import');
+      void this.inspectCode();
     }
   }
 
-  async saveProfile(): Promise<void> {
-    const portable = this.preview();
-    if (!portable) return;
-    const saved = await this.profileStore.importPortable(portable);
-    if (saved) {
-      await this.router.navigate(['/profiles', saved.id]);
-      return;
-    }
+  manual():void{this.fromLink.set(false);this.code.set('');this.clearPreview();}
+  countAnswers(answers:object):number{return Object.keys(answers).length;}
+  private clearPreview():void{
+    this.generation++;this.preview.set(null);this.inspection.set(null);this.transfer=null;this.codeError.set(null);this.busy.set(false);
+  }
+  updateCode(event:Event):void{this.code.set((event.target as HTMLTextAreaElement).value);this.clearPreview();}
+  async openFile(event:Event):Promise<void>{
+    const file=(event.target as HTMLInputElement).files?.[0];
+    if(!file)return;
+    this.clearPreview();
+    const generation=this.generation;
+    try{
+      if(file.size>702048)throw new Error('File too large.');
+      const text=await file.text();
+      if(generation!==this.generation)return;
+      this.code.set(text);await this.inspectCode();
+    }catch{if(generation===this.generation)this.codeError.set('import.error.read');}
+  }
+  async inspectCode():Promise<void>{
+    this.clearPreview();
+    const generation=this.generation;
+    this.busy.set(true);
+    try{
+      const transfer=await decodeSharedProfile(this.code(),this.codec);
+      await this.profileStore.initialize();
+      if(generation!==this.generation)return;
+      if(this.profileStore.error())throw new Error('Storage unavailable.');
+      this.transfer=transfer;
+      this.inspection.set(inspectProfileTransfer(this.profileStore.profiles(),transfer));
+      this.preview.set(transfer.portable);
+      if(this.fromLink())this.code.set('');
+    }catch{if(generation===this.generation)this.codeError.set('import.error.read');}
+    finally{if(generation===this.generation)this.busy.set(false);}
+  }
+  async saveProfile():Promise<void>{
+    const transfer=this.transfer,state=this.inspection();
+    if(!transfer||!state||state.kind==='same')return;
+    const saved=await this.profileStore.acceptTransfer(transfer,state.kind==='update'?{id:state.existing.id,revision:state.existing.revision}:undefined);
+    if(saved){await this.router.navigate(['/profiles',saved.id]);return;}
     this.codeError.set('import.error.save');
   }
 

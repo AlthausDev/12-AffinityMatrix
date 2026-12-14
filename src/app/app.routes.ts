@@ -1,4 +1,5 @@
-import { Routes } from '@angular/router';
+import { inject } from '@angular/core';
+import { RedirectCommand, Router, Routes } from '@angular/router';
 import { PRODUCT_NAME } from './shared/config/product-brand';
 
 const brandedTitle = (page: string): string => `${PRODUCT_NAME} · ${page}`;
@@ -6,6 +7,11 @@ const brandedTitle = (page: string): string => `${PRODUCT_NAME} · ${page}`;
 export const routes: Routes = [
   {
     path: '',
+    canActivate:[route=>{
+      const fragment=route.fragment;
+      if(!fragment?.startsWith('share='))return true;
+      return new RedirectCommand(inject(Router).createUrlTree(['/profiles/import'],{fragment}),{replaceUrl:true});
+    }],
     loadComponent: () =>
       import('./pages/home/home-page.component')
         .then((module) => module.HomePageComponent),

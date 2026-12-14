@@ -5,10 +5,12 @@ import { Profile, ProfileId } from '../../domain/profile/models/profile';
 import { ProfileMetadata } from '../../domain/profile/models/profile-metadata';
 import { DEFAULT_PROFILE_SETTINGS, ProfileSettings } from '../../domain/profile/models/profile-settings';
 import { Clock } from '../ports/clock';
-import { PortableProfile } from './portability/portable-profile';
+import { PortableProfile, restorePortableProfile } from './portability/portable-profile';
+import { inspectProfileTransfer, validTransferId, type ProfileTransfer } from './portability/profile-transfer';
+import { portableProfileValidator } from './portability/portable-profile.validator';
 import { ProfileFactory } from './profile-factory';
 import { ProfileMutation } from './profile-mutation';
-import { ProfileRepository } from './ports/profile-repository';
+import { ProfileConcurrencyError, ProfileRepository } from './ports/profile-repository';
 
 export class ProfileService {
   constructor(
@@ -49,6 +51,27 @@ export class ProfileService {
     const profile = this.factory.restore(portable, this.clock.now());
     await this.repository.save(profile);
     return profile;
+  }
+
+  /** Recheck the inspected identity/revision at write time. No silent overwrite. */
+  async acceptTransfer(transfer:ProfileTransfer,expected?:{readonly id:ProfileId;readonly revision:number}):Promise<Profile> {
+    portableProfileValidator.assert(transfer.portable,'Invalid transferred profile.');
+    if(transfer.sourceId!==undefined&&!validTransferId(transfer.sourceId))throw new Error('Invalid shared identity.');
+    const inspection=inspectProfileTransfer(await this.repository.findAll(),transfer);
+    if(inspection.kind==='same')return inspection.existing;
+    if(inspection.kind==='new'){
+      if(expected)throw new ProfileConcurrencyError();
+      const profile=transfer.sourceId?restorePortableProfile(transfer.portable,transfer.sourceId,this.clock.now()):this.factory.restore(transfer.portable,this.clock.now());
+      await this.repository.save(profile);
+      return profile;
+    }
+    const current=inspection.existing;
+    if(!expected||expected.id!==current.id||expected.revision!==current.revision)throw new ProfileConcurrencyError();
+    const imported=restorePortableProfile(transfer.portable,current.id,current.createdAt);
+    const next:Profile={...imported,metadata:{...current.metadata,...imported.metadata},settings:current.settings,
+      revision:current.revision+1,updatedAt:this.clock.now()};
+    await this.repository.save(next,current.revision);
+    return next;
   }
 
   updateProfile(

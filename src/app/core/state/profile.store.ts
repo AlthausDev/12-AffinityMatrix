@@ -1,5 +1,6 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { PortableProfile } from '../../../application/profile/portability/portable-profile';
+import type { ProfileTransfer } from '../../../application/profile/portability/profile-transfer';
 import { AnswerScope, PracticeAnswer } from '../../../domain/profile/models/profile-answer';
 import { PhysicalPreferences } from '../../../domain/profile/models/physical-preferences';
 import { Profile, ProfileId } from '../../../domain/profile/models/profile';
@@ -55,6 +56,10 @@ export class ProfileStore {
 
   importPortable(portable: PortableProfile): Promise<Profile | undefined> {
     return this.enqueueProfileMutation(() => this.service.importPortable(portable));
+  }
+
+  acceptTransfer(transfer:ProfileTransfer,expected?:{readonly id:ProfileId;readonly revision:number}):Promise<Profile|undefined>{
+    return this.enqueueProfileMutation(()=>this.service.acceptTransfer(transfer,expected));
   }
 
   updateProfile(
