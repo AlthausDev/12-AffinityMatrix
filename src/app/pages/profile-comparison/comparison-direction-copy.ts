@@ -1,5 +1,5 @@
 import type { ComparisonDirection, ComparisonMatchContext } from '../../../application/comparison/comparison-directions';
-import type { TranslationService } from '../../i18n/translation.service';
+import type { TranslationKey, TranslationService } from '../../i18n/translation.service';
 
 export function comparisonAlias(i18n: TranslationService, left: string, right: string, side: 'left' | 'right'): string {
   const name = side === 'left' ? left : right;
@@ -22,7 +22,7 @@ export function directionCopy(i18n: TranslationService, directions: readonly Com
 
 /** Keep each site's direction attached to its own context, rather than combining unrelated sites. */
 export function contextCopy(i18n: TranslationService, contexts: readonly ComparisonMatchContext[], left: string, right: string): string {
-  const groups = new Map<string, ComparisonDirection[]>();
+  const groups = new Map<NonNullable<ComparisonMatchContext['targetSite']> | '', ComparisonDirection[]>();
   for (const context of contexts) {
     const key = context.targetSite ?? '';
     groups.set(key, [...(groups.get(key) ?? []), context.direction]);
@@ -30,7 +30,7 @@ export function contextCopy(i18n: TranslationService, contexts: readonly Compari
   return [...groups].map(([site,directions]) => {
     const direction = directionCopy(i18n,directions,left,right);
     if (!site) return direction;
-    const key = site === 'external-genitals' ? 'externalGenitals' : site;
-    return direction + ' (' + i18n.t('questionnaireRole.targetSite.' + key) + ')';
+    const key: TranslationKey = `questionnaireRole.targetSite.${site === 'external-genitals' ? 'externalGenitals' : site}`;
+    return direction + ' (' + i18n.t(key) + ')';
   }).join(' · ');
 }

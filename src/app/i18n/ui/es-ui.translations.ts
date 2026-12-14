@@ -279,7 +279,7 @@ export const ES_UI_TRANSLATIONS = {
   'comparison.affinity.filter': "Explorar por categoría",
   'comparison.affinity.all': "Todas las categorías",
   'comparison.affinity.more': "Ver {count} afinidades más",
-  'comparison.affinity.formula': "La intensidad compartida es la media del menor peso de cada interacción positiva: favorito 100, gusta 78, curiosidad 50, depende 38. Las discrepancias se muestran por separado y siguen contando en la compatibilidad global.",
+  'comparison.affinity.formula': "La intensidad compartida es la media del menor peso de cada interacción positiva: favorito 100, gusta 78, curiosidad 50, depende 38. Las discrepancias se muestran por separado; las puntuables siguen contando en la compatibilidad global y los límites se registran aparte.",
   'comparison.affinity.conditional': "Coincidís en el interés, aunque los detalles importan. ¿En qué condiciones os sentiríais cómodos?",
   'comparison.affinity.exploratory': "Hay curiosidad o respuestas de fantasía entre las coincidencias. No implica intención de llevarlas a la realidad.",
   'comparison.affinity.veryHigh': "Entre vuestros gustos más intensos: una coincidencia difícil de pasar por alto.",

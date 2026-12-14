@@ -281,7 +281,7 @@ export const EN_UI_TRANSLATIONS = {
   'comparison.affinity.filter': "Explore by category",
   'comparison.affinity.all': "All categories",
   'comparison.affinity.more': "See {count} more shared interests",
-  'comparison.affinity.formula': "Shared intensity is the mean of the lower weight in each positive interaction: favorite 100, like 78, curious 50, depends 38. Differences are shown separately and still count toward global compatibility.",
+  'comparison.affinity.formula': "Shared intensity is the mean of the lower weight in each positive interaction: favorite 100, like 78, curious 50, depends 38. Differences are shown separately; scored differences still count toward global compatibility and boundaries are recorded separately.",
   'comparison.affinity.conditional': "Your interest overlaps, but details matter. Under what conditions would you each feel comfortable?",
   'comparison.affinity.exploratory': "There is curiosity or fantasy-related evidence among these matches. It does not imply intent to enact it.",
   'comparison.affinity.veryHigh': "Among your strongest shared tastes: a match that is hard to overlook.",
