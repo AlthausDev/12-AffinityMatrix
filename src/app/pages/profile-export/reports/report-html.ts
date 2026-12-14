@@ -1,7 +1,8 @@
 import type { ReportDocument, ReportSection } from './report-document';
 
+const HTML_ENTITIES:Readonly<Record<string,string>>={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 export function escapeReportText(value:string):string {
-  return value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
+  return value.replace(/[&<>"']/g,char=>HTML_ENTITIES[char]!);
 }
 const e=escapeReportText;
 function sectionHtml(section:ReportSection):string {

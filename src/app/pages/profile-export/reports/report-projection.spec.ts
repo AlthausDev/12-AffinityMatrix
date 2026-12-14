@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import type { ComparisonOverview } from '../../../../application/comparison/comparison-overview';
 import { TranslationService } from '../../../i18n/translation.service';
+import { LOCALE_STORAGE_KEY } from '../../../i18n/locale';
 import { buildComparisonReport, buildPersonalReport } from './report-projection';
 import { DEFAULT_REPORT_OPTIONS } from './report-document';
 import { renderReportFragment } from './report-html';
@@ -24,7 +25,7 @@ describe('report disclosure projection',()=>{
     i18n.setLocale('es');
     context={i18n,category:id=>id,practice:id=>id};
   });
-  afterEach(()=>{window.localStorage.removeItem('desiresync-locale');});
+  afterEach(()=>{window.localStorage.removeItem(LOCALE_STORAGE_KEY);});
   it('omits aliases, specific preferences and limit names by default',()=>{
     const report=buildComparisonReport(context,result,['Private A','Private B'],DEFAULT_REPORT_OPTIONS);
     const html=renderReportFragment(report);
