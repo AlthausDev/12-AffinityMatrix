@@ -58,3 +58,7 @@ For optional shared activity ideas, add four curated non-explicit style/play ide
 The response distribution now has a donut and existing aggregate bars; a separate categorical dot matrix represents classified categories, grouped by the three affinity bands and 3–5, 6–14, 15+ distinct scored practices. No exact per-category evidence count or low category score is disclosed by the dot matrix. Aligned categories can display the collective compatibility percentage. New chart and affinity-list components own their own styles.
 
 Verified: context-isolation commit f91601e passed CI 49343868327 and quality audit 49343868512. The complete feature commit 5615121 passed CI 49351667277 and quality audit 49351667403 with 528 tests in 95 files, including two new concrete-affinity regressions. Production build initial 526.22 kB raw / 116.28 kB estimated transfer. Main comparison component stylesheet decreased from 11.65 to 9.54 kB; warning remains, unchanged budget. The final copy/layout adjustment is pending its own CI. Real-device visual acceptance remains pending. No base compatibility rule, semantic weight, catalogue identity or data format changed.
+
+### Chart readability
+
+Use explicit low/medium/high compatibility labels in the category chart and category sections, instead of metaphorical labels. Label both chart axes and explain the existing thresholds (<=40, >40 and <75, >=75) and minimum scored-practice evidence. No calculation or disclosure policy changes.

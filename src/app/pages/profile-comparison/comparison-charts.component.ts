@@ -37,6 +37,8 @@ import { TranslationService } from '../../i18n/translation.service';
         <h2 id="category-map-title">{{ i18n.t('comparison.points.title') }}</h2>
         <p class="muted">{{ i18n.t('comparison.points.description') }}</p>
         <div class="point-grid">
+          <span class="point-axis-title">{{ i18n.t('comparison.points.count') }}</span>
+          <span class="point-column-title">{{ i18n.t('comparison.points.axis') }}</span>
           <span></span>
           @for (band of bands; track band.id) { <strong class="point-axis" [style.color]="band.color">{{ i18n.t(band.key) }}</strong> }
           @for (size of sizes; track size.id) {
