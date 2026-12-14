@@ -25,6 +25,8 @@ export type SharedActivityId = (typeof SHARED_ACTIVITY_IDS)[number];
 export interface SharedSemanticTheme {
   readonly dimension: SemanticDimension;
   readonly direction?: 1 | -1;
+  /** Collective interest band, never either individual's score. */
+  readonly level: 'clear' | 'strong' | 'very-strong';
 }
 
 export interface SharedPracticeGroup {
@@ -133,10 +135,12 @@ export function sharedSemanticThemes(left: VectorProjection, right: VectorProjec
         a.score < COMPARISON_OVERVIEW_POLICY.semanticInterestMinimum ||
         b.score < COMPARISON_OVERVIEW_POLICY.semanticInterestMinimum ||
         Math.abs(a.score - b.score) > COMPARISON_OVERVIEW_POLICY.semanticMaximumGap) return [];
-    return [{ coordinate, strength: Math.min(a.score, b.score) * Math.min(a.coverage ?? 0, b.coverage ?? 0) / 100 }];
+    const mean = (a.score + b.score) / 2;
+    const level: SharedSemanticTheme['level'] = mean >= 80 ? 'very-strong' : mean >= 60 ? 'strong' : 'clear';
+    return [{ coordinate, level, strength: Math.min(a.score, b.score) * Math.min(a.coverage ?? 0, b.coverage ?? 0) / 100 }];
   }).sort((a, b) => b.strength - a.strength);
   return candidates.slice(0, COMPARISON_OVERVIEW_POLICY.semanticHighlightLimit)
-    .map(({ coordinate }) => ({ dimension: coordinate.dimension,
+    .map(({ coordinate, level }) => ({ dimension: coordinate.dimension, level,
       ...(coordinate.direction === undefined ? {} : { direction: coordinate.direction }) }));
 }
 
@@ -187,7 +191,7 @@ export function buildComparisonOverview(
     boundaryCount: result.boundaryCount,
     discussionCount: result.classifications.conditioned + result.classifications.explorable + result.classifications['intensity-mismatch'],
     contextIssues: result.contextIssues,
-    sharedPractices, sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
+    sharedPractices: sharedPractices.sort((a, b) => b.practiceIds.length - a.practiceIds.length), sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
     sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
     categories, limitedCategoryCount,
   };

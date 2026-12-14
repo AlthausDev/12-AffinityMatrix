@@ -104,8 +104,8 @@ describe('Comparator 2.0 semantic overlap', () => {
   it('shows only jointly positive, sufficiently supported themes and resolves bipolar poles separately', () => {
     const left = projection([positive('a', {intimacy: 1, pace: 1}), positive('b', {intimacy: 1, pace: 1})]);
     const right = projection([positive('c', {intimacy: 1, pace: -1}), positive('d', {intimacy: 1, pace: -1})]);
-    expect(sharedSemanticThemes(left, right)).toEqual([{dimension: 'intimacy'}]);
-    expect(sharedSemanticThemes(left, left)).toContainEqual({dimension: 'pace', direction: 1});
+    expect(sharedSemanticThemes(left, right)).toEqual([{dimension: 'intimacy', level: 'very-strong'}]);
+    expect(sharedSemanticThemes(left, left)).toContainEqual({dimension: 'pace', direction: 1, level: 'very-strong'});
     expect(sharedSemanticThemes(left, projection([positive('c', {intimacy: 1}), {id: 'd', weights: {intimacy: 1}, preference: 'not-interested'}]))).toEqual([]);
     expect(sharedSemanticThemes(left, projection([]))).toEqual([]);
   });
@@ -126,7 +126,7 @@ describe('Comparator 2.0 semantic overlap', () => {
     const right = projection(groups.distant.map(id => ({...positive(id, {fantasy: 1}), categoryId: 'distant'})));
     const comparison = compare({'secret-1': 'favorite', 'secret-2': 'favorite', 'secret-3': 'favorite'},
       {'secret-1': 'not-interested', 'secret-2': 'not-interested', 'secret-3': 'not-interested'});
-    expect(sharedSemanticThemes(left, right)).toContainEqual({dimension: 'fantasy'});
+    expect(sharedSemanticThemes(left, right)).toContainEqual({dimension: 'fantasy', level: 'very-strong'});
     expect(buildComparisonOverview(comparison, left, right).sharedThemes).toEqual([]);
   });
 });
@@ -158,3 +158,8 @@ describe('shared everyday activity suggestions', () => {
       {a: 'favorite', b: 'favorite', c: 'favorite'})).sharedActivityIdeas).toEqual([]);
   });
 });
+
+ it('reports a collective interest band rather than individual semantic scores', () => {
+    const rows = ['a', 'b'].map(id => ({id, weights: {affectivity: 1}, preference: 'like' as const}));
+    expect(sharedSemanticThemes(projection(rows), projection(rows))).toEqual([{dimension: 'affectivity', level: 'strong'}]);
+ });
