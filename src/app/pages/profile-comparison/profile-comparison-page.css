@@ -1,6 +1,6 @@
 .comparison-page { max-width: 68rem; }
 .comparison-title { display: flex; align-items: center; gap: .9rem; }
-.comparison-title app-brand-mark { width: 2.8rem; height: 2.8rem; flex: none; }
+.comparison-title app-brand-mark { --brand-mark-size: 2.8rem; flex: none; }
 .comparison-selector { display: flex; justify-content: space-between; align-items: end; gap: 1.5rem; margin-bottom: 1rem; }
 .comparison-selector h2 { margin-bottom: 0; }
 .select-field { display: grid; gap: .4rem; min-width: min(100%, 19rem); color: var(--text-secondary); font-size: .85rem; }

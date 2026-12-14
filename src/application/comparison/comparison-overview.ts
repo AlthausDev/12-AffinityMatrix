@@ -2,7 +2,7 @@ import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS, SemanticDimension } from '../.
 import { ComparisonContextIssues, ComparisonInteraction, ProfileComparisonResult } from '../../domain/comparison/comparison-model';
 import { Sex } from '../../domain/profile/models/profile-metadata';
 import { projectVectorProfile, VectorProjection } from '../profile/analysis/vector-profile-analysis';
-import { analyzeDimension, Coordinate } from '../profile/analysis/vector-statistics';
+import { analyzeDimension, Coordinate, coordinateWeight } from '../profile/analysis/vector-statistics';
 
 /** Disclosure thresholds for this presentation contract, not new preference weights. */
 export const COMPARISON_OVERVIEW_POLICY = {
@@ -39,6 +39,7 @@ export interface ComparisonOverview {
   readonly answeredInteractionCount: number;
   readonly scoredInteractionCount: number;
   readonly comparablePracticeCount: number;
+  readonly scoredPracticeCount: number;
   readonly comparableCategoryCount: number;
   readonly totalCategoryCount: number;
   readonly commonGroundCount: number;
@@ -78,6 +79,12 @@ function sharedPracticeIds(interactions: readonly ComparisonInteraction[]): read
     .map(([id]) => id);
 }
 
+function positivePracticeCount(projection: VectorProjection, coordinate: Coordinate): number {
+  return new Set(projection.evidence.filter(entry =>
+    entry.weight > 0 && entry.answer.preference !== 'not-interested' && entry.answer.preference !== 'boundary' && coordinateWeight(entry.question, coordinate) > 0)
+    .map(entry => entry.answer.practiceId)).size;
+}
+
 /** Positive overlap only. Signed axes are compared pole by pole, not by net zero. */
 export function sharedSemanticThemes(left: VectorProjection, right: VectorProjection): readonly SharedSemanticTheme[] {
   const coordinates: Coordinate[] = SEMANTIC_DIMENSIONS.flatMap<Coordinate>(dimension =>
@@ -88,8 +95,8 @@ export function sharedSemanticThemes(left: VectorProjection, right: VectorProjec
     const a = analyzeDimension(left.questions, left.evidence, coordinate);
     const b = analyzeDimension(right.questions, right.evidence, coordinate);
     if (a.score === null || b.score === null ||
-        a.practiceCount < COMPARISON_OVERVIEW_POLICY.semanticPracticeMinimum ||
-        b.practiceCount < COMPARISON_OVERVIEW_POLICY.semanticPracticeMinimum ||
+        positivePracticeCount(left, coordinate) < COMPARISON_OVERVIEW_POLICY.semanticPracticeMinimum ||
+        positivePracticeCount(right, coordinate) < COMPARISON_OVERVIEW_POLICY.semanticPracticeMinimum ||
         a.score < COMPARISON_OVERVIEW_POLICY.semanticInterestMinimum ||
         b.score < COMPARISON_OVERVIEW_POLICY.semanticInterestMinimum ||
         Math.abs(a.score - b.score) > COMPARISON_OVERVIEW_POLICY.semanticMaximumGap) return [];
@@ -109,11 +116,15 @@ export function buildComparisonOverview(
   const global = average(scored);
   const sharedPractices: SharedPracticeGroup[] = [];
   const categoryCandidates: { readonly overview: ComparisonCategoryOverview; readonly score: number }[] = [];
+  const reservedCategories = new Set<string>();
+  const reservedPractices = new Set(result.interactions.filter(entry =>
+    !entry.compatibility.commonGround || entry.compatibility.classification === 'boundary').map(entry => entry.practiceId));
   let limitedCategoryCount = 0;
   for (const category of result.categories) {
     if (category.answeredInteractionCount === 0) continue;
     const basis = category.interactions.filter(entry => entry.compatibility.classification !== 'boundary');
     const score = average(basis);
+    if (score === null || score <= COMPARISON_OVERVIEW_POLICY.distant) reservedCategories.add(category.categoryId);
     const sufficient = distinctPractices(basis) >= COMPARISON_OVERVIEW_POLICY.categoryPracticeMinimum;
     if (score !== null && score >= COMPARISON_OVERVIEW_POLICY.aligned) {
       const practiceIds = sharedPracticeIds(category.interactions);
@@ -129,18 +140,21 @@ export function buildComparisonOverview(
   }
   // Sorting remains internal; the exposed result carries no category-specific numerical scores.
   const categories = categoryCandidates.sort((a, b) => a.overview.band === 'distant' && b.overview.band === 'distant' ? a.score - b.score : b.score - a.score).map(entry => entry.overview);
+  const mayHighlight = (projection: VectorProjection): VectorProjection => projectVectorProfile(projection, question =>
+    !reservedPractices.has(question.practiceId) && !reservedCategories.has(question.categoryId ?? ''));
   return {
     compatibilityPercentage: global === null ? null : Math.round(global),
     answeredInteractionCount: result.answeredInteractionCount,
     scoredInteractionCount: scored.length,
     comparablePracticeCount: distinctPractices(result.interactions),
+    scoredPracticeCount: distinctPractices(scored),
     comparableCategoryCount: result.categories.filter(category => category.answeredInteractionCount > 0).length,
     totalCategoryCount: result.categories.length,
     commonGroundCount: result.commonGroundCount,
     boundaryCount: result.boundaryCount,
     discussionCount: result.classifications.conditioned + result.classifications.explorable + result.classifications['intensity-mismatch'],
     contextIssues: result.contextIssues,
-    sharedPractices, sharedThemes: left && right ? sharedSemanticThemes(left, right) : [],
+    sharedPractices, sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
     categories, limitedCategoryCount,
   };
 }

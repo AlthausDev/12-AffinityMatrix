@@ -1,0 +1,132 @@
+import { CatalogueSnapshot } from '../../domain/catalogue/models/catalogue-snapshot';
+import { createProfile } from '../../domain/profile/models/profile';
+import { AnswerScope, createAnswerKey, ProfileAnswers } from '../../domain/profile/models/profile-answer';
+import { Preference } from '../../domain/profile/models/preference';
+import { createSemanticVector, SemanticWeights } from '../../domain/catalogue/models/semantic-vector';
+import { ProfileComparator } from '../../domain/comparison/profile-comparator';
+import { resolveSemanticEvidence } from '../profile/analysis/semantic-evidence';
+import { ProjectedSemanticQuestion, VectorProjection } from '../profile/analysis/vector-profile-analysis';
+import { buildComparisonOverview, projectCounterpartEvidence, sharedSemanticThemes } from './comparison-overview';
+
+const groups = {
+  close: ['a', 'b', 'c', 'd'],
+  distant: ['secret-1', 'secret-2', 'secret-3'],
+  sparse: ['secret-single'],
+  boundaries: ['secret-boundary'],
+} as const;
+const snapshot: CatalogueSnapshot = {
+  version: 3,
+  catalogue: {
+    categories: Object.keys(groups).map((id, order) => ({ id, label: id, order })),
+    practices: Object.entries(groups).flatMap(([categoryId, ids]) => ids.map(id => ({
+      id, categoryId, label: id,
+      roles: [{ id: 'mutual', label: 'Participate', perspective: 'neutral' as const }],
+      compatibleRolePairs: [{ leftRoleId: 'mutual', rightRoleId: 'mutual' }],
+    }))),
+  },
+};
+
+function answers(values: Readonly<Record<string, Preference>>): ProfileAnswers {
+  return Object.fromEntries(Object.entries(values).map(([practiceId, preference]) =>
+    [createAnswerKey(practiceId, 'mutual'), { practiceId, roleId: 'mutual', preference }]));
+}
+
+function compare(left: Readonly<Record<string, Preference>>, right: Readonly<Record<string, Preference>>) {
+  const subject = (id: string, values: Readonly<Record<string, Preference>>) =>
+    createProfile({ id, now: '2026-12-14T00:00:00Z', answers: answers(values) });
+  return new ProfileComparator().compare(snapshot, subject('left', left), subject('right', right));
+}
+
+function projection(rows: readonly {id: string; weights: SemanticWeights; preference?: Preference; categoryId?: string; scope?: AnswerScope}[]): VectorProjection {
+  const questions: ProjectedSemanticQuestion[] = rows.map(row => ({
+    key: createAnswerKey(row.id, 'mutual', row.scope), practiceId: row.id, roleId: 'mutual',
+    vector: createSemanticVector(row.weights), tags: [],
+    ...(row.categoryId ? { categoryId: row.categoryId } : {}),
+    ...(row.scope ? { scope: row.scope } : {}),
+  }));
+  const responses: ProfileAnswers = Object.fromEntries(rows.flatMap(row => row.preference ? [[
+    createAnswerKey(row.id, 'mutual', row.scope), {
+      practiceId: row.id, roleId: 'mutual', preference: row.preference,
+      ...(row.scope ? { scope: row.scope } : {}),
+    }]] : []));
+  return { questions, evidence: resolveSemanticEvidence(questions, responses) };
+}
+
+describe('Comparator 2.0 collective overview', () => {
+  it('uses the existing pair scores, excludes boundaries and never exposes mismatched practice IDs', () => {
+    const left = { a: 'favorite', b: 'favorite', c: 'favorite', d: 'favorite',
+      'secret-1': 'favorite', 'secret-2': 'favorite', 'secret-3': 'favorite',
+      'secret-single': 'favorite', 'secret-boundary': 'favorite' } as const;
+    const right = { a: 'favorite', b: 'favorite', c: 'favorite', d: 'curious',
+      'secret-1': 'not-interested', 'secret-2': 'not-interested', 'secret-3': 'not-interested',
+      'secret-single': 'not-interested', 'secret-boundary': 'boundary' } as const;
+    const result = compare(left, right);
+    const overview = buildComparisonOverview(result);
+    expect(overview.compatibilityPercentage).toBe(Math.round((100 + 100 + 100 + 55) / 8));
+    expect(overview.scoredInteractionCount).toBe(8);
+    expect(overview.boundaryCount).toBe(1);
+    expect(overview.sharedPractices).toEqual([{ categoryId: 'close', practiceIds: ['a', 'b', 'c'], preliminary: false }]);
+    expect(overview.categories).toEqual([{ categoryId: 'close', band: 'aligned' }, { categoryId: 'distant', band: 'distant' }]);
+    expect(overview.limitedCategoryCount).toBe(2);
+    expect(JSON.stringify(overview)).not.toContain('secret-');
+    expect(JSON.stringify(overview)).not.toContain('answerKey');
+    expect(JSON.stringify(overview)).not.toContain('preference');
+    expect(buildComparisonOverview(compare(right, left))).toEqual(overview);
+  });
+
+  it('keeps absent and boundary-only evidence distinct from a measured zero', () => {
+    expect(buildComparisonOverview(compare({}, {})).compatibilityPercentage).toBeNull();
+    expect(buildComparisonOverview(compare({a: 'favorite'}, {a: 'boundary'}))).toMatchObject({
+      compatibilityPercentage: null, boundaryCount: 1, scoredPracticeCount: 0, sharedPractices: [],
+    });
+    expect(buildComparisonOverview(compare({a: 'favorite'}, {a: 'not-interested'}))).toMatchObject({
+      compatibilityPercentage: 0, scoredPracticeCount: 1, sharedPractices: [],
+    });
+    expect(buildComparisonOverview(compare({a: 'favorite'}, {a: 'like'})).sharedPractices).toEqual([
+      { categoryId: 'close', practiceIds: ['a'], preliminary: true },
+    ]);
+  });
+
+  it('withholds a named practice when another comparable interaction for it is not a strong match', () => {
+    const result = compare({ a: 'favorite', b: 'favorite', c: 'favorite' }, { a: 'favorite', b: 'favorite', c: 'favorite' });
+    const category = result.categories[0]!;
+    const extra = { ...category.interactions[0]!, id: 'extra', compatibility: {
+      classification: 'boundary' as const, score: 0, commonGround: false, requiresConversation: true,
+    }};
+    const synthetic = { ...result, interactions: [...result.interactions, extra],
+      categories: [{ ...category, interactions: [...category.interactions, extra] }, ...result.categories.slice(1)] };
+    expect(buildComparisonOverview(synthetic).sharedPractices[0]?.practiceIds).toEqual(['b', 'c']);
+  });
+});
+
+describe('Comparator 2.0 semantic overlap', () => {
+  const positive = (id: string, weights: SemanticWeights) => ({id, weights, preference: 'favorite' as const});
+  it('shows only jointly positive, sufficiently supported themes and resolves bipolar poles separately', () => {
+    const left = projection([positive('a', {intimacy: 1, pace: 1}), positive('b', {intimacy: 1, pace: 1})]);
+    const right = projection([positive('c', {intimacy: 1, pace: -1}), positive('d', {intimacy: 1, pace: -1})]);
+    expect(sharedSemanticThemes(left, right)).toEqual([{dimension: 'intimacy'}]);
+    expect(sharedSemanticThemes(left, left)).toContainEqual({dimension: 'pace', direction: 1});
+    expect(sharedSemanticThemes(left, projection([positive('c', {intimacy: 1}), {id: 'd', weights: {intimacy: 1}, preference: 'not-interested'}]))).toEqual([]);
+    expect(sharedSemanticThemes(left, projection([]))).toEqual([]);
+  });
+
+  it('filters incompatible counterpart contexts without creating new evidence', () => {
+    const source = projection([
+      {...positive('a', {intimacy: 1}), scope: {counterpartSex: 'male'}},
+      {...positive('b', {intimacy: 1}), scope: {counterpartSex: 'female'}},
+      positive('c', {intimacy: 1}),
+    ]);
+    expect(projectCounterpartEvidence(source, 'female').evidence.map(e => e.answer.practiceId)).toEqual(['b', 'c']);
+    expect(projectCounterpartEvidence(source, undefined).evidence.map(e => e.answer.practiceId)).toEqual(['c']);
+    expect(source.evidence).toHaveLength(3);
+  });
+
+  it('does not highlight themes supported only by a reserved distant category', () => {
+    const left = projection(groups.distant.map(id => ({...positive(id, {fantasy: 1}), categoryId: 'distant'})));
+    const right = projection(groups.distant.map(id => ({...positive(id, {fantasy: 1}), categoryId: 'distant'})));
+    const comparison = compare({'secret-1': 'favorite', 'secret-2': 'favorite', 'secret-3': 'favorite'},
+      {'secret-1': 'not-interested', 'secret-2': 'not-interested', 'secret-3': 'not-interested'});
+    expect(sharedSemanticThemes(left, right)).toContainEqual({dimension: 'fantasy'});
+    expect(buildComparisonOverview(comparison, left, right).sharedThemes).toEqual([]);
+  });
+});

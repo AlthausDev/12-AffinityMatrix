@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { ComparisonOverview, SharedSemanticTheme } from '../../../application/comparison/comparison-overview';
+import { COMPARISON_OVERVIEW_POLICY, ComparisonOverview, SharedSemanticTheme } from '../../../application/comparison/comparison-overview';
 import { CatalogueStore } from '../../core/state/catalogue.store';
 import { COMPARISON_SERVICE } from '../../core/di/comparison-service.token';
 import { ProfileStore } from '../../core/state/profile.store';
@@ -196,9 +196,9 @@ export class ProfileComparisonPageComponent {
 
   overviewReading(result: ComparisonOverview): string {
     if (result.compatibilityPercentage === null) return this.i18n.t('comparison.overview.empty');
-    if (result.comparablePracticeCount < 3) return this.i18n.t('comparison.overview.early');
-    return this.i18n.t(result.compatibilityPercentage >= 75 ? 'comparison.overview.high'
-      : result.compatibilityPercentage <= 40 ? 'comparison.overview.low' : 'comparison.overview.mid');
+    if (result.scoredPracticeCount < COMPARISON_OVERVIEW_POLICY.categoryPracticeMinimum) return this.i18n.t('comparison.overview.early');
+    return this.i18n.t(result.compatibilityPercentage >= COMPARISON_OVERVIEW_POLICY.aligned ? 'comparison.overview.high'
+      : result.compatibilityPercentage <= COMPARISON_OVERVIEW_POLICY.distant ? 'comparison.overview.low' : 'comparison.overview.mid');
   }
 
   themeLabel(theme: SharedSemanticTheme): string {
