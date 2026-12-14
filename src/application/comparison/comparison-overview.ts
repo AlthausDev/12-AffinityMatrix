@@ -15,6 +15,13 @@ export const COMPARISON_OVERVIEW_POLICY = {
   semanticHighlightLimit: 6,
 } as const;
 
+/** Curated everyday gestures only; catalogue affinity alone is not an activity recommendation. */
+export const SHARED_ACTIVITY_IDS = [
+  'kissing', 'holding-hands', 'verbal-affection', 'cuddling', 'hair-stroking',
+  'face-caressing', 'back-rubs', 'spooning', 'eye-contact',
+] as const;
+export type SharedActivityId = (typeof SHARED_ACTIVITY_IDS)[number];
+
 export interface SharedSemanticTheme {
   readonly dimension: SemanticDimension;
   readonly direction?: 1 | -1;
@@ -47,6 +54,7 @@ export interface ComparisonOverview {
   readonly discussionCount: number;
   readonly contextIssues: ComparisonContextIssues;
   readonly sharedPractices: readonly SharedPracticeGroup[];
+  readonly sharedActivityIdeas: readonly SharedActivityId[];
   readonly sharedThemes: readonly SharedSemanticTheme[];
   readonly categories: readonly ComparisonCategoryOverview[];
   readonly limitedCategoryCount: number;
@@ -77,6 +85,31 @@ function sharedPracticeIds(interactions: readonly ComparisonInteraction[]): read
   return [...groups].filter(([, entries]) => entries.every(entry =>
     entry.compatibility.classification === 'strong-match' && entry.compatibility.commonGround))
     .map(([id]) => id);
+}
+
+/** Suggestions are deliberately narrower than disclosed shared interests. */
+function sharedActivityIdeas(
+  interactions: readonly ComparisonInteraction[],
+  shared: readonly SharedPracticeGroup[],
+  projections: readonly (VectorProjection | undefined)[],
+): readonly SharedActivityId[] {
+  const disclosed = new Set(shared.flatMap(group => group.practiceIds));
+  const candidates = SHARED_ACTIVITY_IDS.filter(id => {
+    if (!disclosed.has(id)) return false;
+    const matches = interactions.filter(entry => entry.practiceId === id);
+    if (!matches.length || !matches.every(entry => [entry.left.answer, entry.right.answer].every(answer =>
+      answer.details?.context !== 'fantasy-only' && !answer.details?.dependsOn?.trim() &&
+      !answer.details?.refinements?.length))) return false;
+    // Do not suggest a gesture when other applicable answers qualify or reject it.
+    return projections.every(projection => !projection?.evidence.some(entry =>
+      entry.answer.practiceId === id && (entry.answer.preference === 'boundary' ||
+        entry.answer.preference === 'not-interested' || entry.answer.preference === 'depends' ||
+        entry.answer.details?.context === 'fantasy-only' || !!entry.answer.details?.dependsOn?.trim() ||
+        !!entry.answer.details?.refinements?.length)));
+  });
+  return candidates.sort((a, b) =>
+    (average(interactions.filter(entry => entry.practiceId === b)) ?? 0) -
+    (average(interactions.filter(entry => entry.practiceId === a)) ?? 0)).slice(0, 4);
 }
 
 function positivePracticeCount(projection: VectorProjection, coordinate: Coordinate): number {
@@ -154,7 +187,8 @@ export function buildComparisonOverview(
     boundaryCount: result.boundaryCount,
     discussionCount: result.classifications.conditioned + result.classifications.explorable + result.classifications['intensity-mismatch'],
     contextIssues: result.contextIssues,
-    sharedPractices, sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
+    sharedPractices, sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
+    sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
     categories, limitedCategoryCount,
   };
 }

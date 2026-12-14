@@ -130,3 +130,31 @@ describe('Comparator 2.0 semantic overlap', () => {
     expect(buildComparisonOverview(comparison, left, right).sharedThemes).toEqual([]);
   });
 });
+
+
+describe('shared everyday activity suggestions', () => {
+  it('only suggests curated strong matches and excludes fantasy, conditions and other reserved evidence', () => {
+    const original = compare({ a: 'favorite', b: 'favorite', c: 'favorite' }, { a: 'favorite', b: 'favorite', c: 'favorite' });
+    const category = original.categories[0]!;
+    const matches = category.interactions.map((entry, index) => {
+      const practiceId = ['kissing', 'holding-hands', 'cuddling'][index]!;
+      return { ...entry, practiceId,
+        left: { ...entry.left, answer: { ...entry.left.answer, practiceId,
+          ...(index === 1 ? { details: { context: 'fantasy-only' as const } } : index === 2 ? { details: { dependsOn: 'Private condition' } } : {}) }},
+        right: { ...entry.right, answer: { ...entry.right.answer, practiceId } },
+      };
+    });
+    const result = { ...original, interactions: matches, categories: [{ ...category, interactions: matches }, ...original.categories.slice(1)] };
+    const overview = buildComparisonOverview(result);
+    expect(overview.sharedActivityIdeas).toEqual(['kissing']);
+    expect(overview.sharedPractices[0]?.practiceIds).toEqual(['kissing', 'holding-hands', 'cuddling']);
+    expect(JSON.stringify(overview)).not.toContain('Private condition');
+    const reserved = projection([{id: 'kissing', weights: {affectivity: 1}, preference: 'boundary'}]);
+    expect(buildComparisonOverview(result, reserved).sharedActivityIdeas).toEqual([]);
+  });
+
+  it('never promotes an arbitrary matching catalogue practice to an activity suggestion', () => {
+    expect(buildComparisonOverview(compare({a: 'favorite', b: 'favorite', c: 'favorite'},
+      {a: 'favorite', b: 'favorite', c: 'favorite'})).sharedActivityIdeas).toEqual([]);
+  });
+});
