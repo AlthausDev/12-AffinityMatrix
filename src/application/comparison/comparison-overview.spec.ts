@@ -163,3 +163,43 @@ describe('shared everyday activity suggestions', () => {
     const rows = ['a', 'b'].map(id => ({id, weights: {affectivity: 1}, preference: 'like' as const}));
     expect(sharedSemanticThemes(projection(rows), projection(rows))).toEqual([{dimension: 'affectivity', level: 'strong'}]);
  });
+
+
+describe('counterpart dependency isolation', () => {
+  it('does not let an excluded scoped answer promote a retained unscoped prerequisite', () => {
+    const source = projection([
+      {id: 'general', weights: {affectivity: 1}, preference: 'not-interested'},
+      {id: 'specific', weights: {affectivity: 1}, preference: 'favorite', scope: {counterpartSex: 'female'}},
+    ]);
+    const prerequisite = createAnswerKey('general', 'mutual');
+    const questions = source.questions.map(q => q.practiceId === 'specific' ? {...q, requires: [prerequisite]} : q);
+    const original: ProfileAnswers = Object.fromEntries(source.evidence.map(e => [e.question.key, e.answer]));
+    const complete = {questions, evidence: resolveSemanticEvidence(questions, original)};
+    expect(complete.evidence[0]?.effectivePreference).toBe('depends');
+    const selected = projectCounterpartEvidence(complete, 'male');
+    expect(selected.evidence).toHaveLength(1);
+    expect(selected.evidence[0]).toMatchObject({effectivePreference: 'not-interested', weight: 0, inferredFrom: []});
+    expect(projectCounterpartEvidence(complete, undefined).evidence).toEqual(selected.evidence);
+    expect(projectCounterpartEvidence(complete, 'female').evidence[0]?.effectivePreference).toBe('depends');
+    expect(complete.evidence[0]?.effectivePreference).toBe('depends');
+    expect(original[prerequisite]?.preference).toBe('not-interested');
+  });
+
+  it('retains valid same-context dependencies and never changes an explicit boundary', () => {
+    const scope = {counterpartSex: 'male'} as const;
+    const source = projection([
+      {id: 'general', weights: {affectivity: 1}, preference: 'not-interested', scope},
+      {id: 'specific', weights: {affectivity: 1}, preference: 'favorite', scope},
+      {id: 'limit', weights: {affectivity: 1}, preference: 'boundary', scope},
+    ]);
+    const prerequisite = createAnswerKey('general', 'mutual', scope);
+    const boundary = createAnswerKey('limit', 'mutual', scope);
+    const questions = source.questions.map(q => q.practiceId === 'specific' ? {...q, requires: [prerequisite, boundary]} : q);
+    const original: ProfileAnswers = Object.fromEntries(source.evidence.map(e => [e.question.key, e.answer]));
+    const complete = {questions, evidence: resolveSemanticEvidence(questions, original)};
+    const selected = projectCounterpartEvidence(complete, 'male');
+    expect(selected.evidence[0]).toMatchObject({effectivePreference: 'depends', weight: .38});
+    expect(selected.evidence[2]).toMatchObject({effectivePreference: 'boundary', weight: 0, inferredFrom: []});
+    expect(projectCounterpartEvidence(complete, 'female').evidence).toEqual([]);
+  });
+});

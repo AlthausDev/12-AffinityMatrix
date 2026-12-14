@@ -5,6 +5,8 @@ import { createProfile } from '../../../../domain/profile/models/profile';
 import { SemanticAnalysisService, SemanticAnalysisResult } from '../../../../application/profile/analysis/semantic-analysis-service';
 import { ProjectedSemanticQuestion, VectorProfileAnalysis, VectorProjection, projectVectorProfile, summarizeVectorProfile, dimensionMaterialization } from '../../../../application/profile/analysis/vector-profile-analysis';
 import { analyzeDimension, analyzeInteraction, analyzeSpecial, WeightedResult } from '../../../../application/profile/analysis/vector-statistics';
+import { ComparisonService } from '../../../../application/comparison/comparison-service';
+import { projectCounterpartEvidence } from '../../../../application/comparison/comparison-overview';
 import { StaticCatalogueProvider } from '../../static-catalogue.provider';
 import { CURRENT_CATALOGUE_SNAPSHOT as snapshot } from '../catalogue';
 import { CATALOGUE_V3_VECTOR_SOURCE } from '../insights/semantic-vectors';
@@ -387,5 +389,58 @@ describe('0.4.9 diagnostic computation benchmark', () => {
       }));
     }
     // Timings are diagnostic measurements, not a hardware-dependent pass/fail budget.
+  }, 30_000);
+});
+
+
+describe('0.5 counterpart context isolation across the current catalogue', () => {
+  it('audits all expanded dependency edges and keeps the full comparison invariant when excluded answers change', () => {
+    const comparison = new ComparisonService(undefined, service);
+    const sexes = ['female', 'male'] as const;
+    const profiles = sexes.map(sex => createProfile({id: 'scope-' + sex, now: blank.createdAt,
+      metadata: {sex, orientation: 'bisexual'}}));
+    let edges = 0;
+    for (const profile of profiles) {
+      const prepared = analysis.prepare(snapshot, profile);
+      const questions = new Map(prepared.questions.map(q => [q.key, q]));
+      for (const question of prepared.questions) {
+        for (const key of question.requires ?? []) {
+          const prerequisite = questions.get(key);
+          expect(prerequisite, key).toBeDefined();
+          expect(prerequisite?.scope, key).toEqual(question.scope);
+          expect(prerequisite?.roleId, key).toBe(question.roleId);
+          edges++;
+        }
+      }
+    }
+    expect(edges).toBeGreaterThan(0);
+
+    const make = (profile: typeof blank, counterpartSex: 'female' | 'male', excluded: Preference) => {
+      const questions = analysis.prepare(snapshot, profile).questions;
+      const answers = answersFor(questions, q => q.scope?.counterpartSex !== undefined &&
+        q.scope.counterpartSex !== counterpartSex ? excluded : preferences[seeded(q.key, 509) % preferences.length]);
+      return {...profile, answers};
+    };
+    let pairs = 0;
+    for (const left of profiles) {
+      for (const right of profiles) {
+        const a = make(left, right.metadata.sex!, 'favorite');
+        const b = make(right, left.metadata.sex!, 'favorite');
+        const aChanged = make(left, right.metadata.sex!, 'boundary');
+        const bChanged = make(right, left.metadata.sex!, 'not-interested');
+        const expected = comparison.compareOverview(snapshot, a, b);
+        expect(comparison.compareOverview(snapshot, aChanged, b)).toEqual(expected);
+        expect(comparison.compareOverview(snapshot, a, bChanged)).toEqual(expected);
+        expect(comparison.compareOverview(snapshot, aChanged, bChanged)).toEqual(expected);
+        const first = projectCounterpartEvidence(analysis.prepare(snapshot, a), right.metadata.sex);
+        const second = projectCounterpartEvidence(analysis.prepare(snapshot, aChanged), right.metadata.sex);
+        expect(second).toEqual(first);
+        expect(first.questions.every(q => q.scope?.counterpartSex === undefined ||
+          q.scope.counterpartSex === right.metadata.sex)).toBe(true);
+        pairs++;
+      }
+    }
+    expect(pairs).toBe(4);
+    console.log('COMPARISON_CONTEXT_AUDIT_050 ' + JSON.stringify({edges, orderedPairs: pairs, overviewVariations: pairs * 3}));
   }, 30_000);
 });

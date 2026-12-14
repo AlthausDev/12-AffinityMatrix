@@ -1,6 +1,8 @@
 import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS, SemanticDimension } from '../../domain/catalogue/models/semantic-vector';
 import { ComparisonContextIssues, ComparisonInteraction, ProfileComparisonResult } from '../../domain/comparison/comparison-model';
 import { Sex } from '../../domain/profile/models/profile-metadata';
+import { ProfileAnswers } from '../../domain/profile/models/profile-answer';
+import { resolveSemanticEvidence } from '../profile/analysis/semantic-evidence';
 import { projectVectorProfile, VectorProjection } from '../profile/analysis/vector-profile-analysis';
 import { analyzeDimension, Coordinate, coordinateWeight } from '../profile/analysis/vector-statistics';
 
@@ -63,8 +65,14 @@ export interface ComparisonOverview {
 }
 
 export function projectCounterpartEvidence(projection: VectorProjection, counterpartSex: Sex | undefined): VectorProjection {
-  return projectVectorProfile(projection, question =>
+  const selected = projectVectorProfile(projection, question =>
     question.scope?.counterpartSex === undefined || question.scope.counterpartSex === counterpartSex);
+  // Unlike an individual dashboard projection, a comparison must resolve dependencies
+  // solely from original answers in the selected counterpart context. A discarded
+  // question must never promote a retained prerequisite to conditional interest.
+  const answers: ProfileAnswers = Object.fromEntries(selected.evidence.map(entry =>
+    [entry.question.key, entry.answer] as const));
+  return { questions: selected.questions, evidence: resolveSemanticEvidence(selected.questions, answers) };
 }
 
 function distinctPractices(interactions: readonly ComparisonInteraction[]): number {
