@@ -46,7 +46,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
             </div>
           </section>
         } @else if (selectedProfile(); as rightProfile) {
-          <section class="panel comparison-selector" aria-labelledby="comparison-target-title">
+          <section id="comparison-profiles" class="panel comparison-selector" aria-labelledby="comparison-target-title">
             <div class="pair-heading">
               <div><h2 id="comparison-target-title">{{ i18n.t('comparison.profiles') }}</h2><p>{{ i18n.t('comparison.pair.subtitle') }}</p></div>
               <label class="select-field"><span>{{ i18n.t('comparison.compareWith') }}</span>

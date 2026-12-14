@@ -31,11 +31,11 @@
 .profile-pair-card:hover,.profile-pair-card:focus-visible{border-color:var(--compare-accent);box-shadow:0 0 1rem color-mix(in srgb,var(--compare-accent) 25%,transparent)}
 .profile-pair-card small{display:block;color:var(--compare-accent);font-size:.75rem;margin-top:.35rem}
 .select-field>span{color:var(--compare-rose);font-weight:600}
-.aligned-score{display:flex;align-items:baseline;gap:.45rem;margin:.5rem 0;color:var(--compare-mint)}
+.aligned-score{display:flex;align-items:baseline;gap:.45rem;margin:.5rem 0;color:var(--compare-accent)}
 .aligned-score strong{font-size:1.35rem}
 .aligned-score span{font-size:.7rem;color:var(--text-secondary)}
 .aligned-track{height:.3rem;background:#152039;border-radius:.2rem;overflow:hidden;margin-bottom:.65rem}
-.aligned-track span{display:block;height:100%;background:var(--compare-mint);box-shadow:0 0 .5rem var(--compare-mint)}
+.aligned-track span{display:block;height:100%;background:var(--compare-accent);box-shadow:0 0 .5rem var(--compare-accent)}
 @media(max-width:760px){.pair-heading{grid-template-columns:1fr}}
 .select-field { display: grid; gap: .4rem; min-width: min(100%, 19rem); color: var(--text-secondary); font-size: .85rem; }
 .select-field select { width: 100%; padding: .7rem .8rem; border: 1px solid var(--border-strong); border-radius: .5rem; background: var(--surface-elevated); color: var(--text-primary); }
@@ -123,4 +123,8 @@
   .comparison-accent-card::before { display: none; }
   .theme-meter i, .category-signal i { border: 1px solid CanvasText; }
   .theme-meter i:first-child, .category-signal i:first-child { background: Highlight; }
+}
+
+@media (min-width:80rem) and (max-width:95.999rem) {
+  .comparison-page:has(app-comparison-navigation) { width:min(calc(100% - 14rem),68rem); margin-left:max(13rem,calc((100% - 68rem)/2)); margin-right:auto; }
 }

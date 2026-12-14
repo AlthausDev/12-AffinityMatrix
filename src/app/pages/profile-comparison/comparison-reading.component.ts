@@ -3,6 +3,7 @@ import type { ComparisonOverview } from '../../../application/comparison/compari
 import { CatalogueStore } from '../../core/state/catalogue.store';
 import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
+import { discoveryEditorial } from './comparison-editorial-copy';
 
 @Component({
   selector:'app-comparison-reading',
@@ -39,7 +40,7 @@ import { TranslationService } from '../../i18n/translation.service';
                   <h3>{{ practiceLabel(row.practiceId) }}</h3>
                   <div class="track" aria-hidden="true"><span [style.width.%]="row.percentage"></span></div>
                   <small class="tag">{{ i18n.t(row.bothCurious ? 'comparison.discovery.both' : 'comparison.discovery.one') }}</small>
-                  <p>{{ i18n.t(row.bothCurious ? 'comparison.discovery.bothReading' : 'comparison.discovery.oneReading') }}</p>
+                  <p>{{ discoveryReading(row.categoryId, row.practiceId, row.bothCurious) }}</p>
                 </article>
               }
             </div>
@@ -70,13 +71,13 @@ import { TranslationService } from '../../i18n/translation.service';
             <details class="difference-list">
               <summary>{{ i18n.t('comparison.differences.count',{count:result().discovery.differences.length}) }}</summary>
               @for (row of result().discovery.differences.slice(0,6); track row.practiceId) {
-                <article class="difference-row"><div><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }}</small></div>
+                <article class="difference-row"><div><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }} · {{ i18n.t('comparison.differences.interactions',{count:row.interactionCount}) }}</small></div>
                   <span [attr.data-kind]="row.kind">{{ i18n.t(row.kind === 'boundary' ? 'comparison.differences.boundary' : row.kind === 'both-uninterested' ? 'comparison.differences.both' : 'comparison.differences.mismatch') }}</span></article>
               }
               @if(result().discovery.differences.length>6){
-                <details class="difference-rest"><summary>{{ i18n.t('comparison.affinity.more',{count:result().discovery.differences.length-6}) }}</summary>
+                <details class="difference-rest"><summary>{{ i18n.t('comparison.differences.more',{count:result().discovery.differences.length-6}) }}</summary>
                   @for (row of result().discovery.differences.slice(6); track row.practiceId) {
-                    <article class="difference-row"><div><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }}</small></div>
+                    <article class="difference-row"><div><strong>{{ practiceLabel(row.practiceId) }}</strong><small>{{ categoryLabel(row.categoryId) }} · {{ i18n.t('comparison.differences.interactions',{count:row.interactionCount}) }}</small></div>
                       <span [attr.data-kind]="row.kind">{{ i18n.t(row.kind === 'boundary' ? 'comparison.differences.boundary' : row.kind === 'both-uninterested' ? 'comparison.differences.both' : 'comparison.differences.mismatch') }}</span></article>
                   }
                 </details>
@@ -100,6 +101,9 @@ export class ComparisonReadingComponent {
     if (result.compatibilityPercentage === null || result.scoredPracticeCount < 3) return 'comparison.quick.early';
     return result.compatibilityPercentage >= 75 ? 'comparison.quick.high' : result.compatibilityPercentage <= 40 ? 'comparison.quick.low' : 'comparison.quick.medium';
   });
+  discoveryReading(categoryId:string, practiceId:string, both:boolean):string {
+    return discoveryEditorial(categoryId, practiceId, both, this.i18n.locale()==='es');
+  }
   categoryLabel(id:string):string {const category=this.catalogue.snapshot()?.catalogue.categories.find(item=>item.id===id);return category?this.text.categoryLabel(category):id;}
   practiceLabel(id:string):string {const practice=this.catalogue.snapshot()?.catalogue.practices.find(item=>item.id===id);return practice?this.text.practiceLabel(practice):id;}
 }

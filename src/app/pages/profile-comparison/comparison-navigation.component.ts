@@ -22,7 +22,7 @@ import { TranslationService } from '../../i18n/translation.service';
     button{display:flex;align-items:center;gap:.45rem;white-space:nowrap;flex:none;border:0;border-radius:.35rem;background:transparent;color:var(--text-secondary);font:inherit;font-size:.78rem;text-align:left;padding:.45rem .55rem;cursor:pointer}
     button i{width:.36rem;height:.36rem;flex:none;border-radius:50%;background:#ba9aff;box-shadow:0 0 .35rem #ba9aff}
     button:hover,button:focus-visible{color:var(--text-primary);background:#394366;outline-offset:1px}
-    @media(min-width:96rem){:host{position:fixed;top:7rem;left:calc(50% - 46.5rem);width:11.5rem;margin:0}nav{display:grid;gap:.2rem;max-height:calc(100dvh - 8rem);overflow:auto;padding:.75rem}nav strong{display:block;color:#ba9aff;font-size:.85rem;padding:.3rem .5rem}button{white-space:normal}}
+    @media(min-width:80rem){:host{position:fixed;top:7rem;left:max(1rem,calc(50% - 46.5rem));width:11.5rem;margin:0}nav{display:grid;gap:.2rem;max-height:calc(100dvh - 8rem);overflow:auto;padding:.75rem}nav strong{display:block;color:#ba9aff;font-size:.85rem;padding:.3rem .5rem}button{white-space:normal}}
   `,
 })
 export class ComparisonNavigationComponent {
@@ -30,6 +30,7 @@ export class ComparisonNavigationComponent {
   readonly i18n = inject(TranslationService);
   private readonly document = inject(DOCUMENT);
   readonly items = [
+    {id:'comparison-profiles',key:'comparison.nav.profiles'},
     {id:'comparison-quick',key:'comparison.nav.quick'},
     {id:'comparison-global',key:'comparison.nav.global'},
     {id:'comparison-themes',key:'comparison.nav.themes'},

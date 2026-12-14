@@ -242,3 +242,13 @@ describe('shared discoveries and final differences', () => {
     expect(overview.discovery.differences.map(row=>row.kind)).toEqual(['boundary','different-interest']);
   });
 });
+
+it('includes explicit want-to-try evidence but excludes fantasy-only and conditional topics from discovery cards', () => {
+  const original=compare({a:'curious',b:'favorite',c:'favorite',d:'depends'}, {a:'curious',b:'favorite',c:'favorite',d:'favorite'});
+  const matches=original.interactions.map(entry=> {
+    if(entry.practiceId!=='b' && entry.practiceId!=='c') return entry;
+    return {...entry,left:{...entry.left,answer:{...entry.left.answer,details:{context:entry.practiceId==='b'?'want-to-try' as const:'fantasy-only' as const}}}};
+  });
+  const result={...original,interactions:matches,categories:original.categories.map(category=>({...category,interactions:matches.filter(entry=>entry.categoryId===category.categoryId)}))};
+  expect(buildComparisonOverview(result).discovery.opportunities.map(row=>row.practiceId)).toEqual(['a','b']);
+});

@@ -95,3 +95,30 @@ export const ACTIVITY_IDEAS: Readonly<Record<SharedActivityId, Copy>> = {
   spooning: ['Un rato de descanso abrazados, en una postura cómoda para ambos. No todo necesita un plan.', 'A little time resting in an embrace, in a position comfortable for both. Not everything needs a plan.'],
   'eye-contact': ['Una mirada compartida y una sonrisa. Si os sentís cómodos, dejad que el momento encuentre su ritmo.', 'A shared glance and a smile. If you feel comfortable, let the moment find its pace.'],
 };
+
+/** Non-explicit prompts for compatible curiosity. Catalogue labels describe the topic;
+ * the copy invites communication, never extrapolates intent from the score. */
+const DISCOVERY_READINGS: Readonly<Record<string, Copy>> = {
+  'affection-intimacy': ['Quizá tengáis un gesto pendiente de descubrir. Contaros qué os hace sentir cerca puede ser un comienzo encantador.', 'Perhaps there is a gesture you have yet to discover. Sharing what makes you feel close can be a lovely beginning.'],
+  'clothing-appearance': ['Una buena excusa para intercambiar ideas de estilo. Elegid juntos algún detalle que os haga sonreír.', 'A good excuse to exchange style ideas. Choose a detail together that makes you smile.'],
+  'places-settings': ['¿Qué tiene de especial ese escenario para cada uno? Imaginad juntos un ambiente que os resulte cómodo y agradable.', 'What makes that setting special for each of you? Imagine an atmosphere together that feels comfortable and pleasant.'],
+  'sexual-style': ['El mismo tema puede tener ritmos muy distintos. Conversad sobre el ambiente, la frecuencia y el significado que le dais.', 'The same topic can have very different rhythms. Discuss atmosphere, frequency and what it means to you.'],
+  'roleplay': ['Comparad lo que os atrae de la idea: la historia, la estética o el papel ficticio. No hace falta convertir una fantasía en un plan.', 'Compare what appeals to you about the idea: the story, aesthetics or fictional role. A fantasy need not become a plan.'],
+  'toys': ['Puede ser interesante comparar qué características os despiertan curiosidad y cuáles preferís descartar. El interés no determina la seguridad.', 'It can be interesting to compare which characteristics spark your curiosity and which you would rather rule out. Interest does not establish safety.'],
+  'sexual-accessories': ['A veces el detalle que despierta curiosidad es muy concreto. Comparad qué entendéis por él y qué condiciones consideráis importantes.', 'Sometimes curiosity centers on a very specific detail. Compare what you mean by it and which conditions matter to you.'],
+  'power': ['Compartís interés por el tema, pero quizá no por el mismo significado. Conviene hablar de roles, acuerdos y límites, sin presuponer permisos.', 'You share interest in the topic, but perhaps not its meaning. Discuss roles, agreements and boundaries without assuming permission.'],
+  'restraint': ['La coincidencia es un punto de partida para entender vuestras respuestas, no una indicación de seguridad ni una propuesta de realizar la práctica.', 'The match is a starting point for understanding your answers, not an indication of safety or a suggestion to enact the activity.'],
+  'sensation': ['Las sensaciones son muy personales. Hablad de lo que os intriga y de las diferencias entre curiosidad, comodidad y tolerancia.', 'Sensations are very personal. Discuss what intrigues you and the differences between curiosity, comfort and tolerance.'],
+  'groups': ['El contexto cambia mucho el significado de una respuesta. Comparad vuestras expectativas sin asumir que otras personas participan ni están de acuerdo.', 'Context changes the meaning of an answer considerably. Compare expectations without assuming anyone else participates or agrees.'],
+  'surrealism': ['Una coincidencia en la imaginación puede dar lugar a una conversación curiosa. No necesita salir del terreno ficticio.', 'An overlap in imagination can spark an interesting conversation. It need not leave the fictional realm.'],
+  'taboo-fantasies': ['Coincidencia temática en ficción. No se interpreta como una propuesta para llevarla a la realidad.', 'Thematic overlap in fiction. It is not interpreted as a proposal to enact it.'],
+  'edge': ['Un interés coincidente no demuestra seguridad ni conveniencia. Podéis aclarar qué significa la respuesta sin convertirla en un reto.', 'Shared interest does not establish safety or suitability. You can clarify what the answer means without making it a challenge.'],
+};
+
+export function discoveryEditorial(categoryId:string, practiceId:string, both:boolean, es:boolean):string {
+  const idea=Object.hasOwn(ACTIVITY_IDEAS,practiceId) ? ACTIVITY_IDEAS[practiceId as SharedActivityId] : undefined;
+  const copy=idea ?? DISCOVERY_READINGS[categoryId] ?? (both
+    ? ['Dos respuestas curiosas y un tema del que hablar. ¿Qué os llama la atención y qué preferís dejar en la imaginación?', 'Two curious answers and a topic to discuss. What catches your attention, and what would you rather leave to imagination?']
+    : ['Hay un punto de encuentro interesante. Comparad qué os despierta curiosidad y qué condiciones necesita cada persona.', 'There is an interesting point of connection. Compare what sparks curiosity and what conditions each person needs.']);
+  return copy[es?0:1];
+}
