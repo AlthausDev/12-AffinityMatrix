@@ -78,6 +78,10 @@ export function categoryEditorial(id: string, band: ComparisonCategoryOverview['
 }
 
 export const ACTIVITY_IDEAS: Readonly<Record<SharedActivityId, Copy>> = {
+  cosplay: ['Un pequeño reto de vestuario: elegid juntos un personaje o una estética divertida, sin obligación de representar nada más.', 'A little wardrobe challenge: choose a fun character or aesthetic together, with no obligation to act anything else out.'],
+  'silk-satin': ['Compartís el gusto por estos tejidos. Podéis elegir juntos un detalle de seda o satén para una ocasión especial.', 'You share a liking for these fabrics. Choose a silk or satin detail together for a special occasion.'],
+  'lace-clothing': ['Una elección de estilo compartida puede ser una pequeña sorpresa. Dejad que cada persona elija lo que le resulte cómodo.', 'A shared style choice can be a little surprise. Let each person choose what feels comfortable.'],
+  'first-date-roleplay': ['¿Una primera cita otra vez? Elegid un lugar agradable y recuperad la gracia de conoceros, sin necesidad de seguir un guion.', 'A first date all over again? Pick a pleasant place and rediscover the fun of getting to know each other, without following a script.'],
   kissing: ['¿Y si os regaláis un beso sin mirar el reloj? Si ambos tenéis ganas, lo sencillo puede resultar deliciosamente memorable.', 'How about a kiss without watching the clock? If you both feel like it, simplicity can be delightfully memorable.'],
   'holding-hands': ['Una mano entrelazada con la otra durante un paseo. Un gesto pequeño, con mucho que decir.', 'Hands intertwined on a walk. A small gesture with plenty to say.'],
   'verbal-affection': ['Deciros algo bonito que normalmente se queda sin pronunciar. Una sorpresa agradable no necesita grandes preparativos.', 'Tell each other something lovely that usually goes unsaid. A pleasant surprise needs little preparation.'],

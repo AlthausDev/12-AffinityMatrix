@@ -203,3 +203,26 @@ describe('counterpart dependency isolation', () => {
     expect(projectCounterpartEvidence(complete, 'female').evidence).toEqual([]);
   });
 });
+
+
+describe('concrete shared preference intensity', () => {
+  it('distinguishes favorite, like and conditional matches independently of role compatibility', () => {
+    const overview = buildComparisonOverview(compare(
+      {a:'favorite', b:'like', c:'depends', d:'favorite'},
+      {a:'favorite', b:'like', c:'favorite', d:'not-interested'}));
+    expect(overview.practiceAffinity.practices).toEqual([
+      {practiceId:'a',categoryId:'close',percentage:100,conditional:false,exploratory:false},
+      {practiceId:'b',categoryId:'close',percentage:78,conditional:false,exploratory:false},
+      {practiceId:'c',categoryId:'close',percentage:38,conditional:true,exploratory:false},
+    ]);
+  });
+  it('does not expose practice affinity in distant categories or turn shared physical tastes into attraction', () => {
+    const original = compare({a:'favorite', b:'favorite', c:'favorite', 'secret-1':'favorite','secret-2':'favorite','secret-3':'favorite'},
+      {a:'favorite', b:'favorite', c:'favorite', 'secret-1':'favorite','secret-2':'not-interested','secret-3':'not-interested'});
+    const physical = {...original, interactions: original.interactions.map(entry => entry.categoryId === 'close' ? {...entry,categoryId:'body-fetishes'} : entry),
+      categories: original.categories.map(category => category.categoryId === 'close' ? {...category,categoryId:'body-fetishes'} : category)};
+    expect(buildComparisonOverview(physical).practiceAffinity).toEqual({practices:[],physicalInterestCount:3});
+    expect(buildComparisonOverview(original).categoryEvidence).toContainEqual({band:'distant',size:'small'});
+    expect(buildComparisonOverview(original).alignedCategoryScores).toEqual({close:100});
+  });
+});

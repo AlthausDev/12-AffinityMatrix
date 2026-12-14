@@ -5,6 +5,7 @@ import { ProfileAnswers } from '../../domain/profile/models/profile-answer';
 import { resolveSemanticEvidence } from '../profile/analysis/semantic-evidence';
 import { projectVectorProfile, VectorProjection } from '../profile/analysis/vector-profile-analysis';
 import { analyzeDimension, Coordinate, coordinateWeight } from '../profile/analysis/vector-statistics';
+import { buildPracticeAffinities, PracticeAffinitySummary } from './comparison-practice-affinities';
 
 /** Disclosure thresholds for this presentation contract, not new preference weights. */
 export const COMPARISON_OVERVIEW_POLICY = {
@@ -20,7 +21,7 @@ export const COMPARISON_OVERVIEW_POLICY = {
 /** Curated everyday gestures only; catalogue affinity alone is not an activity recommendation. */
 export const SHARED_ACTIVITY_IDS = [
   'kissing', 'holding-hands', 'verbal-affection', 'cuddling', 'hair-stroking',
-  'face-caressing', 'back-rubs', 'spooning', 'eye-contact',
+  'face-caressing', 'back-rubs', 'spooning', 'eye-contact', 'cosplay', 'silk-satin', 'lace-clothing', 'first-date-roleplay',
 ] as const;
 export type SharedActivityId = (typeof SHARED_ACTIVITY_IDS)[number];
 
@@ -58,6 +59,9 @@ export interface ComparisonOverview {
   readonly discussionCount: number;
   readonly contextIssues: ComparisonContextIssues;
   readonly sharedPractices: readonly SharedPracticeGroup[];
+  readonly practiceAffinity: PracticeAffinitySummary;
+  readonly categoryEvidence: readonly { band: ComparisonCategoryOverview['band']; size: 'small' | 'medium' | 'large' }[];
+  readonly alignedCategoryScores: Readonly<Record<string, number>>;
   readonly sharedActivityIdeas: readonly SharedActivityId[];
   readonly sharedThemes: readonly SharedSemanticTheme[];
   readonly categories: readonly ComparisonCategoryOverview[];
@@ -117,9 +121,18 @@ function sharedActivityIdeas(
         entry.answer.details?.context === 'fantasy-only' || !!entry.answer.details?.dependsOn?.trim() ||
         !!entry.answer.details?.refinements?.length)));
   });
-  return candidates.sort((a, b) =>
+  const family = (id: SharedActivityId) => ['cosplay', 'silk-satin', 'lace-clothing'].includes(id) ? 'style'
+    : id === 'first-date-roleplay' || id === 'eye-contact' ? 'play'
+    : id === 'back-rubs' || id === 'hair-stroking' || id === 'face-caressing' ? 'care' : 'affection';
+  const categoryScore = (id: SharedActivityId) => {
+    const categoryId = interactions.find(entry => entry.practiceId === id)?.categoryId;
+    return average(interactions.filter(entry => entry.categoryId === categoryId && entry.compatibility.classification !== 'boundary')) ?? 0;
+  };
+  const ranked = candidates.sort((a, b) => categoryScore(b) - categoryScore(a) ||
     (average(interactions.filter(entry => entry.practiceId === b)) ?? 0) -
-    (average(interactions.filter(entry => entry.practiceId === a)) ?? 0)).slice(0, 4);
+    (average(interactions.filter(entry => entry.practiceId === a)) ?? 0));
+  const distinct = ranked.filter((id, index) => ranked.findIndex(other => family(other) === family(id)) === index);
+  return [...distinct, ...ranked.filter(id => !distinct.includes(id))].slice(0, 4);
 }
 
 function positivePracticeCount(projection: VectorProjection, coordinate: Coordinate): number {
@@ -164,6 +177,8 @@ export function buildComparisonOverview(
   const reservedCategories = new Set<string>();
   const reservedPractices = new Set(result.interactions.filter(entry =>
     !entry.compatibility.commonGround || entry.compatibility.classification === 'boundary').map(entry => entry.practiceId));
+  const categoryEvidence: ComparisonOverview['categoryEvidence'][number][] = [];
+  const alignedCategoryScores: Record<string, number> = {};
   let limitedCategoryCount = 0;
   for (const category of result.categories) {
     if (category.answeredInteractionCount === 0) continue;
@@ -182,6 +197,9 @@ export function buildComparisonOverview(
     const band = score >= COMPARISON_OVERVIEW_POLICY.aligned ? 'aligned'
       : score <= COMPARISON_OVERVIEW_POLICY.distant ? 'distant' : 'mixed';
     categoryCandidates.push({ overview: { categoryId: category.categoryId, band }, score });
+    const count = distinctPractices(basis);
+    categoryEvidence.push({band, size: count >= 15 ? 'large' : count >= 6 ? 'medium' : 'small'});
+    if (band === 'aligned') alignedCategoryScores[category.categoryId] = Math.round(score);
   }
   // Sorting remains internal; the exposed result carries no category-specific numerical scores.
   const categories = categoryCandidates.sort((a, b) => a.overview.band === 'distant' && b.overview.band === 'distant' ? a.score - b.score : b.score - a.score).map(entry => entry.overview);
@@ -201,6 +219,7 @@ export function buildComparisonOverview(
     contextIssues: result.contextIssues,
     sharedPractices: sharedPractices.sort((a, b) => b.practiceIds.length - a.practiceIds.length), sharedActivityIdeas: sharedActivityIdeas(result.interactions, sharedPractices, [left, right]),
     sharedThemes: left && right ? sharedSemanticThemes(mayHighlight(left), mayHighlight(right)) : [],
-    categories, limitedCategoryCount,
+    categories, limitedCategoryCount, categoryEvidence, alignedCategoryScores,
+    practiceAffinity: buildPracticeAffinities(result, COMPARISON_OVERVIEW_POLICY.distant),
   };
 }
