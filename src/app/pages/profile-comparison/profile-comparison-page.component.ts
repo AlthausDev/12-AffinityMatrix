@@ -9,8 +9,8 @@ import { TranslationService } from '../../i18n/translation.service';
 import { DIMENSION_COPY } from '../../shared/ui/semantic-dimension-copy';
 import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
-import { categoryEditorial, themeEditorial } from './comparison-editorial-copy';
-import { chooseReading, OVERVIEW_READINGS } from './comparison-reading-variants';
+import { themeEditorial } from './comparison-editorial-copy';
+import { categoryNarrative, comparisonNarrative } from './comparison-narrative';
 import { ComparisonChartsComponent } from './comparison-charts.component';
 import { ComparisonAffinityListComponent } from './comparison-affinity-list.component';
 import { ComparisonReadingComponent } from './comparison-reading.component';
@@ -81,15 +81,8 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
               <div class="comparison-hero-copy">
                 <p class="eyebrow">{{ i18n.t('comparison.overview.score') }}</p>
                 <h2 id="comparison-overview-title">{{ i18n.t('comparison.overview.title') }}</h2>
-                <p class="comparison-reading">{{ overviewReading(result) }}</p>
-                @if (summaryCategories().length) {
-                  <p class="hero-detail">{{ i18n.t('comparison.hero.categories',{categories:summaryCategories().join(' · ')}) }}</p>
-                }
-                @if (summaryPractices().length) {
-                  <p class="hero-detail">{{ i18n.t('comparison.hero.practices',{practices:summaryPractices().join(' · ')}) }}</p>
-                }
-                @if (result.discovery.opportunityCount) {
-                  <p class="hero-detail">{{ i18n.t('comparison.hero.curiosity',{count:result.discovery.opportunityCount}) }}</p>
+                @for (paragraph of overviewNarrative(); track $index; let first = $first) {
+                  <p [class.comparison-reading]="first" [class.hero-detail]="!first">{{ paragraph }}</p>
                 }
                 <p class="muted comparison-basis">{{ i18n.t('comparison.overview.basis', {
                   scored: result.scoredInteractionCount, practices: result.comparablePracticeCount,
@@ -117,7 +110,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                     <div class="band-heading"><h3>{{ i18n.t(band.title) }}</h3><span class="band-count">{{ band.ids.length }}</span></div>
                     <p class="muted">{{ i18n.t(band.description) }}</p>
                     <div class="category-band-cards">
-                      @for (id of band.ids; track id; let index = $index) {
+                      @for (id of band.ids; track id) {
                         <article class="category-mini-card" [attr.data-tone]="band.band" [id]="'comparison-category-' + id">
                           <h4>{{ categoryLabel(id) }}</h4>
                           @let score = result.discovery.categoryScores[id];
@@ -125,7 +118,7 @@ import { ComparisonNavigationComponent } from './comparison-navigation.component
                             <div class="aligned-score"><strong>{{ score }}%</strong><span>{{ i18n.t('comparison.overview.score') }}</span></div>
                             <div class="aligned-track" aria-hidden="true"><span [style.width.%]="score"></span></div>
                           } @else { <div class="category-signal" aria-hidden="true"><i></i><i></i><i></i></div> }
-                          <p>{{ categoryReading(id, band.band, index) }}</p>
+                          <p>{{ categoryNarratives().get(id) }}</p>
                         </article>
                       }
                     </div>
@@ -210,14 +203,15 @@ export class ProfileComparisonPageComponent {
   });
   readonly highInterestCount = computed(() =>
     this.comparison()?.discovery.intensityBands.find(row => row.band === 'high')?.count ?? 0);
-  readonly summaryCategories = computed(() => (this.comparison()?.categories ?? []).filter(row => row.band === 'aligned').slice(0,3).map(row => this.categoryLabel(row.categoryId)));
-  readonly summaryPractices = computed(() => {
+  private readonly narrativeLabels = {category:(id:string)=>this.categoryLabel(id),practice:(id:string)=>this.practiceLabel(id)};
+  readonly overviewNarrative = computed(() => {
     const result = this.comparison();
-    if (!result) return [];
-    const aligned = new Set(result.categories.filter(row => row.band === 'aligned').map(row => row.categoryId));
-    const matches = result.practiceAffinity.practices.filter(row => aligned.has(row.categoryId) && row.percentage >= 78 && !row.conditional && !row.exploratory && !row.partial);
-    return matches.filter((row,index) => matches.findIndex(other => other.categoryId === row.categoryId) === index)
-      .slice(0,3).map(row => this.practiceLabel(row.practiceId));
+    return result ? comparisonNarrative(result,this.narrativeLabels,this.i18n.locale()==='es') : [];
+  });
+  readonly categoryNarratives = computed(() => {
+    const result=this.comparison();
+    return new Map((result?.categoryMap ?? []).map(category=>[category.categoryId,
+      categoryNarrative(category,result?.practiceAffinity.practices ?? [],this.narrativeLabels,this.i18n.locale()==='es')]));
   });
   readonly categoryBands = computed(() => {
     const categories = this.comparison()?.categories ?? [];
@@ -255,17 +249,6 @@ export class ProfileComparisonPageComponent {
     return theme.level === 'very-strong' ? 'comparison.theme.veryStrong' : theme.level === 'strong' ? 'comparison.theme.strong' : 'comparison.theme.clear';
   }
 
-  overviewReading(result: ComparisonOverview): string {
-    if (result.compatibilityPercentage === null) return this.i18n.t('comparison.overview.empty');
-    if (result.scoredPracticeCount < COMPARISON_OVERVIEW_POLICY.categoryPracticeMinimum) return this.i18n.t('comparison.overview.early');
-    // Agreement may include mutual disinterest: do not imply shared enthusiasm if none exists.
-    if (!result.practiceAffinity.practices.length) return this.i18n.t('comparison.overview.noPositive');
-    const band = result.compatibilityPercentage >= COMPARISON_OVERVIEW_POLICY.aligned ? 'high'
-      : result.compatibilityPercentage <= COMPARISON_OVERVIEW_POLICY.distant ? 'low' : 'mixed';
-    const key = String(result.compatibilityPercentage) + ':' + result.practiceAffinity.practices.length + ':' + result.discovery.opportunityCount;
-    return chooseReading(OVERVIEW_READINGS[band],key)[this.i18n.locale() === 'es' ? 0 : 1];
-  }
-
   overviewTone(result: ComparisonOverview): 'aligned' | 'mixed' | 'distant' | 'unknown' {
     if (result.compatibilityPercentage === null || result.scoredPracticeCount < COMPARISON_OVERVIEW_POLICY.categoryPracticeMinimum) return 'unknown';
     return result.compatibilityPercentage >= COMPARISON_OVERVIEW_POLICY.aligned ? 'aligned'
@@ -273,10 +256,6 @@ export class ProfileComparisonPageComponent {
   }
 
   themeStyle(theme: SharedSemanticTheme): ReturnType<typeof themeEditorial> { return themeEditorial(theme); }
-  categoryReading(id: string, band: 'aligned' | 'mixed' | 'distant', index: number): string {
-    return categoryEditorial(id, band, index, this.i18n.locale() === 'es');
-  }
-
   themeLabel(theme: SharedSemanticTheme): string {
     const copy = DIMENSION_COPY[theme.dimension];
     const index = this.i18n.locale() === 'es' ? 0 : 1;
