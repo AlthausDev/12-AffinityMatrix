@@ -1,0 +1,19 @@
+# DesireSync 0.6 — Human-readable reports and document export
+
+Status: 0.6.0.0 opened on 2026-12-14 from the consolidated stable release 0.5.0.0 (`0f0f9bf2a075f7102012071f5ad92a0cb7e31841`). No functional changes or detailed design decisions have been made in this branch-opening commit.
+
+## Objective
+
+Explore human-readable reports and document export for the existing individual and comparative profile results, as planned in the [product roadmap](roadmap-0.4.md). The detailed scope, supported document formats and UX remain to be agreed before implementation.
+
+## Starting point and constraints
+
+- [Comparator 2.0 closure](roadmap-0.5.md#release-closure-0500): 559 passing tests at the final functional commit, successful production build and quality audit.
+- Preserve the local-first privacy model, portable profiles, matching semantics and numerical formulas. Export is deliberate and user-controlled; no remote profile processing, accounts or tracking.
+- Keep report presentation distinct from scoring and storage. No new dependencies or external service adoption without review.
+- Record and review non-blocking bundle and CSS size warnings; do not raise budgets to hide regressions.
+- Preserve historical branches and integrate verified increments only.
+
+## Initial increment (0.6.0.0)
+
+Inventory the existing result contracts and export workflows, determine report requirements and formats, and establish regression/privacy criteria before implementation. This is a proposed starting scope, not an authorization to implement unspecified features.

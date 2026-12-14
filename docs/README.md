@@ -19,7 +19,7 @@ Start with the current architecture and roadmap. Versioned audit reports are his
 
 ## Current increment
 
-- Next planned series: 0.6, human-readable reports and document export. Detailed scope remains to be agreed.
+- [Roadmap 0.6: Human-readable reports and document export](roadmap-0.6.md) (opened; detailed scope remains to be agreed).
 
 ## Stable release
 
