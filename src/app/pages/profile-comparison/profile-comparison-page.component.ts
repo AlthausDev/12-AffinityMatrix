@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { COMPARISON_OVERVIEW_POLICY, ComparisonOverview, SharedSemanticTheme } from '../../../application/comparison/comparison-overview';
+import { COMPARISON_OVERVIEW_POLICY, ComparisonOverview, SharedActivityId, SharedSemanticTheme } from '../../../application/comparison/comparison-overview';
 import { CatalogueStore } from '../../core/state/catalogue.store';
 import { COMPARISON_SERVICE } from '../../core/di/comparison-service.token';
 import { ProfileStore } from '../../core/state/profile.store';
@@ -9,6 +9,7 @@ import { TranslationService } from '../../i18n/translation.service';
 import { DIMENSION_COPY } from '../../shared/ui/semantic-dimension-copy';
 import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
+import { ACTIVITY_IDEAS, categoryEditorial, themeEditorial } from './comparison-editorial-copy';
 
 
 @Component({
@@ -61,7 +62,7 @@ import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
               <p class="alert" role="alert">{{ issueMessage }}</p>
             }
 
-            <section class="panel comparison-hero" appPointerGlow aria-labelledby="comparison-overview-title">
+            <section class="panel comparison-hero comparison-accent-card" [attr.data-tone]="overviewTone(result)" appPointerGlow aria-labelledby="comparison-overview-title">
               <div class="comparison-hero-copy">
                 <p class="eyebrow">{{ i18n.t('comparison.overview.score') }}</p>
                 <h2 id="comparison-overview-title">{{ i18n.t('comparison.overview.title') }}</h2>
@@ -78,10 +79,10 @@ import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
             </section>
 
             <section class="comparison-summary" [attr.aria-label]="i18n.t('comparison.summaryAria')">
-              <article class="summary-card"><strong>{{ result.answeredInteractionCount }}</strong><span>{{ i18n.t('comparison.summary.answered') }}</span></article>
-              <article class="summary-card"><strong>{{ result.commonGroundCount }}</strong><span>{{ i18n.t('comparison.summary.commonGround') }}</span></article>
-              <article class="summary-card"><strong>{{ result.discussionCount }}</strong><span>{{ i18n.t('comparison.summary.discuss') }}</span></article>
-              <article class="summary-card"><strong>{{ result.boundaryCount }}</strong><span>{{ i18n.t('comparison.summary.boundaries') }}</span></article>
+              <article class="summary-card comparison-accent-card" data-accent="cyan" appPointerGlow><strong>{{ result.answeredInteractionCount }}</strong><span>{{ i18n.t('comparison.summary.answered') }}</span></article>
+              <article class="summary-card comparison-accent-card" data-accent="mint" appPointerGlow><strong>{{ result.commonGroundCount }}</strong><span>{{ i18n.t('comparison.summary.commonGround') }}</span></article>
+              <article class="summary-card comparison-accent-card" data-accent="amber" appPointerGlow><strong>{{ result.discussionCount }}</strong><span>{{ i18n.t('comparison.summary.discuss') }}</span></article>
+              <article class="summary-card comparison-accent-card" data-accent="rose" appPointerGlow><strong>{{ result.boundaryCount }}</strong><span>{{ i18n.t('comparison.summary.boundaries') }}</span></article>
             </section>
 
             <section class="panel comparison-section" aria-labelledby="comparison-themes-title">
@@ -90,11 +91,31 @@ import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
               @if (result.sharedThemes.length) {
                 <div class="shared-themes">
                   @for (theme of result.sharedThemes; track theme.dimension + ':' + (theme.direction ?? 0)) {
-                    <span class="theme-chip">{{ themeLabel(theme) }}</span>
+                    <article class="theme-card comparison-accent-card" [attr.data-accent]="themeStyle(theme).accent" appPointerGlow>
+                      <p class="theme-kicker">{{ i18n.t('comparison.themes.match') }}</p>
+                      <h3>{{ themeLabel(theme) }}</h3>
+                      <p class="theme-reading">{{ themeStyle(theme).reading[i18n.locale() === 'es' ? 0 : 1] }}</p>
+                    </article>
                   }
                 </div>
               } @else { <p class="muted">{{ i18n.t('comparison.themes.empty') }}</p> }
             </section>
+
+            @if (result.sharedActivityIdeas.length) {
+              <section class="panel comparison-section ideas-section" aria-labelledby="comparison-ideas-title">
+                <p class="eyebrow">{{ i18n.t('comparison.ideas.eyebrow') }}</p>
+                <h2 id="comparison-ideas-title">{{ i18n.t('comparison.ideas.title') }}</h2>
+                <p class="muted">{{ i18n.t('comparison.ideas.description') }}</p>
+                <div class="activity-ideas">
+                  @for (id of result.sharedActivityIdeas; track id; let index = $index) {
+                    <article class="activity-card comparison-accent-card" [attr.data-accent]="index % 2 === 0 ? 'rose' : 'violet'" appPointerGlow>
+                      <h3>{{ practiceLabel(id) }}</h3>
+                      <p>{{ activityReading(id) }}</p>
+                    </article>
+                  }
+                </div>
+              </section>
+            }
 
             <section class="panel comparison-section" aria-labelledby="comparison-shared-title">
               <h2 id="comparison-shared-title">{{ i18n.t('comparison.shared.title') }}</h2>
@@ -104,7 +125,8 @@ import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
                   <summary><span>{{ categoryLabel(group.categoryId) }}
                     @if (group.preliminary) { <small>{{ i18n.t('comparison.shared.preliminary') }}</small> }
                   </span><span>{{ i18n.t('comparison.shared.count', {count: group.practiceIds.length}) }}</span></summary>
-                  <ul>@for (practiceId of group.practiceIds; track practiceId) { <li>{{ practiceLabel(practiceId) }}</li> }</ul>
+                  <p class="shared-reading">{{ group.preliminary ? i18n.t('comparison.shared.initialReading') : categoryReading(group.categoryId, 'aligned', 0) }}</p>
+                  <ul class="shared-practice-list">@for (practiceId of group.practiceIds; track practiceId) { <li><span class="match-symbol" aria-hidden="true">✓</span>{{ practiceLabel(practiceId) }}</li> }</ul>
                 </details>
               } @empty { <p class="muted">{{ i18n.t('comparison.shared.empty') }}</p> }
             </section>
@@ -113,11 +135,18 @@ import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
               <h2 id="comparison-categories-title">{{ i18n.t('comparison.categories.title') }}</h2>
               <div class="category-bands">
                 @for (band of categoryBands(); track band.band) {
-                  <article class="category-band" [attr.data-band]="band.band" appPointerGlow>
-                    <h3>{{ i18n.t(band.title) }}</h3>
+                  <section class="category-band" [attr.data-band]="band.band">
+                    <div class="band-heading"><h3>{{ i18n.t(band.title) }}</h3><span class="band-count">{{ band.ids.length }}</span></div>
                     <p class="muted">{{ i18n.t(band.description) }}</p>
-                    <ul>@for (id of band.ids; track id) { <li>{{ categoryLabel(id) }}</li> }</ul>
-                  </article>
+                    <div class="category-band-cards">
+                      @for (id of band.ids; track id; let index = $index) {
+                        <article class="category-mini-card comparison-accent-card" [attr.data-tone]="band.band" appPointerGlow>
+                          <h4>{{ categoryLabel(id) }}</h4>
+                          <p>{{ categoryReading(id, band.band, index) }}</p>
+                        </article>
+                      }
+                    </div>
+                  </section>
                 } @empty { <p class="muted">{{ i18n.t('comparison.categories.empty') }}</p> }
               </div>
               @if (result.limitedCategoryCount > 0) {
@@ -199,6 +228,18 @@ export class ProfileComparisonPageComponent {
     if (result.scoredPracticeCount < COMPARISON_OVERVIEW_POLICY.categoryPracticeMinimum) return this.i18n.t('comparison.overview.early');
     return this.i18n.t(result.compatibilityPercentage >= COMPARISON_OVERVIEW_POLICY.aligned ? 'comparison.overview.high'
       : result.compatibilityPercentage <= COMPARISON_OVERVIEW_POLICY.distant ? 'comparison.overview.low' : 'comparison.overview.mid');
+  }
+
+  overviewTone(result: ComparisonOverview): 'aligned' | 'mixed' | 'distant' | 'unknown' {
+    if (result.compatibilityPercentage === null || result.scoredPracticeCount < COMPARISON_OVERVIEW_POLICY.categoryPracticeMinimum) return 'unknown';
+    return result.compatibilityPercentage >= COMPARISON_OVERVIEW_POLICY.aligned ? 'aligned'
+      : result.compatibilityPercentage <= COMPARISON_OVERVIEW_POLICY.distant ? 'distant' : 'mixed';
+  }
+
+  themeStyle(theme: SharedSemanticTheme): ReturnType<typeof themeEditorial> { return themeEditorial(theme); }
+  activityReading(id: SharedActivityId): string { return ACTIVITY_IDEAS[id][this.i18n.locale() === 'es' ? 0 : 1]; }
+  categoryReading(id: string, band: 'aligned' | 'mixed' | 'distant', index: number): string {
+    return categoryEditorial(id, band, index, this.i18n.locale() === 'es');
   }
 
   themeLabel(theme: SharedSemanticTheme): string {
