@@ -1,0 +1,146 @@
+import { BIPOLAR_DIMENSIONS, SEMANTIC_DIMENSIONS, SemanticDimension } from '../../domain/catalogue/models/semantic-vector';
+import { ComparisonContextIssues, ComparisonInteraction, ProfileComparisonResult } from '../../domain/comparison/comparison-model';
+import { Sex } from '../../domain/profile/models/profile-metadata';
+import { projectVectorProfile, VectorProjection } from '../profile/analysis/vector-profile-analysis';
+import { analyzeDimension, Coordinate } from '../profile/analysis/vector-statistics';
+
+/** Disclosure thresholds for this presentation contract, not new preference weights. */
+export const COMPARISON_OVERVIEW_POLICY = {
+  aligned: 75,
+  distant: 40,
+  categoryPracticeMinimum: 3,
+  semanticPracticeMinimum: 2,
+  semanticInterestMinimum: 40,
+  semanticMaximumGap: 20,
+  semanticHighlightLimit: 6,
+} as const;
+
+export interface SharedSemanticTheme {
+  readonly dimension: SemanticDimension;
+  readonly direction?: 1 | -1;
+}
+
+export interface SharedPracticeGroup {
+  readonly categoryId: string;
+  readonly practiceIds: readonly string[];
+  /** A small sample is a real match but not a representative category assessment. */
+  readonly preliminary: boolean;
+}
+
+export interface ComparisonCategoryOverview {
+  readonly categoryId: string;
+  readonly band: 'aligned' | 'mixed' | 'distant';
+}
+
+/** The UI receives only collective aggregates and explicitly shared positive interests.
+ * No per-person scores, raw answers, roles, scopes, notes or mismatch practice IDs. */
+export interface ComparisonOverview {
+  readonly compatibilityPercentage: number | null;
+  readonly answeredInteractionCount: number;
+  readonly scoredInteractionCount: number;
+  readonly comparablePracticeCount: number;
+  readonly comparableCategoryCount: number;
+  readonly totalCategoryCount: number;
+  readonly commonGroundCount: number;
+  readonly boundaryCount: number;
+  readonly discussionCount: number;
+  readonly contextIssues: ComparisonContextIssues;
+  readonly sharedPractices: readonly SharedPracticeGroup[];
+  readonly sharedThemes: readonly SharedSemanticTheme[];
+  readonly categories: readonly ComparisonCategoryOverview[];
+  readonly limitedCategoryCount: number;
+}
+
+export function projectCounterpartEvidence(projection: VectorProjection, counterpartSex: Sex | undefined): VectorProjection {
+  return projectVectorProfile(projection, question =>
+    question.scope?.counterpartSex === undefined || question.scope.counterpartSex === counterpartSex);
+}
+
+function distinctPractices(interactions: readonly ComparisonInteraction[]): number {
+  return new Set(interactions.map(entry => entry.practiceId)).size;
+}
+
+function average(interactions: readonly ComparisonInteraction[]): number | null {
+  return interactions.length === 0 ? null
+    : interactions.reduce((sum, entry) => sum + entry.compatibility.score, 0) / interactions.length;
+}
+
+/** Do not disclose a practice if any comparable pairing for it is not a strong match. */
+function sharedPracticeIds(interactions: readonly ComparisonInteraction[]): readonly string[] {
+  const groups = new Map<string, ComparisonInteraction[]>();
+  for (const entry of interactions) {
+    const group = groups.get(entry.practiceId) ?? [];
+    group.push(entry);
+    groups.set(entry.practiceId, group);
+  }
+  return [...groups].filter(([, entries]) => entries.every(entry =>
+    entry.compatibility.classification === 'strong-match' && entry.compatibility.commonGround))
+    .map(([id]) => id);
+}
+
+/** Positive overlap only. Signed axes are compared pole by pole, not by net zero. */
+export function sharedSemanticThemes(left: VectorProjection, right: VectorProjection): readonly SharedSemanticTheme[] {
+  const coordinates: Coordinate[] = SEMANTIC_DIMENSIONS.flatMap(dimension =>
+    BIPOLAR_DIMENSIONS.has(dimension)
+      ? [{ dimension, direction: -1 as const }, { dimension, direction: 1 as const }]
+      : [{ dimension }]);
+  const candidates = coordinates.flatMap(coordinate => {
+    const a = analyzeDimension(left.questions, left.evidence, coordinate);
+    const b = analyzeDimension(right.questions, right.evidence, coordinate);
+    if (a.score === null || b.score === null ||
+        a.practiceCount < COMPARISON_OVERVIEW_POLICY.semanticPracticeMinimum ||
+        b.practiceCount < COMPARISON_OVERVIEW_POLICY.semanticPracticeMinimum ||
+        a.score < COMPARISON_OVERVIEW_POLICY.semanticInterestMinimum ||
+        b.score < COMPARISON_OVERVIEW_POLICY.semanticInterestMinimum ||
+        Math.abs(a.score - b.score) > COMPARISON_OVERVIEW_POLICY.semanticMaximumGap) return [];
+    return [{ coordinate, strength: Math.min(a.score, b.score) * Math.min(a.coverage ?? 0, b.coverage ?? 0) / 100 }];
+  }).sort((a, b) => b.strength - a.strength);
+  return candidates.slice(0, COMPARISON_OVERVIEW_POLICY.semanticHighlightLimit)
+    .map(({ coordinate }) => ({ dimension: coordinate.dimension,
+      ...(coordinate.direction === undefined ? {} : { direction: coordinate.direction }) }));
+}
+
+export function buildComparisonOverview(
+  result: ProfileComparisonResult,
+  left?: VectorProjection,
+  right?: VectorProjection,
+): ComparisonOverview {
+  const scored = result.interactions.filter(entry => entry.compatibility.classification !== 'boundary');
+  const global = average(scored);
+  const sharedPractices: SharedPracticeGroup[] = [];
+  const categoryCandidates: { readonly overview: ComparisonCategoryOverview; readonly score: number }[] = [];
+  let limitedCategoryCount = 0;
+  for (const category of result.categories) {
+    if (category.answeredInteractionCount === 0) continue;
+    const basis = category.interactions.filter(entry => entry.compatibility.classification !== 'boundary');
+    const score = average(basis);
+    const sufficient = distinctPractices(basis) >= COMPARISON_OVERVIEW_POLICY.categoryPracticeMinimum;
+    if (score !== null && score >= COMPARISON_OVERVIEW_POLICY.aligned) {
+      const practiceIds = sharedPracticeIds(category.interactions);
+      if (practiceIds.length) sharedPractices.push({ categoryId: category.categoryId, practiceIds, preliminary: !sufficient });
+    }
+    if (!sufficient || score === null) {
+      limitedCategoryCount++;
+      continue;
+    }
+    const band = score >= COMPARISON_OVERVIEW_POLICY.aligned ? 'aligned'
+      : score <= COMPARISON_OVERVIEW_POLICY.distant ? 'distant' : 'mixed';
+    categoryCandidates.push({ overview: { categoryId: category.categoryId, band }, score });
+  }
+  // Sorting remains internal; the exposed result carries no category-specific numerical scores.
+  const categories = categoryCandidates.sort((a, b) => b.score - a.score).map(entry => entry.overview);
+  return {
+    compatibilityPercentage: global === null ? null : Math.round(global),
+    answeredInteractionCount: result.answeredInteractionCount,
+    scoredInteractionCount: scored.length,
+    comparablePracticeCount: distinctPractices(result.interactions),
+    comparableCategoryCount: result.categories.filter(category => category.answeredInteractionCount > 0).length,
+    totalCategoryCount: result.categories.length,
+    commonGroundCount: result.commonGroundCount,
+    boundaryCount: result.boundaryCount,
+    discussionCount: result.classifications.conditioned + result.classifications.explorable + result.classifications['intensity-mismatch'],
+    contextIssues: result.contextIssues,
+    sharedPractices, sharedThemes: left && right ? sharedSemanticThemes(left, right) : [],
+    categories, limitedCategoryCount,
+  };
+}
