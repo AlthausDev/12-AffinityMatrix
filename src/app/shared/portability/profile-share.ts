@@ -44,7 +44,20 @@ export async function encodeSharedProfile(sourceId:string,code:string):Promise<s
   try{
     const compressed=await readBounded(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip')),MAX_EXPANDED);
     const compact='S1.'+bytesToText(compressed);
-    return compact.length<plain.length?compact:plain;
+    let best=compact.length<plain.length?compact:plain;
+    // Compress the underlying UTF-8 JSON, rather than its already-expanded Base64.
+    // Keep the original checksum and reconstruct P6 before invoking the existing validator.
+    const parts=code.split('.');
+    if(parts.length===3&&parts[0]==='P6'&&/^[a-f0-9]{8}$/i.test(parts[2]??'')){
+      try{
+        const raw=new TextDecoder('utf-8',{fatal:true}).decode(textToBytes(parts[1]!));
+        const source=new TextEncoder().encode(JSON.stringify([sourceId,parts[2],raw]));
+        const packed=await readBounded(new Blob([source]).stream().pipeThrough(new CompressionStream('gzip')),MAX_EXPANDED);
+        const candidate='S2.'+bytesToText(packed);
+        if(candidate.length<best.length)best=candidate;
+      }catch{/* S1 or S0 remain available. */}
+    }
+    return best;
   }catch{return plain;}
 }
 export function extractSharedCode(input:string):string{
@@ -60,12 +73,17 @@ export function extractSharedCode(input:string):string{
 export async function decodeSharedProfile(input:string,codec:ProfileCodeCodec):Promise<ProfileTransfer>{
   const code=extractSharedCode(input);
   if(code.length>MAX_WIRE)throw new Error('Share input exceeds limit.');
-  if(!code.startsWith('S0.')&&!code.startsWith('S1.'))return {portable:codec.decode(code)};
+  if(!code.startsWith('S0.')&&!code.startsWith('S1.')&&!code.startsWith('S2.'))return {portable:codec.decode(code)};
   const bytes=textToBytes(code.slice(3));
-  const decoded=code.startsWith('S1.')
+  const decoded=!code.startsWith('S0.')
     ?await readBounded(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),MAX_EXPANDED):bytes;
   if(decoded.length>MAX_EXPANDED)throw new Error('Shared profile exceeds limit.');
   const data:unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decoded));
+  if(code.startsWith('S2.')){
+    if(!Array.isArray(data)||data.length!==3||!validTransferId(data[0])||typeof data[1]!=='string'||!/^[a-f0-9]{8}$/i.test(data[1])||typeof data[2]!=='string')throw new Error('Invalid compact share envelope.');
+    const payload=bytesToText(new TextEncoder().encode(data[2]));
+    return {sourceId:data[0],portable:codec.decode('P6.'+payload+'.'+data[1])};
+  }
   if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid share envelope.');
   const record=data as Record<string,unknown>;
   if(Object.keys(record).length!==2||!validTransferId(record['id'])||typeof record['code']!=='string')throw new Error('Invalid share envelope.');

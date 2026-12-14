@@ -1,8 +1,8 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { PortableProfile } from '../../../application/profile/portability/portable-profile';
-import { inspectProfileTransfer, type ProfileTransfer, type TransferInspection } from '../../../application/profile/portability/profile-transfer';
+import { answerChanges, inspectProfileTransfer, type ProfileTransfer, type TransferInspection } from '../../../application/profile/portability/profile-transfer';
 import { decodeSharedProfile } from '../../shared/portability/profile-share';
 import { Sex, SexualOrientation } from '../../../domain/profile/models/profile-metadata';
 import { ProfileStore } from '../../core/state/profile.store';
@@ -47,7 +47,8 @@ import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
         }
 
         <div class="form-actions">
-          <label class="button secondary">{{ i18n.t('share.openFile') }}<input type="file" accept=".txt,.desiresync,text/plain" hidden (change)="openFile($event)"/></label>
+          <input #profileFile type="file" accept=".txt,.desiresync,text/plain" hidden (change)="openFile($event)"/>
+          <button class="button secondary" type="button" [disabled]="busy()" (click)="profileFile.click()">{{ i18n.t('share.openFile') }}</button>
           <button class="button" type="button" [disabled]="!code().trim() || busy()" (click)="inspectCode()">
             {{ i18n.t('import.inspect') }}
           </button>
@@ -92,6 +93,13 @@ import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
               @if (state.kind==='update') {
                 <p>{{ i18n.t('share.updateWarning') }}</p>
                 <p>{{ i18n.t('share.changeCounts',{old:countAnswers(state.existing.answers),next:countAnswers(portable.answers)}) }}</p>
+                @if (changes(); as delta) {
+                  <div class="share-changes">
+                    <span><strong>+{{ delta.added }}</strong> {{ i18n.t('share.added') }}</span>
+                    <span><strong>{{ delta.changed }}</strong> {{ i18n.t('share.modified') }}</span>
+                    <span><strong>−{{ delta.removed }}</strong> {{ i18n.t('share.removed') }}</span>
+                  </div>
+                }
               } @else if (state.kind==='same') { <p>{{ i18n.t('share.existsDescription') }}</p> }
               @else { <p>{{ i18n.t('share.newDescription') }}</p> }
             </div>
@@ -114,6 +122,10 @@ import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
     .share-import-status{padding:.85rem 1rem;border-inline-start:3px solid #83e3c2;background:color-mix(in srgb,#83e3c2 7%,transparent);border-radius:.35rem}
     .share-import-status[data-state="update"]{border-color:#ebc479;background:color-mix(in srgb,#ebc479 7%,transparent)}
     .share-import-status p{margin:.35rem 0 0}
+    .share-changes{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:.7rem;font-size:.85rem}
+    .share-changes strong{font-variant-numeric:tabular-nums;color:#83e3c2}
+    .share-changes span:nth-child(2) strong{color:#ebc479}
+    .share-changes span:last-child strong{color:#f18bb5}
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -132,6 +144,10 @@ export class ProfileImportPageComponent {
 
   readonly code = signal('');
   readonly preview = signal<PortableProfile | null>(null);
+  readonly changes=computed(()=>{
+    const state=this.inspection(),portable=this.preview();
+    return state?.kind==='update'&&portable?answerChanges(state.existing.answers,portable.answers):null;
+  });
   readonly codeError = signal<TranslationKey | null>(null);
 
   constructor(){

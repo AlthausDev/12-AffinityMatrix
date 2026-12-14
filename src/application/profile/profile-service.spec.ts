@@ -5,6 +5,8 @@ import { IdGenerator } from '../ports/id-generator';
 import { ProfileFactory } from './profile-factory';
 import { ProfileConcurrencyError, ProfileRepository } from './ports/profile-repository';
 import { ProfileService } from './profile-service';
+import { toPortableProfile } from './portability/portable-profile';
+import { inspectProfileTransfer, answerChanges } from './portability/profile-transfer';
 
 class MemoryProfileRepository implements ProfileRepository {
   private readonly values = new Map<ProfileId, Profile>();
@@ -216,4 +218,41 @@ describe('Profile mutation contract', () => {
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ revision: 2 }), 1);
     expect(await service.findById(current.id)).toBe(current);
   });
+  it('accepts a shared identity once, recognizes unchanged snapshots and requires explicit revision approval for changes',async()=>{
+    const source=await service.create({alias:'Original',sex:'female'},{filterQuestionnaireByMetadata:false});
+    const portable=toPortableProfile(source);
+    const transfer={sourceId:'shared-fixture',portable};
+    const imported=await service.acceptTransfer(transfer);
+    expect(imported.id).toBe('shared-fixture');
+    expect((await service.acceptTransfer(transfer)).id).toBe(imported.id);
+    expect(await repository.findAll()).toHaveLength(2);
+    const current=await service.updateProfile(imported.id,{alias:'Original',sex:'female'},{filterQuestionnaireByMetadata:false});
+    const next={...transfer,portable:{...portable,metadata:{alias:'Updated'}}};
+    expect(inspectProfileTransfer(await repository.findAll(),next).kind).toBe('update');
+    await expect(service.acceptTransfer(next)).rejects.toThrow(ProfileConcurrencyError);
+    await expect(service.acceptTransfer(next,{id:imported.id,revision:imported.revision})).rejects.toThrow(ProfileConcurrencyError);
+    const updated=await service.acceptTransfer(next,{id:current!.id,revision:current!.revision});
+    expect(updated.metadata).toEqual({alias:'Updated',sex:'female'});
+    expect(updated.settings.filterQuestionnaireByMetadata).toBe(false);
+    expect(updated.id).toBe(imported.id);
+    expect(updated.createdAt).toBe(imported.createdAt);
+  });
+  it('reports and applies answer additions, modifications and deletions as a snapshot',async()=>{
+    const source=await service.create({alias:'Source'});
+    const a=createAnswerKey('kissing','give'),b=createAnswerKey('cuddling','mutual'),c=createAnswerKey('kissing','receive');
+    const oldAnswers={[a]:{practiceId:'kissing',roleId:'give',preference:'like' as const},[b]:{practiceId:'cuddling',roleId:'mutual',preference:'like' as const}};
+    const nextAnswers={[a]:{practiceId:'kissing',roleId:'give',preference:'favorite' as const},[c]:{practiceId:'kissing',roleId:'receive',preference:'curious' as const}};
+    const first=await service.acceptTransfer({sourceId:'snapshot-fixture',portable:{...toPortableProfile(source),answers:oldAnswers}});
+    expect(answerChanges(first.answers,nextAnswers)).toEqual({added:1,changed:1,removed:1});
+    const next=await service.acceptTransfer({sourceId:first.id,portable:{...toPortableProfile(source),answers:nextAnswers}},{id:first.id,revision:first.revision});
+    expect(next.answers).toEqual(nextAnswers);
+    expect(next.answers[b]).toBeUndefined();
+  });
+  it('never infers an update from a legacy alias or a different stable identity',async()=>{
+    const profile=await service.create({alias:'Same name'});
+    const portable=toPortableProfile(profile);
+    expect(inspectProfileTransfer([profile],{portable}).kind).toBe('new');
+    expect(inspectProfileTransfer([profile],{sourceId:'another-id',portable}).kind).toBe('new');
+  });
+
 });

@@ -44,3 +44,14 @@ export function inspectProfileTransfer(profiles:readonly Profile[],transfer:Prof
   }
   return {kind:'new'};
 }
+
+export interface TransferChanges {readonly added:number;readonly changed:number;readonly removed:number;}
+export function answerChanges(current:Profile['answers'],incoming:PortableProfile['answers']):TransferChanges {
+  let added=0,changed=0,removed=0;
+  for(const [key,value] of Object.entries(incoming)){
+    if(!Object.hasOwn(current,key))added++;
+    else if(canonical(current[key as keyof typeof current])!==canonical(value))changed++;
+  }
+  for(const key of Object.keys(current))if(!Object.hasOwn(incoming,key))removed++;
+  return {added,changed,removed};
+}

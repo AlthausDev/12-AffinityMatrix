@@ -8,6 +8,8 @@ import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 import { PROFILE_SERVICE } from './core/di/profile-service.token';
 import { ProfileStore } from './core/state/profile.store';
+import { PROFILE_CODE_CODEC } from './core/di/profile-codec.token';
+import { encodeSharedProfile } from './shared/portability/profile-share';
 
 class MemoryProfileRepository implements ProfileRepository {
   private readonly values = new Map<ProfileId, Profile>();
@@ -115,4 +117,21 @@ describe('application routes', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#profile-export-code')).not.toBeNull();
   });
+  it('opens a shared root fragment as an import preview, without adding another profile',async()=>{
+    const store=TestBed.inject(ProfileStore);
+    await store.initialize();
+    const profile=await store.create({alias:'Existing shared profile'});
+    const codec=TestBed.inject(PROFILE_CODE_CODEC);
+    const code=await encodeSharedProfile(profile!.id,codec.encode(profile!));
+    const fixture=TestBed.createComponent(AppComponent);
+    const router=TestBed.inject(Router);
+    fixture.detectChanges();
+    expect(await router.navigateByUrl('/#share='+code)).toBe(true);
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('app-profile-import-page')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-state="same"]')).not.toBeNull();
+    expect(store.profiles()).toHaveLength(1);
+  });
+
 });
