@@ -72,3 +72,5 @@ Follow-up: navigation includes profile selection and uses the left floating rail
 ### Editorial hierarchy and practical exploration
 
 Flattened repeated cards into compact metrics, theme columns, numbered affectionate ideas, discovery rows and a complete category ranking. Added quick high-interest, discovery and category coverage counts; the strongest aligned category is selected by its existing collective score. Shared practice list now combines category and interest-type filters (high without conditions or exploratory evidence, curiosity/fantasy, conditional), with an accessible filtered count and empty state. Filters may overlap; no response or score is changed. Both languages retained. CI and real-device visual review pending.
+
+Copy follow-up: sharpened the filter description to include exploratory answers, refreshed bilingual positive-match readings and added more playful, non-explicit courtship and date ideas within the existing curated catalogue. No new recommendation eligibility or data changes.
