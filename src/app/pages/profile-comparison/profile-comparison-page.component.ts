@@ -10,6 +10,7 @@ import { DIMENSION_COPY } from '../../shared/ui/semantic-dimension-copy';
 import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
 import { categoryEditorial, themeEditorial } from './comparison-editorial-copy';
+import { chooseReading, OVERVIEW_READINGS } from './comparison-reading-variants';
 import { ComparisonChartsComponent } from './comparison-charts.component';
 import { ComparisonAffinityListComponent } from './comparison-affinity-list.component';
 import { ComparisonReadingComponent } from './comparison-reading.component';
@@ -257,8 +258,12 @@ export class ProfileComparisonPageComponent {
   overviewReading(result: ComparisonOverview): string {
     if (result.compatibilityPercentage === null) return this.i18n.t('comparison.overview.empty');
     if (result.scoredPracticeCount < COMPARISON_OVERVIEW_POLICY.categoryPracticeMinimum) return this.i18n.t('comparison.overview.early');
-    return this.i18n.t(result.compatibilityPercentage >= COMPARISON_OVERVIEW_POLICY.aligned ? 'comparison.overview.high'
-      : result.compatibilityPercentage <= COMPARISON_OVERVIEW_POLICY.distant ? 'comparison.overview.low' : 'comparison.overview.mid');
+    // Agreement may include mutual disinterest: do not imply shared enthusiasm if none exists.
+    if (!result.practiceAffinity.practices.length) return this.i18n.t('comparison.overview.noPositive');
+    const band = result.compatibilityPercentage >= COMPARISON_OVERVIEW_POLICY.aligned ? 'high'
+      : result.compatibilityPercentage <= COMPARISON_OVERVIEW_POLICY.distant ? 'low' : 'mixed';
+    const key = String(result.compatibilityPercentage) + ':' + result.practiceAffinity.practices.length + ':' + result.discovery.opportunityCount;
+    return chooseReading(OVERVIEW_READINGS[band],key)[this.i18n.locale() === 'es' ? 0 : 1];
   }
 
   overviewTone(result: ComparisonOverview): 'aligned' | 'mixed' | 'distant' | 'unknown' {
