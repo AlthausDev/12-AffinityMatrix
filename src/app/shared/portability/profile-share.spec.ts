@@ -2,55 +2,38 @@ import { DENSE_QUESTION_COUNT } from '../../../application/profile/portability/d
 import { encodeDenseShares, decodeDenseShare } from './dense-profile-share';
 import { CURRENT_CATALOGUE_SNAPSHOT } from '../../../infrastructure/catalogue/v3/catalogue';
 import { defaultQuestionScopePolicy } from '../../../domain/catalogue/policies/question-scope-policy';
-import { encodeIndexedShare, decodeIndexedShare } from './indexed-profile-share';
 import { createAnswerKey } from '../../../domain/profile/models/profile-answer';
 import { createProfile } from '../../../domain/profile/models/profile';
-import { VersionedProfileCodeCodec } from '../../../infrastructure/serialization/versioned-profile-codec';
-import { decodeSharedProfile, encodeSharedProfile, sharedProfileUrl, profileShareFilename, canNativeProfileShare, tryNativeProfileShare } from './profile-share';
+import { toPortableProfile } from '../../../application/profile/portability/portable-profile';
+import { decodeSharedProfile, encodeSharedProfile, sharedProfileUrl, profileShareFilename } from './profile-share';
 
-const codec=new VersionedProfileCodeCodec();
+const portableOf=(profile:ReturnType<typeof createProfile>)=>toPortableProfile(profile,{includeSensitiveMetadata:true});
 describe('profile sharing transport',()=>{
   it('round-trips an identified profile and a root fragment URL without a server-side payload',async()=>{
     const profile=createProfile({id:'share-fixture',now:'2026-12-15T00:00:00.000Z',metadata:{alias:'Ána',sex:'female'}});
-    const original=codec.encode(profile);
-    const compact=await encodeSharedProfile(profile.id,original);
+    const portable=portableOf(profile);
+    const compact=await encodeSharedProfile(profile.id,portable);
     const url=sharedProfileUrl('https://example.test/desiresync/',compact);
     expect(new URL(url).pathname).toBe('/desiresync/');
     expect(new URL(url).search).toBe('');
     expect(new URL(url).hash.startsWith('#share=')).toBe(true);
-    expect(await decodeSharedProfile(url,codec)).toEqual({sourceId:profile.id,portable:codec.decode(original)});
-    expect(await decodeSharedProfile(original,codec)).toEqual({portable:codec.decode(original)});
+    expect(await decodeSharedProfile(url)).toEqual({sourceId:profile.id,portable});
   });
   it('rejects invalid envelopes, truncated data and non-profile links',async()=>{
-    await expect(decodeSharedProfile('S0.invalid!',codec)).rejects.toThrow();
-    await expect(decodeSharedProfile('https://example.test/#other=value',codec)).rejects.toThrow();
-    await expect(encodeSharedProfile('import','P6.invalid.bad')).rejects.toThrow();
+    await expect(decodeSharedProfile('S6.invalid!')).rejects.toThrow();
+    await expect(decodeSharedProfile('https://example.test/#other=value')).rejects.toThrow();
+    await expect(decodeSharedProfile('P6.old.code')).rejects.toThrow();
+    await expect(decodeSharedProfile('S4.old')).rejects.toThrow();
   });
 });
 
-describe('sharing filenames and fallback',()=>{
+describe('sharing filenames',()=>{
   it('uses the alias without allowing path separators',()=>{
     expect(profileShareFilename('Elena · Prueba A')).toBe('DesireSync - Elena · Prueba A.dsy');
     expect(profileShareFilename('A/B:C')).toBe('DesireSync - A-B-C.dsy');
     expect(profileShareFilename(undefined)).toBe('DesireSync - Profile.dsy');
   });
-  it('offers the native share only when the actual link is supported',async()=>{
-    const share=vi.fn().mockResolvedValue(undefined);
-    const url='https://example.test/#share=S4.fixture';
-    const navigator={share,canShare:vi.fn().mockReturnValue(true)};
-    expect(canNativeProfileShare(navigator,url)).toBe(true);
-    expect(await tryNativeProfileShare(navigator,url)).toBe('shared');
-    expect(share).toHaveBeenCalledWith({title:'DesireSync',url});
-    navigator.canShare.mockReturnValue(false);
-    expect(await tryNativeProfileShare(navigator,url)).toBe('unavailable');
-    expect(share).toHaveBeenCalledTimes(1);
-  });
-  it('distinguishes cancellation from a platform failure',async()=>{
-    const share=vi.fn().mockRejectedValueOnce(new DOMException('Cancelled','AbortError')).mockRejectedValueOnce(new Error('No target'));
-    const navigator={share,canShare:()=>true};
-    expect(await tryNativeProfileShare(navigator,'https://example.test/')).toBe('cancelled');
-    expect(await tryNativeProfileShare(navigator,'https://example.test/')).toBe('unavailable');
-  });
+
 });
 
 it('round-trips a compact populated profile with its sex and orientation intact',async()=>{
@@ -60,12 +43,12 @@ it('round-trips a compact populated profile with its sex and orientation intact'
   }));
   const profile=createProfile({id:'share-fixture',now:'2026-12-15T00:00:00.000Z',
     metadata:{alias:'Ána',sex:'female',orientation:'bisexual'},answers});
-  const original=codec.encode(profile,{includeSensitiveMetadata:true});
-  const compact=await encodeSharedProfile(profile.id,original);
-  const decoded=await decodeSharedProfile(compact,codec);
-  expect(decoded.portable).toEqual(codec.decode(original));
+  const portable=portableOf(profile);
+  const compact=await encodeSharedProfile(profile.id,portable);
+  const decoded=await decodeSharedProfile(compact);
+  expect(decoded.portable).toEqual(portable);
   expect(decoded.portable.metadata).toEqual(profile.metadata);
-  expect(compact.length).toBeLessThan(original.length/3);
+  expect(compact).toMatch(/^S[67]\./);
 });
 
 it('measures a populated 707-answer catalogue fixture and rejects corrupted binary data',async()=>{
@@ -80,12 +63,9 @@ it('measures a populated 707-answer catalogue fixture and rejects corrupted bina
     {...question,preference:preferences[random()%6]!},
   ]));
   const profile=createProfile({id:'share-benchmark-707',now:'2026-12-15T00:00:00.000Z',metadata:{alias:'Fixture 707',sex:'female',orientation:'bisexual'},answers});
-  const original=codec.encode(profile,{includeSensitiveMetadata:true});
-  const portable=codec.decode(original);
-  const binary=encodeIndexedShare(profile.id,portable);
-  expect(decodeIndexedShare(binary)).toEqual({sourceId:profile.id,portable});
-  const compact=await encodeSharedProfile(profile.id,original);
-  expect(await decodeSharedProfile(compact,codec)).toEqual({sourceId:profile.id,portable});
+  const portable=portableOf(profile);
+  const compact=await encodeSharedProfile(profile.id,portable);
+  expect(await decodeSharedProfile(compact)).toEqual({sourceId:profile.id,portable});
   expect(Object.keys(answers)).toHaveLength(707);
   expect(DENSE_QUESTION_COUNT).toBe(1442);
   const dense=encodeDenseShares(profile.id,portable);
@@ -93,9 +73,9 @@ it('measures a populated 707-answer catalogue fixture and rejects corrupted bina
   const denseLength=Math.min(...dense.map(candidate=>Math.ceil(candidate.length*4/3)+3));
   expect(compact.length).toBeLessThanOrEqual(denseLength);
   expect(compact.length).toBeLessThan(2500);
-  console.info('SHARE_BENCHMARK_707',JSON.stringify({questions:DENSE_QUESTION_COUNT,legacy:original.length,binary:Math.ceil(binary.length*4/3)+3,dense:denseLength,selected:compact.length,format:compact.slice(0,2)}));
-  const bad=binary.slice();bad[bad.length-1]=bad[bad.length-1]!^1;
-  expect(()=>decodeIndexedShare(bad)).toThrow();
+  console.info('SHARE_BENCHMARK_707',JSON.stringify({questions:DENSE_QUESTION_COUNT,dense:denseLength,selected:compact.length,format:compact.slice(0,2)}));
+  const bad=dense[0]!.slice();bad[bad.length-1]=bad[bad.length-1]!^1;
+  expect(()=>decodeDenseShare(bad)).toThrow();
 });
 
 
@@ -109,7 +89,7 @@ it('preserves known and unknown scoped answers and optional details in both dens
     [createAnswerKey(known.practiceId,known.roleId,scope)]:known,
     [createAnswerKey(unknown.practiceId,unknown.roleId)]:unknown,
   }});
-  const portable=codec.decode(codec.encode(profile,{includeSensitiveMetadata:true}));
+  const portable=portableOf(profile);
   for(const candidate of encodeDenseShares(profile.id,portable)){
     expect(decodeDenseShare(candidate)).toEqual({sourceId:profile.id,portable});
     const corrupt=candidate.slice();corrupt[corrupt.length-1]=corrupt[corrupt.length-1]!^1;

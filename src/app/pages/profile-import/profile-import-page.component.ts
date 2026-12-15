@@ -6,7 +6,6 @@ import { answerChanges, inspectProfileTransfer, type ProfileTransfer, type Trans
 import { decodeSharedProfile } from '../../shared/portability/profile-share';
 import { Sex, SexualOrientation } from '../../../domain/profile/models/profile-metadata';
 import { ProfileStore } from '../../core/state/profile.store';
-import { PROFILE_CODE_CODEC } from '../../core/di/profile-codec.token';
 import { TranslationService } from '../../i18n/translation.service';
 import { TranslationKey } from '../../i18n/ui/es-ui.translations';
 import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
@@ -47,7 +46,7 @@ import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
         }
 
         <div class="form-actions">
-          <input #profileFile type="file" accept=".dsy,.txt,.desiresync,text/plain" hidden (change)="openFile($event)"/>
+          <input #profileFile type="file" accept=".dsy,text/plain" hidden (change)="openFile($event)"/>
           <button class="button secondary" type="button" [disabled]="busy()" (click)="profileFile.click()">{{ i18n.t('share.openFile') }}</button>
           <button class="button" type="button" [disabled]="!code().trim() || busy()" (click)="inspectCode()">
             {{ i18n.t('import.inspect') }}
@@ -132,7 +131,6 @@ import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 export class ProfileImportPageComponent {
   readonly profileStore = inject(ProfileStore);
   readonly i18n = inject(TranslationService);
-  private readonly codec = inject(PROFILE_CODE_CODEC);
   private readonly router = inject(Router);
   private readonly route=inject(ActivatedRoute);
   private readonly location=inject(Location);
@@ -183,7 +181,7 @@ export class ProfileImportPageComponent {
     const generation=this.generation;
     this.busy.set(true);
     try{
-      const transfer=await decodeSharedProfile(this.code(),this.codec);
+      const transfer=await decodeSharedProfile(this.code());
       await this.profileStore.initialize();
       if(generation!==this.generation)return;
       if(this.profileStore.error())throw new Error('Storage unavailable.');

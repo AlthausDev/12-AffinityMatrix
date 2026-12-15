@@ -8,7 +8,7 @@ import { AppComponent } from './app.component';
 import { routes } from './app.routes';
 import { PROFILE_SERVICE } from './core/di/profile-service.token';
 import { ProfileStore } from './core/state/profile.store';
-import { PROFILE_CODE_CODEC } from './core/di/profile-codec.token';
+import { toPortableProfile } from '../application/profile/portability/portable-profile';
 import { encodeSharedProfile } from './shared/portability/profile-share';
 
 class MemoryProfileRepository implements ProfileRepository {
@@ -121,8 +121,7 @@ describe('application routes', () => {
     const store=TestBed.inject(ProfileStore);
     await store.initialize();
     const profile=await store.create({alias:'Existing shared profile'});
-    const codec=TestBed.inject(PROFILE_CODE_CODEC);
-    const code=await encodeSharedProfile(profile!.id,codec.encode(profile!));
+    const code=await encodeSharedProfile(profile!.id,toPortableProfile(profile!,{includeSensitiveMetadata:true}));
     const fixture=TestBed.createComponent(AppComponent);
     const router=TestBed.inject(Router);
     fixture.detectChanges();
