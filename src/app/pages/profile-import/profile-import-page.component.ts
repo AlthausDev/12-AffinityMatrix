@@ -47,7 +47,7 @@ import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
         }
 
         <div class="form-actions">
-          <input #profileFile type="file" accept=".txt,.desiresync,text/plain" hidden (change)="openFile($event)"/>
+          <input #profileFile type="file" accept=".dsy,.txt,.desiresync,text/plain" hidden (change)="openFile($event)"/>
           <button class="button secondary" type="button" [disabled]="busy()" (click)="profileFile.click()">{{ i18n.t('share.openFile') }}</button>
           <button class="button" type="button" [disabled]="!code().trim() || busy()" (click)="inspectCode()">
             {{ i18n.t('import.inspect') }}

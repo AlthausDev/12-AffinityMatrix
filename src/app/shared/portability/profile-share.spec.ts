@@ -4,7 +4,7 @@ import { encodeIndexedShare, decodeIndexedShare } from './indexed-profile-share'
 import { createAnswerKey } from '../../../domain/profile/models/profile-answer';
 import { createProfile } from '../../../domain/profile/models/profile';
 import { VersionedProfileCodeCodec } from '../../../infrastructure/serialization/versioned-profile-codec';
-import { decodeSharedProfile, encodeSharedProfile, sharedProfileUrl, profileShareFilename, tryNativeProfileShare } from './profile-share';
+import { decodeSharedProfile, encodeSharedProfile, sharedProfileUrl, profileShareFilename, canNativeProfileShare, tryNativeProfileShare } from './profile-share';
 
 const codec=new VersionedProfileCodeCodec();
 describe('profile sharing transport',()=>{
@@ -28,21 +28,26 @@ describe('profile sharing transport',()=>{
 
 describe('sharing filenames and fallback',()=>{
   it('uses the alias without allowing path separators',()=>{
-    expect(profileShareFilename('Elena · Prueba A')).toBe('DesireSync - Elena · Prueba A.desiresync');
-    expect(profileShareFilename('A/B:C')).toBe('DesireSync - A-B-C.desiresync');
-    expect(profileShareFilename(undefined)).toBe('DesireSync - Profile.desiresync');
+    expect(profileShareFilename('Elena · Prueba A')).toBe('DesireSync - Elena · Prueba A.dsy');
+    expect(profileShareFilename('A/B:C')).toBe('DesireSync - A-B-C.dsy');
+    expect(profileShareFilename(undefined)).toBe('DesireSync - Profile.dsy');
   });
-  it('tries a file for a long URL and respects cancellation',async()=>{
-    const file=new File(['S3.test'],'Profile.desiresync');
+  it('offers the native share only when the actual link is supported',async()=>{
     const share=vi.fn().mockResolvedValue(undefined);
-    expect(await tryNativeProfileShare({share,canShare:()=>true},'https://example.test/#'+ 'x'.repeat(3000),file)).toBe('shared');
-    expect(share).toHaveBeenCalledWith({files:[file]});
-    share.mockRejectedValueOnce(new DOMException('Cancelled','AbortError'));
-    expect(await tryNativeProfileShare({share,canShare:()=>true},'https://example.test/',file)).toBe('cancelled');
+    const url='https://example.test/#share=S4.fixture';
+    const navigator={share,canShare:vi.fn().mockReturnValue(true)};
+    expect(canNativeProfileShare(navigator,url)).toBe(true);
+    expect(await tryNativeProfileShare(navigator,url)).toBe('shared');
+    expect(share).toHaveBeenCalledWith({title:'DesireSync',url});
+    navigator.canShare.mockReturnValue(false);
+    expect(await tryNativeProfileShare(navigator,url)).toBe('unavailable');
+    expect(share).toHaveBeenCalledTimes(1);
   });
-  it('returns an explicit fallback when the native provider rejects both options',async()=>{
-    const share=vi.fn().mockRejectedValue(new Error('No target'));
-    expect(await tryNativeProfileShare({share,canShare:()=>true},'https://example.test/',new File(['test'],'Profile.desiresync'))).toBe('unavailable');
+  it('distinguishes cancellation from a platform failure',async()=>{
+    const share=vi.fn().mockRejectedValueOnce(new DOMException('Cancelled','AbortError')).mockRejectedValueOnce(new Error('No target'));
+    const navigator={share,canShare:()=>true};
+    expect(await tryNativeProfileShare(navigator,'https://example.test/')).toBe('cancelled');
+    expect(await tryNativeProfileShare(navigator,'https://example.test/')).toBe('unavailable');
   });
 });
 

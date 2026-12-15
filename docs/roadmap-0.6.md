@@ -37,3 +37,7 @@ Profile export now always includes defined sex and orientation; no checkbox. Rep
 ## Indexed share format
 
 S4 stores indexed binary answer groups with a compact JSON metadata/detail header and a corruption checksum; S5 gzips those bytes. The fixed version-one vocabulary is extracted from the release's catalogue seeds and paired roles, frozen independently of the live catalogue; other identifiers remain self-contained strings. Encoding chooses the shortest available S0–S5 candidate, including S4 without compression support. Decoding validates size, indices, checksum, duplicated answers and reconstructed portable profile. Use direct byte streams for gzip rather than Blob streams (the latter failed in the CI environment). Added a 707-answer actual-catalogue synthetic benchmark; no real user profile data is used. There is no guarantee of arbitrary social platform link acceptance.
+
+### Export interface refinement
+
+The three main actions are now link, code and profile file, with reusable lightweight stroke SVG icons and a responsive aligned grid. Only expose native sharing when canShare confirms the actual URL; if the host rejects it, remove that option for the current page rather than implying sharing succeeded or silently copying. No third-party share service. New downloads use `.dsy` (DesireSync); old `.desiresync` and TXT remain importable. Metadata disclosure is stated once in the privacy note. The manual code is folded, with no technical terminology or counts of characters.

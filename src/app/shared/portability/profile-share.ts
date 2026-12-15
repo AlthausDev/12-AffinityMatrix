@@ -116,20 +116,19 @@ export function sharedProfileUrl(base:string,code:string):string{
 
 export function profileShareFilename(alias:string|undefined):string{
   const name=(alias??'').normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,'-').trim().replace(/^[. ]+|[. ]+$/g,'').slice(0,100).replace(/[. ]+$/g,'');
-  return 'DesireSync - '+(name||'Profile')+'.desiresync';
+  return 'DesireSync - '+(name||'Profile')+'.dsy';
 }
-export async function tryNativeProfileShare(navigator:Pick<Navigator,'share'|'canShare'>,url:string,file:File):Promise<'shared'|'cancelled'|'unavailable'>{
-  if(typeof navigator.share!=='function')return 'unavailable';
-  const candidates:ShareData[]=[...(url&&url.length<=SHARE_LINK_GUIDE_LENGTH?[{title:'DesireSync',url}]:[]),{files:[file]}];
-  for(const data of candidates){
-    try{
-      if(typeof navigator.canShare==='function'&&!navigator.canShare(data))continue;
-      if(data.files&&typeof navigator.canShare!=='function')continue;
-      await navigator.share(data);
-      return 'shared';
-    }catch(error:unknown){
-      if(error!==null&&typeof error==='object'&&'name' in error&&error.name==='AbortError')return 'cancelled';
-    }
+/** Native sharing is optional. Only advertise the actual URL if the browser confirms it.
+ * Do not silently copy or attempt a second privileged action after the gesture expires. */
+export function canNativeProfileShare(navigator:Pick<Navigator,'share'|'canShare'>|undefined,url:string):boolean{
+  if(!url||!navigator||typeof navigator.share!=='function'||typeof navigator.canShare!=='function')return false;
+  try{return navigator.canShare({title:'DesireSync',url});}catch{return false;}
+}
+export async function tryNativeProfileShare(navigator:Pick<Navigator,'share'|'canShare'>,url:string):Promise<'shared'|'cancelled'|'unavailable'>{
+  if(!canNativeProfileShare(navigator,url))return 'unavailable';
+  try{await navigator.share({title:'DesireSync',url});return 'shared';}
+  catch(error:unknown){
+    if(error!==null&&typeof error==='object'&&'name' in error&&error.name==='AbortError')return 'cancelled';
+    return 'unavailable';
   }
-  return 'unavailable';
 }
