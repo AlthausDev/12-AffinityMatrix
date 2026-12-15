@@ -106,7 +106,7 @@ interface ExportActionFeedback {readonly kind:ExportAction;readonly phase:'pendi
     .share-action{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:3rem;text-align:center;padding:.65rem .5rem;font-size:.88rem}
     .share-action:nth-child(2) app-ui-icon{color:#76cfff}
     .share-action:nth-child(3) app-ui-icon{color:#f3a5cf}
-    .share-action[data-feedback="success"] app-ui-icon{color:#a7f3d0}
+    .share-action[data-feedback="success"] app-ui-icon{color:#e0ccff}
     .share-action[data-feedback="error"] app-ui-icon{color:#f3a5cf}
     .share-action span{min-width:0;overflow-wrap:anywhere}
     .share-note,.share-status{font-size:.83rem;color:var(--text-secondary)}
@@ -117,7 +117,7 @@ interface ExportActionFeedback {readonly kind:ExportAction;readonly phase:'pendi
     .share-advanced summary app-ui-icon{margin-inline:.35rem}
     .code-box{display:block;width:100%;box-sizing:border-box;min-height:6rem;resize:vertical;margin-top:.7rem;padding:.75rem;border:1px solid var(--border-strong);border-radius:.5rem;background:var(--surface-elevated);color:var(--text-primary);font: .8rem/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
     .share-privacy{display:flex;align-items:flex-start;gap:.75rem}
-    .share-privacy app-ui-icon{color:#83e3c2;font-size:1.2rem}
+    .share-privacy app-ui-icon{color:#ba9aff;font-size:1.2rem}
     .share-privacy div{display:grid;gap:.35rem}
     @media(max-width:600px){.export-modes,.share-actions{grid-template-columns:1fr}.share-action{justify-content:flex-start;padding-inline:.9rem}}
     @media(prefers-reduced-motion:reduce){.export-modes button{transition:none}}
