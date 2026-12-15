@@ -1,3 +1,4 @@
+import { SHARE_VOCABULARY_V1 } from '../../../application/profile/portability/share-vocabulary-v1';
 import { CURRENT_CATALOGUE_SNAPSHOT } from '../../../infrastructure/catalogue/v3/catalogue';
 import { defaultQuestionScopePolicy } from '../../../domain/catalogue/policies/question-scope-policy';
 import { encodeIndexedShare, decodeIndexedShare } from './indexed-profile-share';
@@ -89,4 +90,22 @@ it('measures a populated 707-answer catalogue fixture and rejects corrupted bina
   console.info('SHARE_BENCHMARK_707',JSON.stringify({legacy:original.length,binary:Math.ceil(binary.length*4/3)+3,selected:compact.length,format:compact.slice(0,2)}));
   const bad=binary.slice();bad[bad.length-1]=bad[bad.length-1]!^1;
   expect(()=>decodeIndexedShare(bad)).toThrow();
+});
+
+it('captures the frozen wire question dictionary from the catalogue publication',()=>{
+  const ids=new Map(SHARE_VOCABULARY_V1.map((id,index)=>[id,index]));
+  const sites=['mouth','vaginal','anal','external-genitals','penis','nipples','body'];
+  const encodeId=(id:string)=>ids.get(id)??id;
+  const rows=CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.flatMap(practice=>
+    practice.roles.map(role=>{
+      const mask=defaultQuestionScopePolicy.getScopes(role).reduce((bits,scope)=>{
+        const sex=scope.counterpartSex==='male'?1:scope.counterpartSex==='female'?2:0;
+        const site=scope.targetSite?sites.indexOf(scope.targetSite)+1:0;
+        return bits|(1<<(sex*8+site));
+      },0);
+      return [encodeId(practice.id),encodeId(role.id),mask];
+    }));
+  const serialized=JSON.stringify(rows);
+  for(let offset=0;offset<serialized.length;offset+=900)console.info('DSY_QDICT:'+offset+':'+serialized.slice(offset,offset+900));
+  expect(rows.length).toBeGreaterThan(300);
 });
