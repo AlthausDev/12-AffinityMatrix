@@ -119,7 +119,7 @@ export const ES_UI_TRANSLATIONS = {
   'report.selectPartner': "Elige el segundo perfil",
   'report.aliases': "Incluir nombres o alias",
   'report.details': "Incluir preferencias concretas",
-  'report.details.personal': "Una selección de gustos, curiosidades y preferencias condicionadas, agrupadas por práctica.",
+  'report.details.personal': "Todas las prácticas visibles con «Me encanta» o «Me gusta», agrupadas por práctica.",
   'report.details.comparison': "Relato y selección de afinidades y curiosidades de distintas categorías.",
   'report.differences': "Incluir una selección de diferencias y límites",
   'report.privacy': "Por defecto no se incluyen alias ni listados de prácticas. Los informes pueden revelar gustos íntimos y no están cifrados. No se envían a ningún servidor.",

@@ -121,7 +121,7 @@ export const EN_UI_TRANSLATIONS = {
   'report.selectPartner': "Choose the second profile",
   'report.aliases': "Include names or aliases",
   'report.details': "Include specific preferences",
-  'report.details.personal': "A selection of likes, curiosities and conditional preferences, grouped by practice.",
+  'report.details.personal': "All visible practices marked “Love it” or “Like it”, grouped by practice.",
   'report.details.comparison': "Narrative and a selection of matches and curiosities across categories.",
   'report.differences': "Include a selection of differences and boundaries",
   'report.privacy': "Aliases and practice lists are excluded by default. Reports may reveal intimate preferences and are not encrypted. Nothing is sent to a server.",

@@ -63,20 +63,46 @@ describe('compact document selection',()=>{
   let context:{i18n:TranslationService;category:(id:string)=>string;practice:(id:string)=>string};
   beforeEach(()=>{const i18n=TestBed.inject(TranslationService);i18n.setLocale('es');context={i18n,category:id=>id,practice:id=>id};});
   afterEach(()=>window.localStorage.removeItem(LOCALE_STORAGE_KEY));
-  it('groups contexts without listing negative answers and bounds a large personal report',()=>{
-    const detailRows=Array.from({length:707},(_,i)=>({practiceId:'p'+Math.floor(i/3),categoryId:'category'+i%9,
-      practice:'Practice '+Math.floor(i/3),context:'Context '+i,preference:'favorite' as const}));
+  it('includes every positively rated practice and excludes every other preference',()=>{
+    const detailRows=Array.from({length:707},(_,i)=>({practiceId:'p'+Math.floor(i/3),categoryId:'category'+Math.floor(i/3)%9,
+      practice:'Practice '+Math.floor(i/3),context:'Context '+i,preference:i%2?'favorite' as const:'like' as const}));
     const input={alias:'Private A',categories:[],preferences:[],roles:[],dimensions:[],detailRows:[
       {practiceId:'negative',categoryId:'category',practice:'Not interested fixture',context:'role',preference:'not-interested' as const},
-      {practiceId:'boundary',categoryId:'category',practice:'Boundary fixture',context:'role',preference:'boundary' as const},...detailRows]};
+      {practiceId:'boundary',categoryId:'category',practice:'Boundary fixture',context:'role',preference:'boundary' as const},
+      {practiceId:'curious',categoryId:'category',practice:'Curiosity fixture',context:'role',preference:'curious' as const},
+      {practiceId:'depends',categoryId:'category',practice:'Depends fixture',context:'role',preference:'depends' as const},...detailRows]};
     const report=buildPersonalReport(context,input,{aliases:false,details:true,differences:false});
     const section=report.sections.find(row=>row.title==='Preferencias que destacan')!;
-    expect(section.table!.rows).toHaveLength(36);
-    expect(section.table!.rows.some(row=>row[1]?.includes(' / '))).toBe(true);
+    expect(section.preferenceTable!.rows).toHaveLength(236);
+    expect(section.preferenceTable!.rows.flatMap(row=>row.entries)).toHaveLength(707);
     const html=renderReportFragment(report);
     expect(html).not.toContain('Not interested fixture');
     expect(html).not.toContain('Boundary fixture');
-    expect(html).toContain('Selección de 36 de 236');
+    expect(html).not.toContain('Curiosity fixture');
+    expect(html).not.toContain('Depends fixture');
+    expect(html).toContain('236 en total');
+    expect(html.match(/<li class="report-preference-line">/g)).toHaveLength(707);
+  });
+  it('keeps sex and zone attached to each positive context and orders favorites first',()=>{
+    const common={practiceId:'fixture',categoryId:'category',practice:'Fixture',context:'Context'};
+    const input={alias:'',categories:[],preferences:[],roles:[],dimensions:[],detailRows:[
+      {...common,preference:'like' as const,sex:'male' as const,site:'Zona A'},
+      {...common,preference:'favorite' as const,sex:'female' as const,site:'Zona B'},
+      {...common,preference:'favorite' as const,sex:'male' as const,site:'Zona C'},
+      {...common,preference:'favorite' as const},
+      {...common,preference:'boundary' as const,context:'Excluded context'},
+    ]};
+    const report=buildPersonalReport(context,input,{aliases:false,details:true,differences:false});
+    const rows=report.sections.find(section=>section.preferenceTable)?.preferenceTable?.rows;
+    expect(rows).toHaveLength(1);
+    expect(rows![0]!.entries.map(entry=>[entry.label,entry.sex?.kind,entry.site])).toEqual([
+      ['Me encanta',undefined,undefined],['Me encanta','male','Zona C'],
+      ['Me encanta','female','Zona B'],['Me gusta','male','Zona A'],
+    ]);
+    const html=renderReportFragment(report);
+    expect(html).toContain('report-sex-female">Mujer');
+    expect(html).toContain('report-sex-male">Hombre');
+    expect(html).not.toContain('Excluded context');
   });
   it('bounds named comparison details while preserving full counts and excludes mutual disinterest',()=>{
     const affinities=Array.from({length:100},(_,i)=>({...result.practiceAffinity.practices[0]!,practiceId:'match'+i,categoryId:'category'+i%5}));

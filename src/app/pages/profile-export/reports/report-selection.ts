@@ -6,6 +6,8 @@ export interface PersonalDetail {
   readonly categoryId:string;
   readonly practice:string;
   readonly context:string;
+  readonly sex?:'male'|'female';
+  readonly site?:string;
   readonly preference:Preference;
 }
 export interface PersonalPracticeDetail {
@@ -15,8 +17,9 @@ export interface PersonalPracticeDetail {
   readonly entries:readonly PersonalDetail[];
   readonly priority:number;
 }
-export const REPORT_DETAIL_LIMITS={personal:36,affinities:24,curiosities:12,boundaries:18,differences:12} as const;
-const priorities:Readonly<Partial<Record<Preference,number>>>={favorite:4,like:3,curious:2,depends:1};
+const sexOrder=(sex:PersonalDetail['sex']):number=>sex==='male'?1:sex==='female'?2:0;
+export const REPORT_DETAIL_LIMITS={affinities:24,curiosities:12,boundaries:18,differences:12} as const;
+const priorities:Readonly<Partial<Record<Preference,number>>>={favorite:2,like:1};
 
 /** Select in ranked rounds, so one large category cannot crowd out the others. */
 export function diverseSelection<T extends {readonly categoryId:string}>(ranked:readonly T[],limit:number):readonly T[]{
@@ -39,7 +42,7 @@ export function diverseSelection<T extends {readonly categoryId:string}>(ranked:
   return selected;
 }
 
-/** Ignore disinterest and explicit limits in the positive list. Keep the original
+/** Include all favorite/like entries and no other preferences. Keep the original
  * context attached to each preference and group repeated answers by practice. */
 export function summarizePersonalDetails(details:readonly PersonalDetail[]):readonly PersonalPracticeDetail[]{
   const groups=new Map<string,PersonalDetail[]>();
@@ -51,7 +54,8 @@ export function summarizePersonalDetails(details:readonly PersonalDetail[]):read
   return [...groups.values()].map(entries=>{
     const first=entries[0]!;
     return {practiceId:first.practiceId,categoryId:first.categoryId,practice:first.practice,
-      entries:[...entries].sort((a,b)=>(priorities[b.preference]??0)-(priorities[a.preference]??0)),
+      entries:[...entries].sort((a,b)=>(priorities[b.preference]??0)-(priorities[a.preference]??0)||
+        sexOrder(a.sex)-sexOrder(b.sex)||a.context.localeCompare(b.context)||(a.site??'').localeCompare(b.site??'')),
       priority:Math.max(...entries.map(entry=>priorities[entry.preference]??0))};
   }).sort((a,b)=>b.priority-a.priority||a.practiceId.localeCompare(b.practiceId));
 }

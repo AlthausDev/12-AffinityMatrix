@@ -30,3 +30,21 @@ it('uses only disclosed document names in the sanitized download filename',()=>{
   expect(reportFilename({...report,title:'Retrato personal',subtitle:'Perfil personal'})).toBe('DesireSync - Retrato personal - Perfil personal.html');
   expect(reportFilename({...report,title:'Retrato personal',subtitle:'A/B:C'})).toBe('DesireSync - Retrato personal - A-B-C.html');
 });
+
+it('renders structured preference lines with escaped text and fixed semantic classes',()=>{
+  const detailed:ReportDocument={...report,sections:[{title:'Preferences',preferenceTable:{
+    columns:['Practice','Contexts'],rows:[{practice:'Name <b>',category:'Category &',entries:[
+      {preference:'favorite',label:'Me encanta',context:'<img src=x>',sex:{kind:'female',label:'Mujer'},site:'<site>'},
+      {preference:'like',label:'Me gusta',context:'Role',sex:{kind:'male',label:'Hombre'}},
+    ]}]}}]};
+  const fragment=renderReportFragment(detailed);
+  expect(fragment.match(/<li class="report-preference-line">/g)).toHaveLength(2);
+  expect(fragment).toContain('report-preference-favorite">Me encanta');
+  expect(fragment).toContain('report-preference-like">Me gusta');
+  expect(fragment).toContain('report-sex-female">Mujer');
+  expect(fragment).toContain('report-sex-male">Hombre');
+  expect(fragment).toContain('&lt;site&gt;');
+  expect(fragment).toContain('Name &lt;b&gt;');
+  expect(fragment).not.toContain('<img');
+  expect(renderReportHtml(detailed)).toContain(fragment);
+});

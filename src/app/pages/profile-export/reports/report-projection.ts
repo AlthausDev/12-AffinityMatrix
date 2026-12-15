@@ -71,23 +71,27 @@ export function buildPersonalReport(context:ReportContext,input:PersonalReportIn
       [dimensionReading(row,spanish),dimensionEvidenceNote(row,spanish)].filter(Boolean).join(' · ')])));
   if(options.details){
     const ranked=summarizePersonalDetails(input.detailRows);
-    const selected=diverseSelection(ranked,REPORT_DETAIL_LIMITS.personal);
-    if(selected.length){
-      sections.push(table(t('Preferencias que destacan','Preferences that stand out'),
-        [t('Práctica','Practice'),t('Preferencias y contextos','Preferences and contexts')],
-        selected.map(row=>{
-          const groups=new Map<PersonalDetail['preference'],Set<string>>();
-          for(const entry of row.entries){
-            const contexts=groups.get(entry.preference)??new Set<string>();
-            contexts.add(entry.context);groups.set(entry.preference,contexts);
-          }
-          return [row.practice+' · '+context.category(row.categoryId),
-            [...groups].map(([preference,contexts])=>preferenceLabel(context,preference)+': '+[...contexts].filter(Boolean).join(' / ')).join('\n')];
-        }),[selectionNote(context,selected.length,ranked.length),
-          t('Se destacan gustos, curiosidades y preferencias condicionadas visibles. El desinterés y los límites no se enumeran aquí; su ausencia no significa que una práctica sea aceptada. No se exportan notas privadas.',
-            'Visible likes, curiosities and conditional preferences are highlighted. Disinterest and boundaries are not listed here; their absence does not imply acceptance. Private notes are not exported.')]));
+    if(ranked.length){
+      sections.push({
+        title:t('Preferencias que destacan','Preferences that stand out'),
+        paragraphs:[t(`Todas las prácticas visibles con «Me encanta» o «Me gusta»: ${ranked.length} en total.`,
+          `All visible practices marked “Love it” or “Like it”: ${ranked.length} in total.`),
+          t('Se muestran únicamente los contextos con esas respuestas. El resto de preferencias y límites no se enumera; su ausencia no implica aceptación. No se exportan notas privadas.',
+            'Only contexts with those answers are shown. Other preferences and boundaries are not listed; their absence does not imply acceptance. Private notes are not exported.')],
+        preferenceTable:{
+          columns:[t('Práctica','Practice'),t('Preferencias y contextos','Preferences and contexts')],
+          rows:ranked.map(row=>({practice:row.practice,category:context.category(row.categoryId),
+            entries:row.entries.map(entry=>({
+              preference:entry.preference==='favorite'?'favorite':'like',
+              label:entry.preference==='favorite'?t('Me encanta','Love it'):t('Me gusta','Like it'),
+              context:entry.context,
+              ...(entry.sex?{sex:{kind:entry.sex,label:context.i18n.t(entry.sex==='male'?'profileEditor.sex.male':'profileEditor.sex.female')}}:{}),
+              ...(entry.site?{site:entry.site}:{}),
+            }))})),
+        },
+      });
     }else sections.push({title:t('Preferencias que destacan','Preferences that stand out'),paragraphs:[
-      t('Todavía no hay gustos o curiosidades visibles que destacar.','There are no visible likes or curiosities to highlight yet.')]});
+      t('Todavía no hay prácticas visibles marcadas con «Me encanta» o «Me gusta».','No visible practices are marked “Love it” or “Like it” yet.')]});
   }
   return {locale:language(context),title:t('Retrato personal','Personal portrait'),
     subtitle:options.aliases&&input.alias.trim()?input.alias.trim():t('Perfil personal','Personal profile'),

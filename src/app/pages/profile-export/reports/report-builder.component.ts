@@ -136,10 +136,11 @@ export class ReportBuilderComponent {
       (this.questionnaire.getCategory(snapshot,profile,category.category.id)?.practices??[]).flatMap(entry=>
         entry.roles.filter(role=>!role.filtered&&role.answer).map(role=>{
           const scope=role.scope;
-          const context=[this.text.roleLabel(entry.practice.id,role.role),
-            scope?.counterpartSex?this.i18n.t(scope.counterpartSex==='male'?'profileEditor.sex.male':'profileEditor.sex.female'):'',
-            scope?.targetSite?siteLabel(this.i18n,scope.targetSite):''].filter(Boolean).join(' · ');
-          return {practiceId:entry.practice.id,categoryId:category.category.id,practice:this.text.practiceLabel(entry.practice,profile.metadata.sex),context,preference:role.answer!.preference};
+          return {practiceId:entry.practice.id,categoryId:category.category.id,
+            practice:this.text.practiceLabel(entry.practice,profile.metadata.sex),
+            context:this.text.roleLabel(entry.practice.id,role.role),preference:role.answer!.preference,
+            ...(scope?.counterpartSex?{sex:scope.counterpartSex}:{}),
+            ...(scope?.targetSite?{site:siteLabel(this.i18n,scope.targetSite)}:{})};
         }))) : [];
     return buildPersonalReport(this.context,{
       alias:profile.metadata.alias??'',...data,detailRows,
