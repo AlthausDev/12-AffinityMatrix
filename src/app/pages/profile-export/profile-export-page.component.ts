@@ -62,7 +62,7 @@ interface ExportActionFeedback {readonly kind:ExportAction;readonly phase:'pendi
           } @else if (!shareError()) { <p class="muted" role="status">{{ i18n.t('share.preparing') }}</p> }
           @if (shareError()) { <p class="alert" role="alert">{{ i18n.t('share.error') }}</p> }
           <details class="share-advanced">
-            <summary><app-ui-icon name="code" />{{ i18n.t('share.advanced') }}</summary>
+            <summary class="export-interactive"><app-ui-icon name="code" />{{ i18n.t('share.advanced') }}</summary>
             <textarea id="profile-export-code" [attr.aria-label]="i18n.t('share.compactLabel')" readonly class="code-box" [value]="shareCode()"></textarea>
           </details>
           <p class="share-status" [class.quiet]="action()?.phase!=='error'" role="status" aria-live="polite">
@@ -89,7 +89,7 @@ interface ExportActionFeedback {readonly kind:ExportAction;readonly phase:'pendi
   styles: [EXPORT_INTERACTION_STYLES,`
     .export-page.report-mode{max-width:70rem}
     .export-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1rem 0}
-    .export-modes button{display:flex;align-items:center;gap:.65rem;text-align:left;padding:.8rem;border:1px solid var(--border-subtle);border-radius:.55rem;color:var(--text-primary);background:var(--surface-elevated);font:inherit;cursor:pointer;transition:background .18s,border-color .18s,box-shadow .18s}
+    .export-modes button{display:flex;align-items:center;gap:.65rem;text-align:left;padding:.8rem;border:1px solid var(--border-subtle);border-radius:.55rem;color:var(--text-primary);background:var(--surface-elevated);font:inherit}
     .export-modes button app-ui-icon{color:#c5a5ff;font-size:1.3rem}
     .export-modes button span{display:grid;gap:.25rem;min-width:0}
     .export-modes button small{color:var(--text-secondary);font-size:.78rem;line-height:1.4}

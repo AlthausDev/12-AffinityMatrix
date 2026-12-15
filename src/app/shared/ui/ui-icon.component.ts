@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-export type UiIconName='share'|'link'|'copy'|'download'|'document'|'compare'|'shield'|'code'|'folder'|'check';
+export type UiIconName='share'|'link'|'copy'|'download'|'document'|'compare'|'shield'|'code'|'folder'|'check'|'printer';
 
 @Component({
   selector:'app-ui-icon',
@@ -17,6 +17,7 @@ export type UiIconName='share'|'link'|'copy'|'download'|'document'|'compare'|'sh
         @case ('shield') { <path d="M12 22c5-2.5 8-6 8-11V5l-8-3-8 3v6c0 5 3 8.5 8 11Z"/><path d="m9 12 2 2 4-4"/> }
         @case ('code') { <path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-15-4 18"/> }
         @case ('folder') { <path d="M3 7V5a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M3 10h18"/> }
+        @case ('printer') { <path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6zM17 12h1"/> }
         @case ('check') { <path d="m5 12 4 4L19 6"/> }
       }
     </svg>

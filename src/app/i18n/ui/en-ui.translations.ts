@@ -127,6 +127,7 @@ export const EN_UI_TRANSLATIONS = {
   'report.privacy': "Aliases and practice lists are excluded by default. Reports may reveal intimate preferences and are not encrypted. Nothing is sent to a server.",
   'report.html': "Save HTML",
   'report.print': "Print / save PDF",
+  'report.printRequested': 'Print dialog requested.',
   'report.printHint': "To obtain a PDF, choose “Save as PDF” in the browser print dialog.",
   'report.error': "The export could not be completed. Please try again.",
   'report.preview': "Document preview",

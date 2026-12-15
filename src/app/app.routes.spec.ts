@@ -133,4 +133,51 @@ describe('application routes', () => {
     expect(store.profiles()).toHaveLength(1);
   });
 
+  it('shows actual copy outcomes on export buttons without a native sharing action',async()=>{
+    const store=TestBed.inject(ProfileStore);
+    await store.initialize();
+    const profile=await store.create({alias:'Feedback test'});
+    const fixture=TestBed.createComponent(AppComponent);
+    const router=TestBed.inject(Router);
+    const descriptor=Object.getOwnPropertyDescriptor(window.navigator,'clipboard');
+    let complete!:()=>void;
+    const pending=new Promise<void>(resolve=>{complete=resolve;});
+    const writeText=vi.fn().mockReturnValueOnce(pending).mockRejectedValueOnce(new Error('Denied'));
+    Object.defineProperty(window.navigator,'clipboard',{configurable:true,value:{writeText}});
+    try{
+      fixture.detectChanges();
+      await router.navigateByUrl(`/profiles/${profile!.id}/export`);
+      const root=fixture.nativeElement as HTMLElement;
+      await vi.waitFor(()=>{
+        fixture.detectChanges();
+        expect(root.querySelectorAll('[data-action]')).toHaveLength(3);
+      });
+      expect(root.querySelector('.native-share')).toBeNull();
+      const link=root.querySelector<HTMLButtonElement>('[data-action="link"]')!;
+      const code=root.querySelector<HTMLButtonElement>('[data-action="code"]')!;
+      link.click();fixture.detectChanges();
+      expect(link.dataset['feedback']).toBe('pending');
+      expect(link.disabled).toBe(true);
+      expect(code.disabled).toBe(true);
+      expect(writeText.mock.calls[0]?.[0]).toContain('#share=S');
+      complete();
+      await vi.waitFor(()=>{
+        fixture.detectChanges();
+        expect(link.dataset['feedback']).toBe('success');
+      });
+      expect(link.disabled).toBe(false);
+      code.click();
+      await vi.waitFor(()=>{
+        fixture.detectChanges();
+        expect(code.dataset['feedback']).toBe('error');
+      });
+      expect(link.dataset['feedback']).toBeUndefined();
+      expect(code.disabled).toBe(false);
+      expect(root.querySelector('.share-status:not(.quiet)')?.textContent?.trim().length).toBeGreaterThan(0);
+    }finally{
+      if(descriptor)Object.defineProperty(window.navigator,'clipboard',descriptor);
+      else Reflect.deleteProperty(window.navigator,'clipboard');
+    }
+  });
+
 });

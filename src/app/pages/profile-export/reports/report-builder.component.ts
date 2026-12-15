@@ -9,6 +9,8 @@ import { SEMANTIC_ANALYSIS_SERVICE } from '../../../core/di/semantic-analysis-se
 import { COMPARISON_SERVICE } from '../../../core/di/comparison-service.token';
 import { CatalogueTextService } from '../../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../../i18n/translation.service';
+import { EXPORT_INTERACTION_STYLES } from '../export-interaction.styles';
+import { UiIconComponent } from '../../../shared/ui/ui-icon.component';
 import { siteLabel } from '../../profile-comparison/comparison-direction-copy';
 import { buildPersonalReport, buildComparisonReport, preferenceLabel } from './report-projection';
 import { DEFAULT_REPORT_OPTIONS } from './report-document';
@@ -16,6 +18,7 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
 
 @Component({
   selector:'app-report-builder',
+  imports:[UiIconComponent],
   changeDetection:ChangeDetectionStrategy.OnPush,
   encapsulation:ViewEncapsulation.None,
   template:`
@@ -40,11 +43,14 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
       </div>
       <p class="report-local-note">{{ i18n.t('report.privacy') }}</p>
       <div class="form-actions report-actions">
-        <button type="button" class="button secondary" [disabled]="!report()" (click)="download()">{{ i18n.t('report.html') }}</button>
-        <button type="button" class="button" [disabled]="!report()" (click)="print()">{{ i18n.t('report.print') }}</button>
+        <button type="button" class="button secondary export-interactive" [attr.data-feedback]="feedback()==='download'?'success':null" [disabled]="!report()" (click)="download()"><app-ui-icon [name]="feedback()==='download'?'check':'download'" />{{ i18n.t(feedback()==='download'?'share.downloadDone':'report.html') }}</button>
+        <button type="button" class="button export-interactive" [disabled]="!report()" (click)="print()"><app-ui-icon name="printer" />{{ i18n.t('report.print') }}</button>
       </div>
       <p class="muted">{{ i18n.t('report.printHint') }}</p>
       @if (failure()) { <p class="alert" role="alert">{{ i18n.t('report.error') }}</p> }
+      <p class="report-feedback" [class.quiet]="feedback()!=='print'" role="status" aria-live="polite">
+        @if (feedback(); as status) { {{ i18n.t(status==='download'?'share.downloadStarted':'report.printRequested') }} }
+      </p>
     </section>
     @if (catalogue.error()) { <p class="alert">{{ i18n.t('common.questionnaire.unavailable.description') }}</p> }
     @else if (catalogue.loading()) { <p class="muted">{{ i18n.t('dashboard.status.catalogueLoading') }}</p> }
@@ -53,12 +59,15 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
       <article class="ds-report-paper" [innerHTML]="preview()"></article>
     }
   `,
-  styles:[REPORT_PAPER_CSS,`
+  styles:[REPORT_PAPER_CSS,EXPORT_INTERACTION_STYLES,`
     app-report-builder{display:grid;gap:1rem;min-width:0}
     app-report-builder .report-options{display:grid;gap:1rem}
     app-report-builder .report-options-grid{display:grid;gap:.6rem}
     app-report-builder .report-local-note{border-inline-start:2px solid #ba9aff;padding-inline-start:.75rem;color:var(--text-secondary);font-size:.88rem;margin:0}
     app-report-builder .report-actions{display:flex;flex-wrap:wrap;gap:.6rem}
+    app-report-builder .report-actions button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
+    app-report-builder .report-feedback{margin:0;color:var(--text-secondary);font-size:.83rem}
+    app-report-builder .report-feedback.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
     app-report-builder .report-preview-label{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
     app-report-builder .report-preview-label h2{margin:0;font-size:1.05rem}
     app-report-builder .report-preview-label span{font-size:.78rem;color:var(--text-secondary)}
@@ -88,6 +97,7 @@ export class ReportBuilderComponent {
   readonly partnerId=signal('');
   readonly options=signal(DEFAULT_REPORT_OPTIONS);
   readonly failure=signal(false);
+  readonly feedback=signal<'download'|'print'|null>(null);
   readonly partners=computed(()=>this.profiles.profiles().filter(p=>p.id!==this.profile().id));
   private readonly selected=computed(()=>this.partners().find(p=>p.id===this.partnerId()));
   private readonly context={
@@ -137,16 +147,16 @@ export class ReportBuilderComponent {
   choosePartner(event:Event):void {
     this.partnerId.set((event.target as HTMLSelectElement).value);
     this.options.set(DEFAULT_REPORT_OPTIONS);
-    this.failure.set(false);
+    this.failure.set(false);this.feedback.set(null);
   }
   toggle(key:keyof typeof DEFAULT_REPORT_OPTIONS,event:Event):void {
     this.options.update(options=>({...options,[key]:(event.target as HTMLInputElement).checked}));
-    this.failure.set(false);
+    this.failure.set(false);this.feedback.set(null);
   }
   download():void {
     const report=this.report(),window=this.document.defaultView;
     if(!report||!window)return;
-    this.failure.set(false);
+    this.failure.set(false);this.feedback.set(null);
     let url:string|undefined;
     try{
       url=URL.createObjectURL(new Blob([renderReportHtml(report)],{type:'text/html;charset=utf-8'}));
@@ -154,12 +164,14 @@ export class ReportBuilderComponent {
       link.href=url;link.download=this.mode()==='personal'?'desiresync-personal.html':'desiresync-comparison.html';
       this.document.body.append(link);
       try{link.click();}finally{link.remove();}
+      this.feedback.set('download');
     }catch{this.failure.set(true);}
     finally{if(url){const value=url;window.setTimeout(()=>URL.revokeObjectURL(value),1000);}}
   }
   print():void {
-    if(!this.report())return;
-    this.failure.set(false);
-    try{this.document.defaultView?.print();}catch{this.failure.set(true);}
+    const window=this.document.defaultView;
+    if(!this.report()||!window)return;
+    this.failure.set(false);this.feedback.set(null);
+    try{window.print();this.feedback.set('print');}catch{this.failure.set(true);}
   }
 }

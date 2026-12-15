@@ -125,6 +125,7 @@ export const ES_UI_TRANSLATIONS = {
   'report.privacy': "Por defecto no se incluyen alias ni listados de prácticas. Los informes pueden revelar gustos íntimos y no están cifrados. No se envían a ningún servidor.",
   'report.html': "Guardar HTML",
   'report.print': "Imprimir / guardar PDF",
+  'report.printRequested': 'Se ha solicitado el diálogo de impresión.',
   'report.printHint': "Para obtener un PDF, selecciona «Guardar como PDF» en el diálogo de impresión del navegador.",
   'report.error': "No se ha podido completar la exportación. Inténtalo de nuevo.",
   'report.preview': "Vista previa del documento",
