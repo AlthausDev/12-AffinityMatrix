@@ -62,16 +62,10 @@ export const REPORT_PAPER_CSS=`
 .ds-report-paper .report-preference-chip{flex:none;display:inline-block;font-size:.91em;font-weight:700;line-height:1.35;padding:.08rem .4rem;border-radius:.28rem;min-width:6.1em;text-align:center;white-space:nowrap}
 .ds-report-paper .report-preference-favorite{background:#f2e3f5;color:#8a376f}
 .ds-report-paper .report-preference-like{background:#e8e7f8;color:#51419a}
-.ds-report-paper .report-sex{font-weight:700;white-space:nowrap}
-.ds-report-paper .report-sex-female{color:#a03975}
-.ds-report-paper .report-sex-male{color:#185b9a}
+.ds-report-paper .report-sex{font-weight:700;white-space:nowrap;padding:.06rem .3rem;border-radius:.25rem}
+.ds-report-paper .report-sex-female{color:#922f68;background:#f9e4f0}
+.ds-report-paper .report-sex-male{color:#185b9a;background:#e1effc}
 .ds-report-paper .report-context-separator{opacity:.55}
-@media screen and (prefers-color-scheme:dark){
-  .ds-report-paper .report-preference-favorite{background:#4b304c;color:#f5b5e3}
-  .ds-report-paper .report-preference-like{background:#373451;color:#c9b8ff}
-  .ds-report-paper .report-sex-female{color:#f3a5cf}
-  .ds-report-paper .report-sex-male{color:#76cfff}
-}
 @media(max-width:520px){.ds-report-paper .report-preference-line{display:block}.ds-report-paper .report-preference-chip{min-width:0;margin-inline-end:.3rem}.ds-report-paper .report-preferences th:first-child{width:32%}}
 .ds-report-paper footer{color:#596579;border-top:1px solid #dcd7e4;margin-top:1.8rem;padding-top:.7rem;font-size:.76rem}
 @media(min-width:650px){.ds-report-paper .report-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
