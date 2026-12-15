@@ -6,7 +6,7 @@ const vocabulary=new Map(SHARE_VOCABULARY_V1.map((id,index)=>[id,index]));
 const MAX_BYTES=520_000;
 type Entry=number|readonly [number,unknown];
 type Packed=readonly [unknown,unknown,unknown,readonly (readonly [string,unknown])[],readonly (readonly [string,readonly Entry[]])[]];
-const invalid=():never=>{throw new Error('Invalid indexed profile.');};
+function invalid():never{throw new Error('Invalid indexed profile.');}
 
 function write(out:number[],n:number):void{
   if(!Number.isSafeInteger(n)||n<0||n>0xffffff)invalid();
