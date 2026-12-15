@@ -49,12 +49,44 @@ describe('report disclosure projection',()=>{
     expect(html).not.toContain('named-match');
   });
   it('keeps personal detail rows out of a summary-only document',()=>{
-    const input={alias:'Private A',categories:[],preferences:[],roles:[],dimensions:[],detailRows:[['Private practice','role','preference']]};
+    const input={alias:'Private A',categories:[],preferences:[],roles:[],dimensions:[],detailRows:[{practiceId:'private',categoryId:'category',practice:'Private practice',context:'role',preference:'like' as const}]};
     const summary=renderReportFragment(buildPersonalReport(context,input,DEFAULT_REPORT_OPTIONS));
     expect(summary).not.toContain('Private practice');
     expect(summary).not.toContain('Private A');
     const detailed=renderReportFragment(buildPersonalReport(context,input,{aliases:true,details:true,differences:false}));
     expect(detailed).toContain('Private practice');
     expect(detailed).toContain('Private A');
+  });
+});
+
+describe('compact document selection',()=>{
+  let context:{i18n:TranslationService;category:(id:string)=>string;practice:(id:string)=>string};
+  beforeEach(()=>{const i18n=TestBed.inject(TranslationService);i18n.setLocale('es');context={i18n,category:id=>id,practice:id=>id};});
+  afterEach(()=>window.localStorage.removeItem(LOCALE_STORAGE_KEY));
+  it('groups contexts without listing negative answers and bounds a large personal report',()=>{
+    const detailRows=Array.from({length:707},(_,i)=>({practiceId:'p'+Math.floor(i/3),categoryId:'category'+i%9,
+      practice:'Practice '+Math.floor(i/3),context:'Context '+i,preference:'favorite' as const}));
+    const input={alias:'Private A',categories:[],preferences:[],roles:[],dimensions:[],detailRows:[
+      {practiceId:'negative',categoryId:'category',practice:'Not interested fixture',context:'role',preference:'not-interested' as const},
+      {practiceId:'boundary',categoryId:'category',practice:'Boundary fixture',context:'role',preference:'boundary' as const},...detailRows]};
+    const report=buildPersonalReport(context,input,{aliases:false,details:true,differences:false});
+    const section=report.sections.find(row=>row.title==='Preferencias que destacan')!;
+    expect(section.table!.rows).toHaveLength(36);
+    expect(section.table!.rows.some(row=>row[1]?.includes(' / '))).toBe(true);
+    const html=renderReportFragment(report);
+    expect(html).not.toContain('Not interested fixture');
+    expect(html).not.toContain('Boundary fixture');
+    expect(html).toContain('Selección de 36 de 236');
+  });
+  it('bounds named comparison details while preserving full counts and excludes mutual disinterest',()=>{
+    const affinities=Array.from({length:100},(_,i)=>({...result.practiceAffinity.practices[0]!,practiceId:'match'+i,categoryId:'category'+i%5}));
+    const differences=[...result.discovery.differences,{practiceId:'mutual-disinterest',categoryId:'category',kind:'both-uninterested' as const,interactionCount:1}];
+    const report=buildComparisonReport(context,{...result,practiceAffinity:{...result.practiceAffinity,practices:affinities},
+      discovery:{...result.discovery,differences}},['A','B'],{aliases:false,details:true,differences:true});
+    const section=report.sections.find(row=>row.table?.rows.length===24)!;
+    expect(section.table!.rows).toHaveLength(24);
+    expect(report.metrics.some(metric=>metric.value==='100')).toBe(true);
+    expect(renderReportFragment(report)).not.toContain('mutual-disinterest');
+    expect(renderReportFragment(report)).toContain('Selección de 24 de 100');
   });
 });

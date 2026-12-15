@@ -33,11 +33,11 @@ export const REPORT_PAPER_CSS=`
 .ds-report-paper .report-metrics div{display:grid;gap:.15rem;align-content:start}
 .ds-report-paper .report-metrics strong{color:#694785;font-size:1.55rem;font-variant-numeric:tabular-nums;line-height:1.2}
 .ds-report-paper .report-metrics span{font-size:.8rem;color:#596579}
-.ds-report-paper section{margin:1.55rem 0}
+.ds-report-paper section{margin:1.85rem 0}
 .ds-report-paper h2{color:#694785;font-size:1.12rem;margin:0 0 .55rem;border-bottom:1px solid #e6e1ea;padding-bottom:.3rem;break-after:avoid}
 .ds-report-paper p{margin:.5rem 0}
 .ds-report-paper table{width:100%;border-collapse:collapse;font-size:.83rem;table-layout:fixed;margin:.65rem 0}
-.ds-report-paper th,.ds-report-paper td{padding:.45rem .35rem;vertical-align:top;text-align:left;border-bottom:1px solid #e6e1ea;color:#23324a;overflow-wrap:anywhere}
+.ds-report-paper th,.ds-report-paper td{padding:.5rem .45rem;vertical-align:top;text-align:left;border-bottom:1px solid #e6e1ea;color:#23324a;overflow-wrap:anywhere;white-space:pre-line}
 .ds-report-paper thead th{background:#eee9f4;color:#543973;font-weight:650}
 .ds-report-paper tbody th{font-weight:600}
 .ds-report-paper footer{color:#596579;border-top:1px solid #dcd7e4;margin-top:1.8rem;padding-top:.7rem;font-size:.76rem}
@@ -50,4 +50,10 @@ export function renderReportHtml(report:ReportDocument):string {
     +'<title>'+e(report.title)+'</title><style>body{margin:0;padding:1rem;background:#efedf3}'+REPORT_PAPER_CSS
     +'@page{size:A4;margin:16mm}@media print{body{padding:0;background:white}}</style></head><body><main class="ds-report-paper">'
     +renderReportFragment(report)+'</main></body></html>';
+}
+
+/** Use only content disclosed in the document, never a hidden profile alias. */
+export function reportFilename(report:ReportDocument):string{
+  const safe=(report.title+' - '+report.subtitle).normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,'-').trim().slice(0,100).replace(/[. ]+$/g,'');
+  return 'DesireSync - '+(safe||'Report')+'.html';
 }

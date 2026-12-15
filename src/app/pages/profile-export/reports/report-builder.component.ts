@@ -13,9 +13,9 @@ import { EXPORT_INTERACTION_STYLES } from '../export-interaction.styles';
 import { UiIconComponent } from '../../../shared/ui/ui-icon.component';
 import { PointerGlowDirective } from '../../../shared/ui/pointer-glow.directive';
 import { siteLabel } from '../../profile-comparison/comparison-direction-copy';
-import { buildPersonalReport, buildComparisonReport, preferenceLabel } from './report-projection';
+import { buildPersonalReport, buildComparisonReport } from './report-projection';
 import { DEFAULT_REPORT_OPTIONS } from './report-document';
-import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './report-html';
+import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml, reportFilename } from './report-html';
 
 @Component({
   selector:'app-report-builder',
@@ -44,20 +44,25 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
       </div>
       <p class="report-local-note">{{ i18n.t('report.privacy') }}</p>
       <div class="form-actions report-actions">
-        <button type="button" class="button secondary export-interactive export-glow" appPointerGlow [attr.data-feedback]="feedback()==='download'?'success':null" [disabled]="!report()" (click)="download()"><app-ui-icon [name]="feedback()==='download'?'check':'download'" />{{ i18n.t(feedback()==='download'?'share.downloadDone':'report.html') }}</button>
-        <button type="button" class="button export-interactive export-glow" appPointerGlow [disabled]="!report()" (click)="print()"><app-ui-icon name="printer" />{{ i18n.t('report.print') }}</button>
+        <button type="button" class="button export-interactive export-glow" appPointerGlow [attr.data-feedback]="feedback()?'success':null" [disabled]="!report()" (click)="download()"><app-ui-icon [name]="feedback()?'check':'download'" />{{ i18n.t(feedback()?'share.downloadDone':'report.html') }}</button>
       </div>
-      <p class="muted">{{ i18n.t('report.printHint') }}</p>
       @if (failure()) { <p class="alert" role="alert">{{ i18n.t('report.error') }}</p> }
-      <p class="report-feedback" [class.quiet]="feedback()!=='print'" role="status" aria-live="polite">
-        @if (feedback(); as status) { {{ i18n.t(status==='download'?'share.downloadStarted':'report.printRequested') }} }
+      <p class="report-feedback quiet" role="status" aria-live="polite">
+        @if (feedback()) { {{ i18n.t('report.downloadStarted') }} }
       </p>
     </section>
     @if (catalogue.error()) { <p class="alert">{{ i18n.t('common.questionnaire.unavailable.description') }}</p> }
     @else if (catalogue.loading()) { <p class="muted">{{ i18n.t('dashboard.status.catalogueLoading') }}</p> }
     @if (report()) {
-      <div class="report-preview-label"><h2>{{ i18n.t('report.preview') }}</h2><span>{{ i18n.t('report.previewHint') }}</span></div>
-      <article class="ds-report-paper" [innerHTML]="preview()"></article>
+      <section class="report-preview">
+        <button type="button" class="report-preview-label export-interactive export-glow" appPointerGlow
+          [attr.aria-expanded]="previewOpen()" (click)="previewOpen.update(open=>!open)">
+          <app-ui-icon name="document" />
+          <span><strong>{{ i18n.t('report.preview') }}</strong><small>{{ i18n.t('report.previewHint') }}</small></span>
+          <span class="report-preview-arrow" aria-hidden="true">{{ previewOpen()?'▴':'▾' }}</span>
+        </button>
+        @if (previewOpen()) { <article class="ds-report-paper" [innerHTML]="preview()"></article> }
+      </section>
     }
   `,
   styles:[REPORT_PAPER_CSS,EXPORT_INTERACTION_STYLES,`
@@ -69,18 +74,14 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
     app-report-builder .report-actions button{display:inline-flex;align-items:center;justify-content:center;gap:.5rem}
     app-report-builder .report-feedback{margin:0;color:var(--text-secondary);font-size:.83rem}
     app-report-builder .report-feedback.quiet{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-    app-report-builder .report-preview-label{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
-    app-report-builder .report-preview-label h2{margin:0;font-size:1.05rem}
-    app-report-builder .report-preview-label span{font-size:.78rem;color:var(--text-secondary)}
-    @media print{
-      html:has(.export-page app-report-builder .ds-report-paper),body:has(.export-page app-report-builder .ds-report-paper){background:white!important;color:#182234!important;overflow:visible!important}
-      body:has(.export-page app-report-builder .ds-report-paper)::before,body:has(.export-page app-report-builder .ds-report-paper)::after{display:none!important}
-      body:has(.export-page app-report-builder .ds-report-paper) app-root>:not(app-profile-export-page){display:none!important}
-      .export-page:has(.ds-report-paper){width:auto!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
-      .export-page:has(.ds-report-paper)>:not(app-report-builder),app-report-builder>:not(.ds-report-paper){display:none!important}
-      .export-page app-report-builder{display:block!important}
-    }
-    @page{size:A4;margin:16mm}
+    app-report-builder .report-options h2,app-report-builder .report-options p{margin-block:0}
+    app-report-builder .report-preview{display:grid;gap:1.75rem;margin-top:1rem}
+    app-report-builder .report-preview-label{display:flex;align-items:center;gap:.8rem;text-align:left;width:100%;padding:1rem;border:1px solid var(--border-subtle);border-radius:.7rem;background:var(--surface-elevated);color:var(--text-primary);font:inherit}
+    app-report-builder .report-preview-label app-ui-icon{color:#c5a5ff;font-size:1.3rem}
+    app-report-builder .report-preview-label span:not(.report-preview-arrow){display:grid;gap:.3rem}
+    app-report-builder .report-preview-label small{font-size:.8rem;color:var(--text-secondary)}
+    app-report-builder .report-preview-arrow{margin-inline-start:auto;color:#c5a5ff}
+    app-report-builder .report-preview .ds-report-paper{width:100%;margin-bottom:1.5rem}
   `],
 })
 export class ReportBuilderComponent {
@@ -98,7 +99,8 @@ export class ReportBuilderComponent {
   readonly partnerId=signal('');
   readonly options=signal(DEFAULT_REPORT_OPTIONS);
   readonly failure=signal(false);
-  readonly feedback=signal<'download'|'print'|null>(null);
+  readonly feedback=signal<boolean>(false);
+  readonly previewOpen=signal(false);
   readonly partners=computed(()=>this.profiles.profiles().filter(p=>p.id!==this.profile().id));
   private readonly selected=computed(()=>this.partners().find(p=>p.id===this.partnerId()));
   private readonly context={
@@ -137,7 +139,7 @@ export class ReportBuilderComponent {
           const context=[this.text.roleLabel(entry.practice.id,role.role),
             scope?.counterpartSex?this.i18n.t(scope.counterpartSex==='male'?'profileEditor.sex.male':'profileEditor.sex.female'):'',
             scope?.targetSite?siteLabel(this.i18n,scope.targetSite):''].filter(Boolean).join(' · ');
-          return [this.text.practiceLabel(entry.practice,profile.metadata.sex),context,preferenceLabel(this.context,role.answer!.preference)];
+          return {practiceId:entry.practice.id,categoryId:category.category.id,practice:this.text.practiceLabel(entry.practice,profile.metadata.sex),context,preference:role.answer!.preference};
         }))) : [];
     return buildPersonalReport(this.context,{
       alias:profile.metadata.alias??'',...data,detailRows,
@@ -148,31 +150,25 @@ export class ReportBuilderComponent {
   choosePartner(event:Event):void {
     this.partnerId.set((event.target as HTMLSelectElement).value);
     this.options.set(DEFAULT_REPORT_OPTIONS);
-    this.failure.set(false);this.feedback.set(null);
+    this.failure.set(false);this.feedback.set(false);
   }
   toggle(key:keyof typeof DEFAULT_REPORT_OPTIONS,event:Event):void {
     this.options.update(options=>({...options,[key]:(event.target as HTMLInputElement).checked}));
-    this.failure.set(false);this.feedback.set(null);
+    this.failure.set(false);this.feedback.set(false);
   }
   download():void {
     const report=this.report(),window=this.document.defaultView;
     if(!report||!window)return;
-    this.failure.set(false);this.feedback.set(null);
+    this.failure.set(false);this.feedback.set(false);
     let url:string|undefined;
     try{
       url=URL.createObjectURL(new Blob([renderReportHtml(report)],{type:'text/html;charset=utf-8'}));
       const link=this.document.createElement('a');
-      link.href=url;link.download=this.mode()==='personal'?'desiresync-personal.html':'desiresync-comparison.html';
+      link.href=url;link.download=reportFilename(report);
       this.document.body.append(link);
       try{link.click();}finally{link.remove();}
-      this.feedback.set('download');
+      this.feedback.set(true);
     }catch{this.failure.set(true);}
     finally{if(url){const value=url;window.setTimeout(()=>URL.revokeObjectURL(value),1000);}}
-  }
-  print():void {
-    const window=this.document.defaultView;
-    if(!this.report()||!window)return;
-    this.failure.set(false);this.feedback.set(null);
-    try{window.print();this.feedback.set('print');}catch{this.failure.set(true);}
   }
 }

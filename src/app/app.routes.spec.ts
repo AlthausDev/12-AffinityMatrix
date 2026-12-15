@@ -111,10 +111,14 @@ describe('application routes', () => {
     fixture.detectChanges();
     await fixture.whenStable();
     fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.ds-report-paper')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.report-actions button')).toHaveLength(1);
+    (fixture.nativeElement.querySelector('.report-preview-label') as HTMLButtonElement).click();
+    fixture.detectChanges();
     const paper = fixture.nativeElement.querySelector('.ds-report-paper') as HTMLElement | null;
     expect(paper).not.toBeNull();
     expect(fixture.nativeElement.querySelector('.report-options.export-glow-panel')).not.toBeNull();
-    expect(fixture.nativeElement.querySelectorAll('.report-actions button.export-glow')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelectorAll('.report-actions button.export-glow')).toHaveLength(1);
     expect(paper!.classList.contains('export-glow')).toBe(false);
     expect(paper!.textContent).not.toContain('Private alias fixture');
     expect(fixture.nativeElement.querySelector('#profile-export-code')).toBeNull();

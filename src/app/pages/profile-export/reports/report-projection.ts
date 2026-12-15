@@ -6,9 +6,10 @@ import { summarizeQuestionnaireProgress } from '../../../../application/question
 import type { DimensionResult } from '../../../../application/profile/analysis/vector-statistics';
 import type { TranslationService } from '../../../i18n/translation.service';
 import { dimensionLabel, dimensionScoreLabel, dimensionReading, dimensionEvidenceNote, selectDimensionHighlights, orderDimensionsBySimilarity } from '../../profile-dashboard/analysis/semantic-presentation';
-import { comparisonNarrative, categoryNarrative } from '../../profile-comparison/comparison-narrative';
+import { comparisonNarrative } from '../../profile-comparison/comparison-narrative';
 import { comparisonAlias, contextCopy, directionCopy } from '../../profile-comparison/comparison-direction-copy';
 import type { ReportDocument, ReportOptions, ReportSection } from './report-document';
+import { diverseSelection, summarizePersonalDetails, REPORT_DETAIL_LIMITS, type PersonalDetail } from './report-selection';
 
 interface ReportContext {
   readonly i18n:TranslationService;
@@ -21,13 +22,17 @@ interface PersonalReportInput {
   readonly preferences:readonly PreferenceDistributionEntry[];
   readonly roles:readonly RoleProfileEntry[];
   readonly dimensions:readonly DimensionResult[];
-  readonly detailRows:readonly (readonly string[])[];
+  readonly detailRows:readonly PersonalDetail[];
 }
 const pct=(value:number|null):string=>value===null?'—':value+'%';
 const language=(context:ReportContext)=>context.i18n.locale();
 const label=(context:ReportContext,es:string,en:string)=>language(context)==='es'?es:en;
 const table=(title:string,columns:readonly string[],rows:readonly (readonly string[])[],paragraphs?:readonly string[]):ReportSection=>
   ({title,table:{columns,rows},...(paragraphs?{paragraphs}:{})});
+function selectionNote(context:ReportContext,shown:number,total:number):string {
+  return label(context,shown===total?`Se muestran las ${total} prácticas de este grupo.`:`Selección de ${shown} de ${total} prácticas, con variedad de categorías. El resto puede consultarse en DesireSync.`,
+    shown===total?`All ${total} practices in this group are shown.`:`A selection of ${shown} of ${total} practices across different categories. The rest can be viewed in DesireSync.`);
+}
 function privacy(context:ReportContext):string {
   return label(context,'Documento privado · generado localmente. Contiene información íntima; compártelo solo con quien corresponda.',
     'Private document · generated locally. Contains intimate information; share it only with the intended recipient.');
@@ -64,12 +69,26 @@ export function buildPersonalReport(context:ReportContext,input:PersonalReportIn
   if(dimensions.length) sections.push(table(t('Los matices de tus gustos','The nuances of your tastes'),[t('Dimensión','Dimension'),t('Resultado','Result'),t('Lectura','Reading')],
     dimensions.map(row=>[dimensionLabel(row,spanish),dimensionScoreLabel(row,spanish),
       [dimensionReading(row,spanish),dimensionEvidenceNote(row,spanish)].filter(Boolean).join(' · ')])));
-  sections.push(table(t('El recorrido del cuestionario','Questionnaire progress'),[t('Categoría','Category'),t('Respondidas','Answered'),t('Cobertura','Coverage')],
-    input.categories.map(row=>[context.category(row.category.id),row.answered+'/'+row.total,pct(row.completionPercentage)]),
-    [t('La cobertura utiliza las categorías y prácticas visibles, igual que el panel del perfil.','Coverage uses visible categories and practices, just like the profile dashboard.')]));
-  if(options.details) sections.push(table(t('Preferencias concretas visibles','Visible individual preferences'),
-    [t('Práctica','Practice'),t('Rol y contexto','Role and context'),t('Preferencia','Preference')],input.detailRows,
-    [t('Se incluyen únicamente respuestas visibles y sus preferencias. No se exportan notas ni detalles de texto libre.','Only visible answers and their preferences are included. Notes and free-text details are not exported.')]));
+  if(options.details){
+    const ranked=summarizePersonalDetails(input.detailRows);
+    const selected=diverseSelection(ranked,REPORT_DETAIL_LIMITS.personal);
+    if(selected.length){
+      sections.push(table(t('Preferencias que destacan','Preferences that stand out'),
+        [t('Práctica','Practice'),t('Preferencias y contextos','Preferences and contexts')],
+        selected.map(row=>{
+          const groups=new Map<PersonalDetail['preference'],Set<string>>();
+          for(const entry of row.entries){
+            const contexts=groups.get(entry.preference)??new Set<string>();
+            contexts.add(entry.context);groups.set(entry.preference,contexts);
+          }
+          return [row.practice+' · '+context.category(row.categoryId),
+            [...groups].map(([preference,contexts])=>preferenceLabel(context,preference)+': '+[...contexts].filter(Boolean).join(' / ')).join('\n')];
+        }),[selectionNote(context,selected.length,ranked.length),
+          t('Se destacan gustos, curiosidades y preferencias condicionadas visibles. El desinterés y los límites no se enumeran aquí; su ausencia no significa que una práctica sea aceptada. No se exportan notas privadas.',
+            'Visible likes, curiosities and conditional preferences are highlighted. Disinterest and boundaries are not listed here; their absence does not imply acceptance. Private notes are not exported.')]));
+    }else sections.push({title:t('Preferencias que destacan','Preferences that stand out'),paragraphs:[
+      t('Todavía no hay gustos o curiosidades visibles que destacar.','There are no visible likes or curiosities to highlight yet.')]});
+  }
   return {locale:language(context),title:t('Retrato personal','Personal portrait'),
     subtitle:options.aliases&&input.alias.trim()?input.alias.trim():t('Perfil personal','Personal profile'),
     privacy:privacy(context),footer:footer(context),
@@ -121,26 +140,30 @@ export function buildComparisonReport(context:ReportContext,result:ComparisonOve
       [t('Las categorías sin suficiente evidencia no se clasifican. Un guion indica que no existe una intensidad positiva calculable.','Categories without sufficient evidence are not classified. A dash means no positive intensity can be calculated.')]),
   ];
   if(options.details){
-    sections.push(table(i18n.t('comparison.affinity.title'),[t('Práctica y categoría','Practice and category'),t('Dirección y matices','Direction and nuances'),t('Intensidad','Intensity')],
-      result.practiceAffinity.practices.map(row=>[context.practice(row.practiceId)+' · '+context.category(row.categoryId),
+    const affinities=[...result.practiceAffinity.practices].sort((a,b)=>b.percentage-a.percentage||a.practiceId.localeCompare(b.practiceId));
+    const selected=diverseSelection(affinities,REPORT_DETAIL_LIMITS.affinities);
+    if(selected.length)sections.push(table(i18n.t('comparison.affinity.title'),[t('Práctica y categoría','Practice and category'),t('Dirección y matices','Direction and nuances'),t('Intensidad','Intensity')],
+      selected.map(row=>[context.practice(row.practiceId)+' · '+context.category(row.categoryId),
         [directions(row),row.partial?i18n.t('comparison.affinity.partial'):'',row.conditional?i18n.t('comparison.affinity.conditionTag'):'',
-          row.exploratory?i18n.t('comparison.affinity.exploreTag'):''].filter(Boolean).join(' · '),pct(row.percentage)])));
-    sections.push(table(i18n.t('comparison.discovery.title'),[t('Práctica y categoría','Practice and category'),t('Curiosidad y dirección','Curiosity and direction'),t('Intensidad','Intensity')],
-      result.discovery.opportunities.map(row=>[context.practice(row.practiceId)+' · '+context.category(row.categoryId),
+          row.exploratory?i18n.t('comparison.affinity.exploreTag'):''].filter(Boolean).join(' · '),pct(row.percentage)]),
+      [selectionNote(context,selected.length,affinities.length)]));
+    const opportunities=result.discovery.opportunities;
+    const discoveries=diverseSelection(opportunities,REPORT_DETAIL_LIMITS.curiosities);
+    if(discoveries.length)sections.push(table(i18n.t('comparison.discovery.title'),[t('Práctica y categoría','Practice and category'),t('Curiosidad y dirección','Curiosity and direction'),t('Intensidad','Intensity')],
+      discoveries.map(row=>[context.practice(row.practiceId)+' · '+context.category(row.categoryId),
         [curiosityLabel(context,row,left,right),directions(row),row.partial?i18n.t('comparison.affinity.partial'):''].filter(Boolean).join(' · '),pct(row.percentage)]),
-      [i18n.t('comparison.discovery.description')]));
-    // Reuse the existing evidence-led category reading, without disclosing distant practices.
-    sections.push(table(t('Lectura por categorías','Category readings'),[t('Categoría','Category'),t('Lectura','Reading')],
-      categoryRows.map(row=>[context.category(row.categoryId),categoryNarrative(row,result.practiceAffinity.practices,context,spanish)])));
+      [selectionNote(context,discoveries.length,opportunities.length),i18n.t('comparison.discovery.description')]));
   }
   if(options.differences){
-    for(const kind of ['boundary','different-interest','both-uninterested'] as const){
+    for(const kind of ['boundary','different-interest'] as const){
       const rows=result.discovery.differences.filter(row=>row.kind===kind);
       if(!rows.length)continue;
-      sections.push(table(i18n.t(kind==='boundary'?'comparison.differences.groupBoundaries':kind==='different-interest'?'comparison.differences.groupMismatch':'comparison.differences.groupBoth'),
+      const selected=diverseSelection(rows,kind==='boundary'?REPORT_DETAIL_LIMITS.boundaries:REPORT_DETAIL_LIMITS.differences);
+      sections.push(table(i18n.t(kind==='boundary'?'comparison.differences.groupBoundaries':'comparison.differences.groupMismatch'),
         [t('Práctica y categoría','Practice and category'),t('Diferencia','Difference'),t('Dirección','Direction')],
-        rows.map(row=>[context.practice(row.practiceId)+' · '+context.category(row.categoryId),differenceLabel(context,row,left,right),
-          [row.matchContexts?.length?contextCopy(i18n,row.matchContexts,left,right):'',row.partial?i18n.t('comparison.differences.partial'):''].filter(Boolean).join(' · ')])));
+        selected.map(row=>[context.practice(row.practiceId)+' · '+context.category(row.categoryId),differenceLabel(context,row,left,right),
+          [row.matchContexts?.length?contextCopy(i18n,row.matchContexts,left,right):'',row.partial?i18n.t('comparison.differences.partial'):''].filter(Boolean).join(' · ')]),
+        [selectionNote(context,selected.length,rows.length),...(kind==='boundary'?[t('Este resumen no es un listado completo de límites ni sustituye las respuestas originales.','This summary is not a complete list of boundaries and does not replace the original answers.')]:[])]));
     }
   }
   sections.push({title:i18n.t('comparison.nav.method'),paragraphs:[i18n.t('comparison.explanation'),i18n.t('comparison.affinity.formula'),
