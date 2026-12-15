@@ -1,6 +1,7 @@
 import type { ProfileCodeCodec } from '../../../application/profile/ports/profile-codec';
 import { validTransferId, type ProfileTransfer } from '../../../application/profile/portability/profile-transfer';
 import { packPortableProfile, unpackPortableProfile } from '../../../application/profile/portability/compact-profile';
+import { encodeIndexedShare, decodeIndexedShare } from './indexed-profile-share';
 
 const MAX_WIRE=700_000;
 const MAX_EXPANDED=520_000;
@@ -34,36 +35,43 @@ async function readBounded(stream:ReadableStream<Uint8Array>,maximum:number):Pro
   }finally{reader.releaseLock();}
 }
 
-/** The original codec remains the validation boundary, including the P6 checksum.
- * S1 is gzip; S0 is a reversible fallback for older browsers. Neither is encryption. */
+// ReadableStream is used directly: some browser/test Blob implementations lack a compatible stream().
+function byteStream(bytes:Uint8Array):ReadableStream<Uint8Array<ArrayBuffer>>{
+  return new ReadableStream({start(controller){controller.enqueue(Uint8Array.from(bytes));controller.close();}});
+}
+async function gzip(bytes:Uint8Array):Promise<Uint8Array>{
+  return readBounded(byteStream(bytes).pipeThrough(new CompressionStream('gzip')),MAX_EXPANDED);
+}
+
+/** Pick the smallest reversible candidate, even without gzip support. */
 export async function encodeSharedProfile(sourceId:string,code:string):Promise<string>{
   if(!validTransferId(sourceId)||!code||code.length>500_000)throw new Error('Invalid share input.');
   const bytes=new TextEncoder().encode(JSON.stringify({id:sourceId,code}));
   if(bytes.length>MAX_EXPANDED)throw new Error('Shared profile exceeds limit.');
-  const plain='S0.'+bytesToText(bytes);
-  if(typeof CompressionStream==='undefined')return plain;
-  try{
-    const compressed=await readBounded(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip')),MAX_EXPANDED);
-    const compact='S1.'+bytesToText(compressed);
-    let best=compact.length<plain.length?compact:plain;
-    // Compress the underlying UTF-8 JSON, rather than its already-expanded Base64.
-    // Keep the original checksum and reconstruct P6 before invoking the existing validator.
-    const parts=code.split('.');
-    if(parts.length===3&&parts[0]==='P6'&&/^[a-f0-9]{8}$/i.test(parts[2]??'')){
-      try{
-        const raw=new TextDecoder('utf-8',{fatal:true}).decode(textToBytes(parts[1]!));
-        const source=new TextEncoder().encode(JSON.stringify([sourceId,parts[2],raw]));
-        const packed=await readBounded(new Blob([source]).stream().pipeThrough(new CompressionStream('gzip')),MAX_EXPANDED);
-        const candidate='S2.'+bytesToText(packed);
-        if(candidate.length<best.length)best=candidate;
-        const dictionary=new TextEncoder().encode(JSON.stringify([sourceId,packPortableProfile(JSON.parse(raw))]));
-        const compressedDictionary=await readBounded(new Blob([dictionary]).stream().pipeThrough(new CompressionStream('gzip')),MAX_EXPANDED);
-        const dictionaryCode='S3.'+bytesToText(compressedDictionary);
-        if(dictionaryCode.length<best.length)best=dictionaryCode;
-      }catch{/* S1 or S0 remain available. */}
+  let best='S0.'+bytesToText(bytes);
+  const consider=(prefix:string,data:Uint8Array)=>{
+    const candidate=prefix+'.'+bytesToText(data);
+    if(candidate.length<best.length)best=candidate;
+  };
+  const candidates: {prefix:string;bytes:Uint8Array}[]=[{prefix:'S1',bytes}];
+  const parts=code.split('.');
+  if(parts.length===3&&parts[0]==='P6'&&/^[a-f0-9]{8}$/i.test(parts[2]??'')){
+    try{
+      const raw=new TextDecoder('utf-8',{fatal:true}).decode(textToBytes(parts[1]!));
+      const portable:unknown=JSON.parse(raw);
+      const indexed=encodeIndexedShare(sourceId,portable);
+      consider('S4',indexed);
+      candidates.push({prefix:'S5',bytes:indexed});
+      candidates.push({prefix:'S2',bytes:new TextEncoder().encode(JSON.stringify([sourceId,parts[2],raw]))});
+      candidates.push({prefix:'S3',bytes:new TextEncoder().encode(JSON.stringify([sourceId,packPortableProfile(portable)]))});
+    }catch{/* Preserve the original self-contained fallback for unsupported legacy data. */}
+  }
+  if(typeof CompressionStream!=='undefined'&&typeof ReadableStream!=='undefined'){
+    for(const candidate of candidates){
+      try{consider(candidate.prefix,await gzip(candidate.bytes));}catch{/* The best available lossless candidate remains. */}
     }
-    return best;
-  }catch{return plain;}
+  }
+  return best;
 }
 export function extractSharedCode(input:string):string{
   const value=input.trim();
@@ -78,11 +86,12 @@ export function extractSharedCode(input:string):string{
 export async function decodeSharedProfile(input:string,codec:ProfileCodeCodec):Promise<ProfileTransfer>{
   const code=extractSharedCode(input);
   if(code.length>MAX_WIRE)throw new Error('Share input exceeds limit.');
-  if(!code.startsWith('S0.')&&!code.startsWith('S1.')&&!code.startsWith('S2.')&&!code.startsWith('S3.'))return {portable:codec.decode(code)};
+  if(!code.startsWith('S0.')&&!code.startsWith('S1.')&&!code.startsWith('S2.')&&!code.startsWith('S3.')&&!code.startsWith('S4.')&&!code.startsWith('S5.'))return {portable:codec.decode(code)};
   const bytes=textToBytes(code.slice(3));
-  const decoded=!code.startsWith('S0.')
-    ?await readBounded(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),MAX_EXPANDED):bytes;
+  const decoded=code.startsWith('S0.')||code.startsWith('S4.')?bytes
+    :await readBounded(byteStream(bytes).pipeThrough(new DecompressionStream('gzip')),MAX_EXPANDED);
   if(decoded.length>MAX_EXPANDED)throw new Error('Shared profile exceeds limit.');
+  if(code.startsWith('S4.')||code.startsWith('S5.'))return decodeIndexedShare(decoded);
   const data:unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decoded));
   if(code.startsWith('S3.')){
     if(!Array.isArray(data)||data.length!==2||!validTransferId(data[0]))throw new Error('Invalid packed share envelope.');

@@ -1,3 +1,6 @@
+import { CURRENT_CATALOGUE_SNAPSHOT } from '../../../infrastructure/catalogue/v3/catalogue';
+import { defaultQuestionScopePolicy } from '../../../domain/catalogue/policies/question-scope-policy';
+import { encodeIndexedShare, decodeIndexedShare } from './indexed-profile-share';
 import { createAnswerKey } from '../../../domain/profile/models/profile-answer';
 import { createProfile } from '../../../domain/profile/models/profile';
 import { VersionedProfileCodeCodec } from '../../../infrastructure/serialization/versioned-profile-codec';
@@ -55,5 +58,30 @@ it('round-trips a compact populated profile with its sex and orientation intact'
   const decoded=await decodeSharedProfile(compact,codec);
   expect(decoded.portable).toEqual(codec.decode(original));
   expect(decoded.portable.metadata).toEqual(profile.metadata);
-  if(typeof CompressionStream!=='undefined')expect(compact.length).toBeLessThan(original.length/3);
+  expect(compact.length).toBeLessThan(original.length/3);
+});
+
+it('measures a populated 707-answer catalogue fixture and rejects corrupted binary data',async()=>{
+  const questions=CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.flatMap(practice=>
+    practice.roles.flatMap(role=>defaultQuestionScopePolicy.getScopes(role).map(scope=>({practiceId:practice.id,roleId:role.id,...(Object.keys(scope).length?{scope}:{})}))));
+  let state=1729;
+  const random=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state;};
+  const sampled=questions.map(question=>({question,rank:random()})).sort((a,b)=>a.rank-b.rank).slice(0,707);
+  const preferences=['favorite','like','depends','curious','not-interested','boundary'] as const;
+  const answers=Object.fromEntries(sampled.map(({question})=>[
+    createAnswerKey(question.practiceId,question.roleId,'scope' in question?question.scope:undefined),
+    {...question,preference:preferences[random()%6]!},
+  ]));
+  const profile=createProfile({id:'share-benchmark-707',now:'2026-12-15T00:00:00.000Z',metadata:{alias:'Fixture 707',sex:'female',orientation:'bisexual'},answers});
+  const original=codec.encode(profile,{includeSensitiveMetadata:true});
+  const portable=codec.decode(original);
+  const binary=encodeIndexedShare(profile.id,portable);
+  expect(decodeIndexedShare(binary)).toEqual({sourceId:profile.id,portable});
+  const compact=await encodeSharedProfile(profile.id,original);
+  expect(await decodeSharedProfile(compact,codec)).toEqual({sourceId:profile.id,portable});
+  expect(Object.keys(answers)).toHaveLength(707);
+  expect(compact.length).toBeLessThan(8000);
+  console.info('SHARE_BENCHMARK_707',JSON.stringify({legacy:original.length,binary:Math.ceil(binary.length*4/3)+3,selected:compact.length,format:compact.slice(0,2)}));
+  const bad=binary.slice();bad[bad.length-1]=bad[bad.length-1]!^1;
+  expect(()=>decodeIndexedShare(bad)).toThrow();
 });
