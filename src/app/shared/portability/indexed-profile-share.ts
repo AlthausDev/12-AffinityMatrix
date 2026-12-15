@@ -1,23 +1,13 @@
 import { packPortableProfile, unpackPortableProfile } from '../../../application/profile/portability/compact-profile';
 import { SHARE_VOCABULARY_V1 } from '../../../application/profile/portability/share-vocabulary-v1';
 import { validTransferId, type ProfileTransfer } from '../../../application/profile/portability/profile-transfer';
+import { appendVarint, readVarint, encodeBinaryEnvelope, decodeBinaryEnvelope } from './binary-share-envelope';
 
 const vocabulary=new Map(SHARE_VOCABULARY_V1.map((id,index)=>[id,index]));
-const MAX_BYTES=520_000;
 type Entry=number|readonly [number,unknown];
 type Packed=readonly [unknown,unknown,unknown,readonly (readonly [string,unknown])[],readonly (readonly [string,readonly Entry[]])[]];
 function invalid():never{throw new Error('Invalid indexed profile.');}
 
-function write(out:number[],n:number):void{
-  if(!Number.isSafeInteger(n)||n<0||n>0xffffff)invalid();
-  while(n>=128){out.push((n&127)|128);n=Math.floor(n/128);}
-  out.push(n);
-}
-function checksum(bytes:Uint8Array):number{
-  let h=0x811c9dc5;
-  for(const b of bytes)h=Math.imul(h^b,0x01000193)>>>0;
-  return h;
-}
 function roleId(id:string):string|number{return vocabulary.get(id)??id;}
 function expandRole(id:unknown):string{
   if(typeof id==='string')return id;
@@ -36,44 +26,22 @@ export function encodeIndexedShare(sourceId:string,portable:unknown):Uint8Array<
   const details:unknown[]=[],records:number[]=[];
   let previous=-1;
   for(const group of indexed){
-    write(records,group.index-previous);previous=group.index;
+    appendVarint(records,group.index-previous);previous=group.index;
     const entries=[...group.entries].sort((a,b)=>(typeof a==='number'?a:a[0])-(typeof b==='number'?b:b[0]));
-    write(records,entries.length);
+    appendVarint(records,entries.length);
     for(const entry of entries){
-      if(typeof entry==='number')write(records,entry*2);
-      else{write(records,entry[0]*2+1);details.push(entry[1]);}
+      if(typeof entry==='number')appendVarint(records,entry*2);
+      else{appendVarint(records,entry[0]*2+1);details.push(entry[1]);}
     }
   }
-  const header=new TextEncoder().encode(JSON.stringify([sourceId,version,metadata,physical,roles.map(([id,scope])=>[roleId(id),scope]),unknowns,details]));
-  const prefix:number[]=[];write(prefix,header.length);
-  const size=prefix.length+header.length+records.length;
-  if(size+4>MAX_BYTES)invalid();
-  const bytes=new Uint8Array(size+4);
-  bytes.set(prefix);bytes.set(header,prefix.length);bytes.set(records,prefix.length+header.length);
-  new DataView(bytes.buffer).setUint32(size,checksum(bytes.subarray(0,size)));
-  return bytes;
+  return encodeBinaryEnvelope([sourceId,version,metadata,physical,roles.map(([id,scope])=>[roleId(id),scope]),unknowns,details],records);
 }
 
 export function decodeIndexedShare(bytes:Uint8Array):ProfileTransfer{
-  if(bytes.length<6||bytes.length>MAX_BYTES)invalid();
-  const end=bytes.length-4;
-  if(new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(end)!==checksum(bytes.subarray(0,end)))invalid();
+  const {header:raw,body}=decodeBinaryEnvelope(bytes);
   let offset=0;
-  const read=():number=>{
-    let n=0,factor=1;
-    for(let i=0;i<4;i++){
-      if(offset>=end)invalid();
-      const b=bytes[offset++]!;
-      n+=(b&127)*factor;
-      if(!(b&128)){if(n>0xffffff||(i>0&&b===0))invalid();return n;}
-      factor*=128;
-    }
-    return invalid();
-  };
-  const headerSize=read();
-  if(headerSize>end-offset)invalid();
-  const raw:unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(offset,offset+headerSize)));
-  offset+=headerSize;
+  const end=body.length;
+  const read=():number=>{const result=readVarint(body,offset);offset=result.next;return result.value;};
   if(!Array.isArray(raw)||raw.length!==7)invalid();
   const [sourceId,version,metadata,physical,roles,unknowns,details]=raw;
   if(!validTransferId(sourceId)||!Array.isArray(roles)||!Array.isArray(unknowns)||!Array.isArray(details)||

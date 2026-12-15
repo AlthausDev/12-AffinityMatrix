@@ -1,4 +1,5 @@
-import { SHARE_VOCABULARY_V1 } from '../../../application/profile/portability/share-vocabulary-v1';
+import { DENSE_QUESTION_COUNT } from '../../../application/profile/portability/dense-portable-profile';
+import { encodeDenseShares, decodeDenseShare } from './dense-profile-share';
 import { CURRENT_CATALOGUE_SNAPSHOT } from '../../../infrastructure/catalogue/v3/catalogue';
 import { defaultQuestionScopePolicy } from '../../../domain/catalogue/policies/question-scope-policy';
 import { encodeIndexedShare, decodeIndexedShare } from './indexed-profile-share';
@@ -86,26 +87,32 @@ it('measures a populated 707-answer catalogue fixture and rejects corrupted bina
   const compact=await encodeSharedProfile(profile.id,original);
   expect(await decodeSharedProfile(compact,codec)).toEqual({sourceId:profile.id,portable});
   expect(Object.keys(answers)).toHaveLength(707);
-  expect(compact.length).toBeLessThan(8000);
-  console.info('SHARE_BENCHMARK_707',JSON.stringify({legacy:original.length,binary:Math.ceil(binary.length*4/3)+3,selected:compact.length,format:compact.slice(0,2)}));
+  expect(DENSE_QUESTION_COUNT).toBe(1442);
+  const dense=encodeDenseShares(profile.id,portable);
+  for(const candidate of dense)expect(decodeDenseShare(candidate)).toEqual({sourceId:profile.id,portable});
+  const denseLength=Math.min(...dense.map(candidate=>Math.ceil(candidate.length*4/3)+3));
+  expect(compact.length).toBeLessThanOrEqual(denseLength);
+  expect(compact.length).toBeLessThan(2500);
+  console.info('SHARE_BENCHMARK_707',JSON.stringify({questions:DENSE_QUESTION_COUNT,legacy:original.length,binary:Math.ceil(binary.length*4/3)+3,dense:denseLength,selected:compact.length,format:compact.slice(0,2)}));
   const bad=binary.slice();bad[bad.length-1]=bad[bad.length-1]!^1;
   expect(()=>decodeIndexedShare(bad)).toThrow();
 });
 
-it('captures the frozen wire question dictionary from the catalogue publication',()=>{
-  const ids=new Map(SHARE_VOCABULARY_V1.map((id,index)=>[id,index]));
-  const sites=['mouth','vaginal','anal','external-genitals','penis','nipples','body'];
-  const encodeId=(id:string)=>ids.get(id)??id;
-  const rows=CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices.flatMap(practice=>
-    practice.roles.map(role=>{
-      const mask=defaultQuestionScopePolicy.getScopes(role).reduce((bits,scope)=>{
-        const sex=scope.counterpartSex==='male'?1:scope.counterpartSex==='female'?2:0;
-        const site=scope.targetSite?sites.indexOf(scope.targetSite)+1:0;
-        return bits|(1<<(sex*8+site));
-      },0);
-      return [encodeId(practice.id),encodeId(role.id),mask];
-    }));
-  const serialized=JSON.stringify(rows);
-  for(let offset=0;offset<serialized.length;offset+=900)console.info('DSY_QDICT:'+offset+':'+serialized.slice(offset,offset+900));
-  expect(rows.length).toBeGreaterThan(300);
+
+it('preserves known and unknown scoped answers and optional details in both dense layouts',()=>{
+  const practice=CURRENT_CATALOGUE_SNAPSHOT.catalogue.practices[0]!;
+  const role=practice.roles[0]!;
+  const scope=defaultQuestionScopePolicy.getScopes(role)[0]!;
+  const known={practiceId:practice.id,roleId:role.id,...(Object.keys(scope).length?{scope}:{}),preference:'depends' as const,details:{dependsOn:'Nota de prueba'}};
+  const unknown={practiceId:'future-practice-fixture',roleId:'future-role',preference:'curious' as const,details:{context:'want-to-try' as const}};
+  const profile=createProfile({id:'dense-fixture',now:'2026-12-15T00:00:00.000Z',metadata:{alias:'Ána',sex:'female',orientation:'bisexual'},answers:{
+    [createAnswerKey(known.practiceId,known.roleId,scope)]:known,
+    [createAnswerKey(unknown.practiceId,unknown.roleId)]:unknown,
+  }});
+  const portable=codec.decode(codec.encode(profile,{includeSensitiveMetadata:true}));
+  for(const candidate of encodeDenseShares(profile.id,portable)){
+    expect(decodeDenseShare(candidate)).toEqual({sourceId:profile.id,portable});
+    const corrupt=candidate.slice();corrupt[corrupt.length-1]=corrupt[corrupt.length-1]!^1;
+    expect(()=>decodeDenseShare(corrupt)).toThrow();
+  }
 });

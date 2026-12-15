@@ -41,3 +41,7 @@ S4 stores indexed binary answer groups with a compact JSON metadata/detail heade
 ### Export interface refinement
 
 The three main actions are now link, code and profile file, with reusable lightweight stroke SVG icons and a responsive aligned grid. Only expose native sharing when canShare confirms the actual URL; if the host rejects it, remove that option for the current page rather than implying sharing succeeded or silently copying. No third-party share service. New downloads use `.dsy` (DesireSync); old `.desiresync` and TXT remain importable. Metadata disclosure is stated once in the privacy note. The manual code is folded, with no technical terminology or counts of characters.
+
+### Dense question encoding
+
+Frozen 1442 question identities from the actual v3 catalogue publication (906 practice-role entries), independently of future catalogue ordering or metadata filters. S6/S7 choose between a 3-bit answer-state stream and an answered bitmap followed by base-six preference bytes (three responses per byte), with or without gzip. The format retains all unknown question identities, details, metadata and physical preferences in validated headers. Earlier wire formats remain readable; all binary layouts share checksum/size validation. The encoder selects the smallest exact representation. The temporary dictionary-generation test output was removed after freezing the table; benchmark and round-trip tests remain. No server, schema migration or scoring change.

@@ -2,6 +2,7 @@ import type { ProfileCodeCodec } from '../../../application/profile/ports/profil
 import { validTransferId, type ProfileTransfer } from '../../../application/profile/portability/profile-transfer';
 import { packPortableProfile, unpackPortableProfile } from '../../../application/profile/portability/compact-profile';
 import { encodeIndexedShare, decodeIndexedShare } from './indexed-profile-share';
+import { encodeDenseShares, decodeDenseShare } from './dense-profile-share';
 
 const MAX_WIRE=700_000;
 const MAX_EXPANDED=520_000;
@@ -64,6 +65,10 @@ export async function encodeSharedProfile(sourceId:string,code:string):Promise<s
       candidates.push({prefix:'S5',bytes:indexed});
       candidates.push({prefix:'S2',bytes:new TextEncoder().encode(JSON.stringify([sourceId,parts[2],raw]))});
       candidates.push({prefix:'S3',bytes:new TextEncoder().encode(JSON.stringify([sourceId,packPortableProfile(portable)]))});
+      for(const dense of encodeDenseShares(sourceId,portable)){
+        consider('S6',dense);
+        candidates.push({prefix:'S7',bytes:dense});
+      }
     }catch{/* Preserve the original self-contained fallback for unsupported legacy data. */}
   }
   if(typeof CompressionStream!=='undefined'&&typeof ReadableStream!=='undefined'){
@@ -86,12 +91,13 @@ export function extractSharedCode(input:string):string{
 export async function decodeSharedProfile(input:string,codec:ProfileCodeCodec):Promise<ProfileTransfer>{
   const code=extractSharedCode(input);
   if(code.length>MAX_WIRE)throw new Error('Share input exceeds limit.');
-  if(!code.startsWith('S0.')&&!code.startsWith('S1.')&&!code.startsWith('S2.')&&!code.startsWith('S3.')&&!code.startsWith('S4.')&&!code.startsWith('S5.'))return {portable:codec.decode(code)};
+  if(!code.startsWith('S0.')&&!code.startsWith('S1.')&&!code.startsWith('S2.')&&!code.startsWith('S3.')&&!code.startsWith('S4.')&&!code.startsWith('S5.')&&!code.startsWith('S6.')&&!code.startsWith('S7.'))return {portable:codec.decode(code)};
   const bytes=textToBytes(code.slice(3));
-  const decoded=code.startsWith('S0.')||code.startsWith('S4.')?bytes
+  const decoded=code.startsWith('S0.')||code.startsWith('S4.')||code.startsWith('S6.')?bytes
     :await readBounded(byteStream(bytes).pipeThrough(new DecompressionStream('gzip')),MAX_EXPANDED);
   if(decoded.length>MAX_EXPANDED)throw new Error('Shared profile exceeds limit.');
   if(code.startsWith('S4.')||code.startsWith('S5.'))return decodeIndexedShare(decoded);
+  if(code.startsWith('S6.')||code.startsWith('S7.'))return decodeDenseShare(decoded);
   const data:unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decoded));
   if(code.startsWith('S3.')){
     if(!Array.isArray(data)||data.length!==2||!validTransferId(data[0]))throw new Error('Invalid packed share envelope.');
