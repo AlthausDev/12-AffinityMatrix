@@ -119,7 +119,7 @@ export async function tryNativeProfileShare(navigator:Pick<Navigator,'share'|'ca
       await navigator.share(data);
       return 'shared';
     }catch(error:unknown){
-      if(error instanceof Error&&error.name==='AbortError')return 'cancelled';
+      if(error!==null&&typeof error==='object'&&'name' in error&&error.name==='AbortError')return 'cancelled';
     }
   }
   return 'unavailable';

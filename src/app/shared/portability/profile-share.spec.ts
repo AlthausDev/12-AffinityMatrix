@@ -1,3 +1,4 @@
+import { createAnswerKey } from '../../../domain/profile/models/profile-answer';
 import { createProfile } from '../../../domain/profile/models/profile';
 import { VersionedProfileCodeCodec } from '../../../infrastructure/serialization/versioned-profile-codec';
 import { decodeSharedProfile, encodeSharedProfile, sharedProfileUrl, profileShareFilename, tryNativeProfileShare } from './profile-share';
@@ -40,4 +41,19 @@ describe('sharing filenames and fallback',()=>{
     const share=vi.fn().mockRejectedValue(new Error('No target'));
     expect(await tryNativeProfileShare({share,canShare:()=>true},'https://example.test/',new File(['test'],'Profile.desiresync'))).toBe('unavailable');
   });
+});
+
+it('round-trips a compact populated profile with its sex and orientation intact',async()=>{
+  const answers=Object.fromEntries(Array.from({length:707},(_,i)=>{
+    const practiceId='fixture-practice-'+Math.floor(i/3),roleId='role-'+i%3;
+    return [createAnswerKey(practiceId,roleId),{practiceId,roleId,preference:i%2===0?'like' as const:'curious' as const}];
+  }));
+  const profile=createProfile({id:'share-fixture',now:'2026-12-15T00:00:00.000Z',
+    metadata:{alias:'Ána',sex:'female',orientation:'bisexual'},answers});
+  const original=codec.encode(profile,{includeSensitiveMetadata:true});
+  const compact=await encodeSharedProfile(profile.id,original);
+  const decoded=await decodeSharedProfile(compact,codec);
+  expect(decoded.portable).toEqual(codec.decode(original));
+  expect(decoded.portable.metadata).toEqual(profile.metadata);
+  if(typeof CompressionStream!=='undefined')expect(compact.length).toBeLessThan(original.length/3);
 });
