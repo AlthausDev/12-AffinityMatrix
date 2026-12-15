@@ -102,7 +102,6 @@ function differenceLabel(context:ReportContext,row:ComparisonDifference,left:str
   const alias=(side:'left'|'right')=>comparisonAlias(i18n,left,right,side);
   if(row.kind==='boundary') return row.boundarySide==='both'?i18n.t('comparison.differences.boundaryBoth'):
     row.boundarySide?i18n.t('comparison.differences.boundaryProfile',{profile:alias(row.boundarySide)}):i18n.t('comparison.differences.boundary');
-  if(row.kind==='both-uninterested') return i18n.t('comparison.differences.both');
   return row.greaterInterest==='left'||row.greaterInterest==='right'?i18n.t('comparison.differences.greater',{profile:alias(row.greaterInterest)}):
     i18n.t(row.greaterInterest==='mixed'?'comparison.differences.mixed':'comparison.differences.equal');
 }

@@ -56,7 +56,7 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml, reportFilenam
     @if (report()) {
       <section class="report-preview">
         <button type="button" class="report-preview-label export-interactive export-glow" appPointerGlow
-          [attr.aria-expanded]="previewOpen()" (click)="previewOpen.update(open=>!open)">
+          [attr.aria-expanded]="previewOpen()" (click)="togglePreview()">
           <app-ui-icon name="document" />
           <span><strong>{{ i18n.t('report.preview') }}</strong><small>{{ i18n.t('report.previewHint') }}</small></span>
           <span class="report-preview-arrow" aria-hidden="true">{{ previewOpen()?'▴':'▾' }}</span>
@@ -147,6 +147,7 @@ export class ReportBuilderComponent {
   });
   readonly preview=computed(()=>{const report=this.report();return report?renderReportFragment(report):'';});
   constructor(){void this.catalogue.initialize();}
+  togglePreview():void { this.previewOpen.update(open=>!open); }
   choosePartner(event:Event):void {
     this.partnerId.set((event.target as HTMLSelectElement).value);
     this.options.set(DEFAULT_REPORT_OPTIONS);

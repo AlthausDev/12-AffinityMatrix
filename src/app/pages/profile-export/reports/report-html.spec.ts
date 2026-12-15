@@ -1,4 +1,4 @@
-import { escapeReportText, renderReportFragment, renderReportHtml } from './report-html';
+import { escapeReportText, renderReportFragment, renderReportHtml, reportFilename } from './report-html';
 import { DEFAULT_REPORT_OPTIONS, type ReportDocument } from './report-document';
 
 const report:ReportDocument={locale:'es',title:'Informe <script>alert(1)</script>',subtitle:'A & B',
@@ -24,4 +24,9 @@ describe('local report serialization',()=>{
   it('defaults to omission of aliases, detailed interests and differences',()=>{
     expect(DEFAULT_REPORT_OPTIONS).toEqual({aliases:false,details:false,differences:false});
   });
+});
+
+it('uses only disclosed document names in the sanitized download filename',()=>{
+  expect(reportFilename({...report,title:'Retrato personal',subtitle:'Perfil personal'})).toBe('DesireSync - Retrato personal - Perfil personal.html');
+  expect(reportFilename({...report,title:'Retrato personal',subtitle:'A/B:C'})).toBe('DesireSync - Retrato personal - A-B-C.html');
 });
