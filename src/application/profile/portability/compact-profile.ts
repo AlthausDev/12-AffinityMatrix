@@ -4,7 +4,7 @@ import type { PortableProfile } from './portable-profile';
 
 // Frozen wire enum, independent of future changes to the questionnaire.
 const PREFERENCES=['favorite','like','depends','curious','not-interested','boundary'] as const;
-type Role = readonly [string, PracticeAnswer['scope'] | null];
+type Role = readonly [string, NonNullable<PracticeAnswer['scope']> | null];
 type PackedAnswer = number | readonly [number, PracticeAnswer['details']];
 export function packPortableProfile(value:unknown):unknown {
   const profile=portableProfileValidator.assert(value,'Invalid portable profile.');
