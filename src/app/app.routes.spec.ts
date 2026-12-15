@@ -104,6 +104,8 @@ describe('application routes', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.share-advanced[open]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.share-panel.export-glow-panel')).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.export-modes button.export-glow')).toHaveLength(3);
     expect(fixture.nativeElement.querySelector('#profile-export-code')).not.toBeNull();
     (fixture.nativeElement.querySelector('[data-mode="personal"]') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -111,6 +113,9 @@ describe('application routes', () => {
     fixture.detectChanges();
     const paper = fixture.nativeElement.querySelector('.ds-report-paper') as HTMLElement | null;
     expect(paper).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.report-options.export-glow-panel')).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('.report-actions button.export-glow')).toHaveLength(2);
+    expect(paper!.classList.contains('export-glow')).toBe(false);
     expect(paper!.textContent).not.toContain('Private alias fixture');
     expect(fixture.nativeElement.querySelector('#profile-export-code')).toBeNull();
     (fixture.nativeElement.querySelector('[data-mode="code"]') as HTMLButtonElement).click();
@@ -153,6 +158,7 @@ describe('application routes', () => {
         expect(root.querySelectorAll('[data-action]')).toHaveLength(3);
       });
       expect(root.querySelector('.native-share')).toBeNull();
+      expect(root.querySelectorAll('.share-actions button.export-glow')).toHaveLength(3);
       const link=root.querySelector<HTMLButtonElement>('[data-action="link"]')!;
       const code=root.querySelector<HTMLButtonElement>('[data-action="code"]')!;
       link.click();fixture.detectChanges();

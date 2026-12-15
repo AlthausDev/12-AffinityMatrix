@@ -11,6 +11,7 @@ import { CatalogueTextService } from '../../../i18n/catalogue/catalogue-text.ser
 import { TranslationService } from '../../../i18n/translation.service';
 import { EXPORT_INTERACTION_STYLES } from '../export-interaction.styles';
 import { UiIconComponent } from '../../../shared/ui/ui-icon.component';
+import { PointerGlowDirective } from '../../../shared/ui/pointer-glow.directive';
 import { siteLabel } from '../../profile-comparison/comparison-direction-copy';
 import { buildPersonalReport, buildComparisonReport, preferenceLabel } from './report-projection';
 import { DEFAULT_REPORT_OPTIONS } from './report-document';
@@ -18,11 +19,11 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
 
 @Component({
   selector:'app-report-builder',
-  imports:[UiIconComponent],
+  imports:[UiIconComponent,PointerGlowDirective],
   changeDetection:ChangeDetectionStrategy.OnPush,
   encapsulation:ViewEncapsulation.None,
   template:`
-    <section class="panel report-options">
+    <section class="panel report-options export-glow export-glow-panel" appPointerGlow>
       <h2>{{ i18n.t(mode()==='personal'?'report.personal.title':'report.comparison.title') }}</h2>
       <p class="muted">{{ i18n.t('report.description') }}</p>
       @if (mode()==='comparison') {
@@ -35,16 +36,16 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml } from './repo
         @if (!partners().length) { <p class="muted">{{ i18n.t('comparison.noSecond.description') }}</p> }
       }
       <div class="report-options-grid">
-        <label class="check-field"><input type="checkbox" [checked]="options().aliases" (change)="toggle('aliases',$event)"/><span><strong>{{ i18n.t('report.aliases') }}</strong></span></label>
-        <label class="check-field"><input type="checkbox" [checked]="options().details" (change)="toggle('details',$event)"/><span><strong>{{ i18n.t('report.details') }}</strong><small>{{ i18n.t(mode()==='personal'?'report.details.personal':'report.details.comparison') }}</small></span></label>
+        <label class="check-field export-glow" appPointerGlow><input type="checkbox" [checked]="options().aliases" (change)="toggle('aliases',$event)"/><span><strong>{{ i18n.t('report.aliases') }}</strong></span></label>
+        <label class="check-field export-glow" appPointerGlow><input type="checkbox" [checked]="options().details" (change)="toggle('details',$event)"/><span><strong>{{ i18n.t('report.details') }}</strong><small>{{ i18n.t(mode()==='personal'?'report.details.personal':'report.details.comparison') }}</small></span></label>
         @if (mode()==='comparison') {
-          <label class="check-field"><input type="checkbox" [checked]="options().differences" (change)="toggle('differences',$event)"/><span><strong>{{ i18n.t('report.differences') }}</strong></span></label>
+          <label class="check-field export-glow" appPointerGlow><input type="checkbox" [checked]="options().differences" (change)="toggle('differences',$event)"/><span><strong>{{ i18n.t('report.differences') }}</strong></span></label>
         }
       </div>
       <p class="report-local-note">{{ i18n.t('report.privacy') }}</p>
       <div class="form-actions report-actions">
-        <button type="button" class="button secondary export-interactive" [attr.data-feedback]="feedback()==='download'?'success':null" [disabled]="!report()" (click)="download()"><app-ui-icon [name]="feedback()==='download'?'check':'download'" />{{ i18n.t(feedback()==='download'?'share.downloadDone':'report.html') }}</button>
-        <button type="button" class="button export-interactive" [disabled]="!report()" (click)="print()"><app-ui-icon name="printer" />{{ i18n.t('report.print') }}</button>
+        <button type="button" class="button secondary export-interactive export-glow" appPointerGlow [attr.data-feedback]="feedback()==='download'?'success':null" [disabled]="!report()" (click)="download()"><app-ui-icon [name]="feedback()==='download'?'check':'download'" />{{ i18n.t(feedback()==='download'?'share.downloadDone':'report.html') }}</button>
+        <button type="button" class="button export-interactive export-glow" appPointerGlow [disabled]="!report()" (click)="print()"><app-ui-icon name="printer" />{{ i18n.t('report.print') }}</button>
       </div>
       <p class="muted">{{ i18n.t('report.printHint') }}</p>
       @if (failure()) { <p class="alert" role="alert">{{ i18n.t('report.error') }}</p> }

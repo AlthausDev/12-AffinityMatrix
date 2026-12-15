@@ -7,6 +7,7 @@ import { TranslationService } from '../../i18n/translation.service';
 import { TranslationKey } from '../../i18n/ui/es-ui.translations';
 import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 import { UiIconComponent } from '../../shared/ui/ui-icon.component';
+import { PointerGlowDirective } from '../../shared/ui/pointer-glow.directive';
 import { EXPORT_INTERACTION_STYLES } from './export-interaction.styles';
 import { ReportBuilderComponent } from './reports/report-builder.component';
 import { encodeSharedProfile, sharedProfileUrl, SHARE_LINK_GUIDE_LENGTH, SHARE_LINK_MAX_LENGTH, profileShareFilename } from '../../shared/portability/profile-share';
@@ -16,11 +17,11 @@ interface ExportActionFeedback {readonly kind:ExportAction;readonly phase:'pendi
 
 @Component({
   selector: 'app-profile-export-page',
-  imports: [RouterLink, BrandMarkComponent, ReportBuilderComponent, UiIconComponent],
+  imports: [RouterLink, BrandMarkComponent, ReportBuilderComponent, UiIconComponent, PointerGlowDirective],
   template: `
     <main class="page narrow-page export-page" [class.report-mode]="mode() !== 'code'">
       @if (profile(); as currentProfile) {
-        <a class="back-link" [routerLink]="['/profiles', currentProfile.id]">{{ i18n.t('export.backProfile') }}</a>
+        <a class="back-link export-glow" appPointerGlow [routerLink]="['/profiles', currentProfile.id]">{{ i18n.t('export.backProfile') }}</a>
         <header class="page-header">
           <p class="eyebrow">{{ i18n.t('export.eyebrow') }}</p>
           <div class="subpage-title-row">
@@ -31,14 +32,14 @@ interface ExportActionFeedback {readonly kind:ExportAction;readonly phase:'pendi
         </header>
         <nav class="export-modes" [attr.aria-label]="i18n.t('report.hub.modes')">
           @for (item of modes; track item.id) {
-            <button class="export-interactive" type="button" [attr.data-mode]="item.id" [class.active]="mode()===item.id" [attr.aria-pressed]="mode()===item.id" (click)="mode.set(item.id)">
+            <button class="export-interactive export-glow" appPointerGlow type="button" [attr.data-mode]="item.id" [class.active]="mode()===item.id" [attr.aria-pressed]="mode()===item.id" (click)="mode.set(item.id)">
               <app-ui-icon [name]="item.icon" />
               <span><strong>{{ i18n.t(item.title) }}</strong><small>{{ i18n.t(item.description) }}</small></span>
             </button>
           }
         </nav>
         @if (mode()==='code') {
-        <section class="panel share-panel">
+        <section class="panel share-panel export-glow export-glow-panel" appPointerGlow>
           <div class="share-intro">
             <div class="share-symbol"><app-ui-icon name="share" /></div>
             <div><h2>{{ currentProfile.metadata.alias || i18n.t('common.untitledProfile') }}</h2>
@@ -48,7 +49,7 @@ interface ExportActionFeedback {readonly kind:ExportAction;readonly phase:'pendi
           @if (shareCode()) {
             <div class="share-actions">
               @for (item of actions; track item.id) {
-                <button class="button share-action export-interactive" type="button" [class.secondary]="item.id!=='link'"
+                <button class="button share-action export-interactive export-glow" appPointerGlow type="button" [class.secondary]="item.id!=='link'"
                   [attr.data-action]="item.id" [attr.data-feedback]="action()?.kind===item.id?action()?.phase:null"
                   [attr.aria-busy]="action()?.kind===item.id&&actionPending()"
                   [disabled]="actionPending()||(item.id==='link'&&!linkAllowed())" (click)="activate(item.id)">
@@ -62,7 +63,7 @@ interface ExportActionFeedback {readonly kind:ExportAction;readonly phase:'pendi
           } @else if (!shareError()) { <p class="muted" role="status">{{ i18n.t('share.preparing') }}</p> }
           @if (shareError()) { <p class="alert" role="alert">{{ i18n.t('share.error') }}</p> }
           <details class="share-advanced">
-            <summary class="export-interactive"><app-ui-icon name="code" />{{ i18n.t('share.advanced') }}</summary>
+            <summary class="export-interactive export-glow" appPointerGlow><app-ui-icon name="code" />{{ i18n.t('share.advanced') }}</summary>
             <textarea id="profile-export-code" [attr.aria-label]="i18n.t('share.compactLabel')" readonly class="code-box" [value]="shareCode()"></textarea>
           </details>
           <p class="share-status" [class.quiet]="action()?.phase!=='error'" role="status" aria-live="polite">
@@ -81,8 +82,8 @@ interface ExportActionFeedback {readonly kind:ExportAction;readonly phase:'pendi
           }
         }
       } @else {
-        <a class="back-link" routerLink="/">{{ i18n.t('dashboard.backProfiles') }}</a>
-        <section class="panel"><h1>{{ i18n.t('common.profileNotFound.title') }}</h1><p class="muted">{{ i18n.t('common.profileNotFound.description') }}</p></section>
+        <a class="back-link export-glow" appPointerGlow routerLink="/">{{ i18n.t('dashboard.backProfiles') }}</a>
+        <section class="panel export-glow export-glow-panel" appPointerGlow><h1>{{ i18n.t('common.profileNotFound.title') }}</h1><p class="muted">{{ i18n.t('common.profileNotFound.description') }}</p></section>
       }
     </main>
   `,

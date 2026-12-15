@@ -116,3 +116,70 @@ app-profile-editor-page .profile-editor-page-editing .profile-editor-management-
     transition: none;
   }
 }
+
+/* Export uses the same pointer-driven neon palette as the dashboard and profile cards.
+   Each nested surface owns its coordinates; the preview paper itself stays unmodified. */
+.export-page .export-glow {
+  --pointer-x: 50%;
+  --pointer-y: 50%;
+  --pointer-r: 140;
+  --pointer-g: 92;
+  --pointer-b: 255;
+  --export-glow-radius: 9rem;
+  --export-glow-strength: .22;
+  position: relative;
+  isolation: isolate;
+}
+
+.export-page .export-glow-panel {
+  --export-glow-radius: 17rem;
+  --export-glow-strength: .19;
+  transition: box-shadow 220ms ease, border-color 180ms ease;
+}
+
+.export-page summary.export-glow { border-radius: .35rem; }
+
+@media screen and (hover: hover) and (pointer: fine) {
+  .export-page .export-glow::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      var(--export-glow-radius) circle at var(--pointer-x) var(--pointer-y),
+      rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / var(--export-glow-strength)),
+      rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / .07) 36%,
+      transparent 72%
+    );
+    transition: opacity 180ms ease;
+  }
+
+  .export-page .export-glow[data-pointer-glow-active]:not(:disabled)::before { opacity: 1; }
+
+  .export-page .export-glow-panel[data-pointer-glow-active] {
+    border-color: rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / .55);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .08),
+      0 0 1rem rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / .19),
+      0 .75rem 2rem rgb(2 6 22 / .16);
+  }
+
+  .export-page .export-glow:not(.export-glow-panel)[data-pointer-glow-active]:not(:disabled) {
+    box-shadow: 0 0 0 1px rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / .32),
+      0 0 .9rem rgb(var(--pointer-r) var(--pointer-g) var(--pointer-b) / .24);
+  }
+
+  .export-page .export-glow[data-pointer-glow-active]:not(:disabled):active {
+    box-shadow: inset 0 2px 6px #0005;
+  }
+}
+
+html[data-visual-effects='reduced'] .export-page .export-glow::before { display: none; }
+html[data-visual-effects='reduced'] .export-page .export-interactive { transform: none !important; }
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .export-page .export-glow::before { display: none; }
+  .export-page .export-glow[data-pointer-glow-active] { box-shadow: none; }
+  .export-page .export-interactive { transform: none !important; }
+}
