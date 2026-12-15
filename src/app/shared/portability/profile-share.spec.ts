@@ -1,6 +1,6 @@
 import { createProfile } from '../../../domain/profile/models/profile';
 import { VersionedProfileCodeCodec } from '../../../infrastructure/serialization/versioned-profile-codec';
-import { decodeSharedProfile, encodeSharedProfile, sharedProfileUrl } from './profile-share';
+import { decodeSharedProfile, encodeSharedProfile, sharedProfileUrl, profileShareFilename, tryNativeProfileShare } from './profile-share';
 
 const codec=new VersionedProfileCodeCodec();
 describe('profile sharing transport',()=>{
@@ -19,5 +19,25 @@ describe('profile sharing transport',()=>{
     await expect(decodeSharedProfile('S0.invalid!',codec)).rejects.toThrow();
     await expect(decodeSharedProfile('https://example.test/#other=value',codec)).rejects.toThrow();
     await expect(encodeSharedProfile('import','P6.invalid.bad')).rejects.toThrow();
+  });
+});
+
+describe('sharing filenames and fallback',()=>{
+  it('uses the alias without allowing path separators',()=>{
+    expect(profileShareFilename('Elena · Prueba A')).toBe('DesireSync - Elena · Prueba A.desiresync');
+    expect(profileShareFilename('A/B:C')).toBe('DesireSync - A-B-C.desiresync');
+    expect(profileShareFilename(undefined)).toBe('DesireSync - Profile.desiresync');
+  });
+  it('tries a file for a long URL and respects cancellation',async()=>{
+    const file=new File(['S3.test'],'Profile.desiresync');
+    const share=vi.fn().mockResolvedValue(undefined);
+    expect(await tryNativeProfileShare({share,canShare:()=>true},'https://example.test/#'+ 'x'.repeat(3000),file)).toBe('shared');
+    expect(share).toHaveBeenCalledWith({files:[file]});
+    share.mockRejectedValueOnce(new DOMException('Cancelled','AbortError'));
+    expect(await tryNativeProfileShare({share,canShare:()=>true},'https://example.test/',file)).toBe('cancelled');
+  });
+  it('returns an explicit fallback when the native provider rejects both options',async()=>{
+    const share=vi.fn().mockRejectedValue(new Error('No target'));
+    expect(await tryNativeProfileShare({share,canShare:()=>true},'https://example.test/',new File(['test'],'Profile.desiresync'))).toBe('unavailable');
   });
 });

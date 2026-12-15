@@ -1,5 +1,6 @@
 import type { ProfileCodeCodec } from '../../../application/profile/ports/profile-codec';
 import { validTransferId, type ProfileTransfer } from '../../../application/profile/portability/profile-transfer';
+import { packPortableProfile, unpackPortableProfile } from '../../../application/profile/portability/compact-profile';
 
 const MAX_WIRE=700_000;
 const MAX_EXPANDED=520_000;
@@ -55,6 +56,10 @@ export async function encodeSharedProfile(sourceId:string,code:string):Promise<s
         const packed=await readBounded(new Blob([source]).stream().pipeThrough(new CompressionStream('gzip')),MAX_EXPANDED);
         const candidate='S2.'+bytesToText(packed);
         if(candidate.length<best.length)best=candidate;
+        const dictionary=new TextEncoder().encode(JSON.stringify([sourceId,packPortableProfile(JSON.parse(raw))]));
+        const compressedDictionary=await readBounded(new Blob([dictionary]).stream().pipeThrough(new CompressionStream('gzip')),MAX_EXPANDED);
+        const dictionaryCode='S3.'+bytesToText(compressedDictionary);
+        if(dictionaryCode.length<best.length)best=dictionaryCode;
       }catch{/* S1 or S0 remain available. */}
     }
     return best;
@@ -73,12 +78,16 @@ export function extractSharedCode(input:string):string{
 export async function decodeSharedProfile(input:string,codec:ProfileCodeCodec):Promise<ProfileTransfer>{
   const code=extractSharedCode(input);
   if(code.length>MAX_WIRE)throw new Error('Share input exceeds limit.');
-  if(!code.startsWith('S0.')&&!code.startsWith('S1.')&&!code.startsWith('S2.'))return {portable:codec.decode(code)};
+  if(!code.startsWith('S0.')&&!code.startsWith('S1.')&&!code.startsWith('S2.')&&!code.startsWith('S3.'))return {portable:codec.decode(code)};
   const bytes=textToBytes(code.slice(3));
   const decoded=!code.startsWith('S0.')
     ?await readBounded(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')),MAX_EXPANDED):bytes;
   if(decoded.length>MAX_EXPANDED)throw new Error('Shared profile exceeds limit.');
   const data:unknown=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(decoded));
+  if(code.startsWith('S3.')){
+    if(!Array.isArray(data)||data.length!==2||!validTransferId(data[0]))throw new Error('Invalid packed share envelope.');
+    return {sourceId:data[0],portable:unpackPortableProfile(data[1])};
+  }
   if(code.startsWith('S2.')){
     if(!Array.isArray(data)||data.length!==3||!validTransferId(data[0])||typeof data[1]!=='string'||!/^[a-f0-9]{8}$/i.test(data[1])||typeof data[2]!=='string')throw new Error('Invalid compact share envelope.');
     const payload=bytesToText(new TextEncoder().encode(data[2]));
@@ -94,4 +103,24 @@ export function sharedProfileUrl(base:string,code:string):string{
   const url=new URL('./',base);
   url.hash='share='+code;
   return url.href;
+}
+
+export function profileShareFilename(alias:string|undefined):string{
+  const name=(alias??'').normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,'-').trim().replace(/^[. ]+|[. ]+$/g,'').slice(0,100).replace(/[. ]+$/g,'');
+  return 'DesireSync - '+(name||'Profile')+'.desiresync';
+}
+export async function tryNativeProfileShare(navigator:Pick<Navigator,'share'|'canShare'>,url:string,file:File):Promise<'shared'|'cancelled'|'unavailable'>{
+  if(typeof navigator.share!=='function')return 'unavailable';
+  const candidates:ShareData[]=[...(url&&url.length<=SHARE_LINK_GUIDE_LENGTH?[{title:'DesireSync',url}]:[]),{files:[file]}];
+  for(const data of candidates){
+    try{
+      if(typeof navigator.canShare==='function'&&!navigator.canShare(data))continue;
+      if(data.files&&typeof navigator.canShare!=='function')continue;
+      await navigator.share(data);
+      return 'shared';
+    }catch(error:unknown){
+      if(error instanceof Error&&error.name==='AbortError')return 'cancelled';
+    }
+  }
+  return 'unavailable';
 }

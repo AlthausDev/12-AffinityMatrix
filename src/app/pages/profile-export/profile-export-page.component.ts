@@ -7,7 +7,7 @@ import { TranslationService } from '../../i18n/translation.service';
 import { TranslationKey } from '../../i18n/ui/es-ui.translations';
 import { BrandMarkComponent } from '../../shared/ui/brand-mark.component';
 import { ReportBuilderComponent } from './reports/report-builder.component';
-import { encodeSharedProfile, sharedProfileUrl, SHARE_LINK_GUIDE_LENGTH, SHARE_LINK_MAX_LENGTH } from '../../shared/portability/profile-share';
+import { encodeSharedProfile, sharedProfileUrl, SHARE_LINK_GUIDE_LENGTH, SHARE_LINK_MAX_LENGTH, profileShareFilename, tryNativeProfileShare } from '../../shared/portability/profile-share';
 
 @Component({
   selector: 'app-profile-export-page',
@@ -34,34 +34,25 @@ import { encodeSharedProfile, sharedProfileUrl, SHARE_LINK_GUIDE_LENGTH, SHARE_L
         @if (mode()==='code') {
         <section class="panel form-grid">
           <p class="muted">{{ i18n.t('export.description') }}</p>
-          @if (currentProfile.metadata.sex || currentProfile.metadata.orientation) {
-            <label class="check-field">
-              <input type="checkbox" [checked]="includeSensitiveMetadata()" (change)="toggleSensitiveMetadata($event)" />
-              <span><strong>{{ i18n.t('export.includeMetadata.title') }}</strong><small>{{ i18n.t('export.includeMetadata.description') }}</small></span>
-            </label>
-          }
           <div class="share-intro">
             <div class="share-symbol" aria-hidden="true">↗</div>
             <div><h2>{{ i18n.t('share.readyTitle') }}</h2><p class="muted">{{ i18n.t('share.readyDescription') }}</p>
               <small>{{ currentProfile.metadata.alias || i18n.t('common.untitledProfile') }} · {{ answerCount() }} {{ i18n.t('share.answers') }}</small></div>
           </div>
-          @if (shareCode(); as compact) {
+          @if (shareCode()) {
             <div class="share-actions">
               <button class="button" type="button" [disabled]="!linkAllowed()" (click)="copy('link')">{{ i18n.t('share.copyLink') }}</button>
-              @if (nativeShare()) { <button class="button secondary" type="button" [disabled]="!linkAllowed()" (click)="shareLink()">{{ i18n.t('share.native') }}</button> }
+              <button class="button secondary" type="button" [disabled]="sharing()" (click)="shareLink()">{{ i18n.t('share.native') }}</button>
               <button class="button secondary" type="button" (click)="copy('compact')">{{ i18n.t('share.copyCompact') }}</button>
               <button class="button secondary" type="button" (click)="download()">{{ i18n.t('share.file') }}</button>
             </div>
-            <div class="share-length"><span>{{ i18n.t('share.length',{count:compact.length}) }}</span><span>{{ i18n.t('share.linkLength',{count:shareUrl().length}) }}</span></div>
             @if (!linkAllowed()) { <p class="muted">{{ i18n.t('share.tooLong') }}</p> }
             @else if (longLink()) { <p class="muted">{{ i18n.t('share.longLink') }}</p> }
           } @else if (!exportResult().error && !shareError()) { <p class="muted" role="status">{{ i18n.t('share.preparing') }}</p> }
           @if (shareError()) { <p class="alert" role="alert">{{ i18n.t('share.error') }}</p> }
           <details class="share-advanced">
             <summary>{{ i18n.t('share.advanced') }}</summary>
-            <label class="field"><span>{{ i18n.t('share.compactLabel') }}</span><textarea readonly class="code-box" [value]="shareCode()"></textarea></label>
-            <label class="field"><span>{{ i18n.t('export.codeLabel') }}</span><textarea id="profile-export-code" class="code-box" readonly [value]="exportResult().code"></textarea></label>
-            <button type="button" class="button secondary" [disabled]="!exportResult().code" (click)="copy('legacy')">{{ i18n.t('share.copyLegacy') }}</button>
+            <label class="field"><span>{{ i18n.t('share.compactLabel') }}</span><textarea id="profile-export-code" readonly class="code-box" [value]="shareCode()"></textarea></label>
           </details>
           @if (exportResult().error) { <p class="alert" role="alert">{{ exportResult().error }}</p> }
           @if (copyStatus(); as status) { <p class="muted form-note" role="status">{{ i18n.t(status) }}</p> }
@@ -92,10 +83,9 @@ import { encodeSharedProfile, sharedProfileUrl, SHARE_LINK_GUIDE_LENGTH, SHARE_L
     @media(prefers-reduced-motion:reduce){.export-modes button{transition:none}}
     .share-intro{display:flex;align-items:center;gap:1rem;padding:.7rem 0}
     .share-intro h2,.share-intro p{margin:0 0 .35rem}
-    .share-intro small,.share-length{color:var(--text-secondary);font-size:.8rem}
+    .share-intro small{color:var(--text-secondary);font-size:.8rem}
     .share-symbol{display:grid;place-items:center;flex:none;width:3rem;height:3rem;border:1px solid #9273c4;border-radius:.8rem;color:#c5a5ff;background:#35274d;font-size:1.55rem}
     .share-actions{display:flex;gap:.6rem;flex-wrap:wrap}
-    .share-length{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
     .share-advanced{border-top:1px solid var(--border-subtle);padding-top:.8rem}
     .share-advanced summary{cursor:pointer;color:#c5a5ff;font-weight:650;margin-bottom:.6rem}
     .share-advanced .field{margin-bottom:.7rem}
@@ -118,7 +108,7 @@ export class ProfileExportPageComponent {
     {id:'personal',title:'report.personal.title',description:'report.personal.short'},
     {id:'comparison',title:'report.comparison.title',description:'report.comparison.short'},
   ] as const;
-  readonly includeSensitiveMetadata = signal(false);
+  readonly sharing=signal(false);
   readonly copyStatus = signal<TranslationKey | null>(null);
   readonly exportResult = computed(() => {
     const profile = this.profile();
@@ -128,7 +118,7 @@ export class ProfileExportPageComponent {
     try {
       return {
         code: this.codec.encode(profile, {
-          includeSensitiveMetadata: this.includeSensitiveMetadata(),
+          includeSensitiveMetadata: true,
         }),
         error: '',
       };
@@ -146,7 +136,6 @@ export class ProfileExportPageComponent {
   readonly shareUrl=computed(()=>this.shareCode()?sharedProfileUrl(this.document.baseURI,this.shareCode()):'');
   readonly longLink=computed(()=>this.shareUrl().length>SHARE_LINK_GUIDE_LENGTH);
   readonly linkAllowed=computed(()=>!!this.shareUrl()&&this.shareUrl().length<=SHARE_LINK_MAX_LENGTH);
-  readonly nativeShare=()=>typeof this.document.defaultView?.navigator.share==='function';
 
   constructor(){
     effect(onCleanup=>{
@@ -158,14 +147,8 @@ export class ProfileExportPageComponent {
     });
   }
 
-  toggleSensitiveMetadata(event: Event): void {
-    this.includeSensitiveMetadata.set((event.target as HTMLInputElement).checked);
-    this.shareCode.set('');
-    this.copyStatus.set(null);
-  }
-
-  async copy(kind:'compact'|'legacy'|'link'):Promise<void>{
-    const text=kind==='link'?(this.linkAllowed()?this.shareUrl():''):kind==='compact'?this.shareCode():this.exportResult().code;
+  async copy(kind:'compact'|'link'):Promise<void>{
+    const text=kind==='link'?(this.linkAllowed()?this.shareUrl():''):this.shareCode();
     if(!text)return;
     try{
       const clipboard=this.document.defaultView?.navigator.clipboard;
@@ -175,16 +158,28 @@ export class ProfileExportPageComponent {
     }catch{this.copyStatus.set('export.clipboard.error');}
   }
   async shareLink():Promise<void>{
-    if(!this.linkAllowed())return;
-    try{await this.document.defaultView?.navigator.share({title:'DesireSync',url:this.shareUrl()});}
-    catch(error:unknown){if(!(error instanceof DOMException&&error.name==='AbortError'))this.copyStatus.set('share.error');}
+    const navigator=this.document.defaultView?.navigator;
+    if(!this.shareCode()||!navigator||this.sharing())return;
+    this.copyStatus.set(null);this.sharing.set(true);
+    try{
+      const file=new File([this.shareCode()],profileShareFilename(this.profile()?.metadata.alias),{type:'text/plain'});
+      const outcome=await tryNativeProfileShare(navigator,this.linkAllowed()?this.shareUrl():'',file);
+      if(outcome==='unavailable'){
+        // Clipboard permission may also depend on a fresh user gesture. Never report success unless it succeeds.
+        if(this.linkAllowed()&&navigator.clipboard){
+          try{await navigator.clipboard.writeText(this.shareUrl());this.copyStatus.set('share.fallbackCopied');return;}catch{/* explicit actions remain available */}
+        }
+        this.copyStatus.set('share.fallbackManual');
+      }
+    }catch{this.copyStatus.set('share.fallbackManual');}
+    finally{this.sharing.set(false);}
   }
   download():void{
     if(!this.shareCode())return;
     let url:string|undefined;
     try{
       url=URL.createObjectURL(new Blob([this.shareCode()],{type:'text/plain;charset=utf-8'}));
-      const link=this.document.createElement('a');link.href=url;link.download='desiresync-profile.txt';
+      const link=this.document.createElement('a');link.href=url;link.download=profileShareFilename(this.profile()?.metadata.alias);
       this.document.body.append(link);try{link.click();}finally{link.remove();}
     }catch{this.copyStatus.set('share.error');}
     finally{if(url){const value=url;this.document.defaultView?.setTimeout(()=>URL.revokeObjectURL(value),1000);}}
