@@ -26,7 +26,7 @@ function sectionHtml(section:ReportSection):string {
       +table.rows.map(row=>'<tr>'+row.map((cell,index)=>index===0?'<th scope="row">'+e(cell)+'</th>':'<td>'+e(cell)+'</td>').join('')+'</tr>').join('')
       +'</tbody></table>' : '')+(section.preferenceTable?.rows.length?preferenceTableHtml(section.preferenceTable):'')+'</section>';
 }
-/** The identical, escaped fragment powers the preview and the standalone file. */
+/** Escaped HTML preview of the same model consumed by the PDF renderer. */
 export function renderReportFragment(report:ReportDocument):string {
   return '<header class="report-masthead"><p class="report-brand">DESIRESYNC <span>◆</span></p><h1>'+e(report.title)
     +'</h1><p class="report-subtitle">'+e(report.subtitle)+'</p><p class="report-privacy">'+e(report.privacy)+'</p></header>'
@@ -71,16 +71,3 @@ export const REPORT_PAPER_CSS=`
 @media(min-width:650px){.ds-report-paper .report-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media print{.ds-report-paper{max-width:none;padding:0;border-radius:0;font:10.5pt/1.45 system-ui,sans-serif;background:white;color:#182234}.ds-report-paper h1{font-size:23pt}.ds-report-paper h2{font-size:13pt}.ds-report-paper .report-metrics{grid-template-columns:repeat(4,minmax(0,1fr));break-inside:avoid}.ds-report-paper thead{display:table-header-group}.ds-report-paper tr{break-inside:avoid}.ds-report-paper p{orphans:3;widows:3}.ds-report-paper table{font-size:9pt}}
 `;
-export function renderReportHtml(report:ReportDocument):string {
-  return '<!doctype html><html lang="'+report.locale+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-    +'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; base-uri \'none\'; form-action \'none\'">'
-    +'<title>'+e(report.title)+'</title><style>body{margin:0;padding:1rem;background:#efedf3}'+REPORT_PAPER_CSS
-    +'@page{size:A4;margin:16mm}@media print{body{padding:0;background:white}}</style></head><body><main class="ds-report-paper">'
-    +renderReportFragment(report)+'</main></body></html>';
-}
-
-/** Use only content disclosed in the document, never a hidden profile alias. */
-export function reportFilename(report:ReportDocument):string{
-  const safe=(report.title+' - '+report.subtitle).normalize('NFC').replace(/[<>:"/\\|?*\u0000-\u001f\u007f]/g,'-').trim().slice(0,100).replace(/[. ]+$/g,'');
-  return 'DesireSync - '+(safe||'Report')+'.html';
-}

@@ -1,4 +1,5 @@
-import { escapeReportText, renderReportFragment, renderReportHtml, reportFilename } from './report-html';
+import { escapeReportText, renderReportFragment } from './report-html';
+import { reportFilename } from './report-filename';
 import { DEFAULT_REPORT_OPTIONS, type ReportDocument } from './report-document';
 
 const report:ReportDocument={locale:'es',title:'Informe <script>alert(1)</script>',subtitle:'A & B',
@@ -13,22 +14,14 @@ describe('local report serialization',()=>{
     expect(fragment).toContain('&lt;b&gt;78%&lt;/b&gt;');
     expect(fragment).toContain('58%');
   });
-  it('uses the same fragment in the standalone file, without remote resources or scripts',()=>{
-    const html=renderReportHtml(report);
-    expect(html).toContain(renderReportFragment(report));
-    expect(html).toContain('Content-Security-Policy');
-    expect(html).toContain('default-src \'none\'');
-    expect(html).not.toContain('https://');
-    expect(html).not.toContain('<script');
-  });
   it('defaults to omission of aliases, detailed interests and differences',()=>{
     expect(DEFAULT_REPORT_OPTIONS).toEqual({aliases:false,details:false,differences:false});
   });
 });
 
 it('uses only disclosed document names in the sanitized download filename',()=>{
-  expect(reportFilename({...report,title:'Retrato personal',subtitle:'Perfil personal'})).toBe('DesireSync - Retrato personal - Perfil personal.html');
-  expect(reportFilename({...report,title:'Retrato personal',subtitle:'A/B:C'})).toBe('DesireSync - Retrato personal - A-B-C.html');
+  expect(reportFilename({...report,title:'Retrato personal',subtitle:'Perfil personal'})).toBe('DesireSync - Retrato personal - Perfil personal.pdf');
+  expect(reportFilename({...report,title:'Retrato personal',subtitle:'A/B:C'})).toBe('DesireSync - Retrato personal - A-B-C.pdf');
 });
 
 it('renders structured preference lines with escaped text and fixed semantic classes',()=>{
@@ -46,5 +39,4 @@ it('renders structured preference lines with escaped text and fixed semantic cla
   expect(fragment).toContain('&lt;site&gt;');
   expect(fragment).toContain('Name &lt;b&gt;');
   expect(fragment).not.toContain('<img');
-  expect(renderReportHtml(detailed)).toContain(fragment);
 });

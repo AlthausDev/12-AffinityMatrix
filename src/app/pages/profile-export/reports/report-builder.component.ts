@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal, ViewEncapsulation } from '@angular/core';
 import { buildPreferenceDistribution, buildRoleProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { CatalogueStore } from '../../../core/state/catalogue.store';
 import { ProfileStore } from '../../../core/state/profile.store';
@@ -15,7 +15,8 @@ import { PointerGlowDirective } from '../../../shared/ui/pointer-glow.directive'
 import { siteLabel } from '../../profile-comparison/comparison-direction-copy';
 import { buildPersonalReport, buildComparisonReport } from './report-projection';
 import { DEFAULT_REPORT_OPTIONS } from './report-document';
-import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml, reportFilename } from './report-html';
+import { REPORT_PAPER_CSS, renderReportFragment } from './report-html';
+import { reportFilename } from './report-filename';
 
 @Component({
   selector:'app-report-builder',
@@ -28,7 +29,7 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml, reportFilenam
       <p class="muted">{{ i18n.t('report.description') }}</p>
       @if (mode()==='comparison') {
         <label class="field"><span>{{ i18n.t('comparison.compareWith') }}</span>
-          <select [value]="partnerId()" (change)="choosePartner($event)">
+          <select [disabled]="downloading()" [value]="partnerId()" (change)="choosePartner($event)">
             <option value="">{{ i18n.t('report.selectPartner') }}</option>
             @for (partner of partners(); track partner.id) { <option [value]="partner.id">{{ partner.metadata.alias || i18n.t('common.untitledProfile') }}</option> }
           </select>
@@ -36,15 +37,15 @@ import { REPORT_PAPER_CSS, renderReportFragment, renderReportHtml, reportFilenam
         @if (!partners().length) { <p class="muted">{{ i18n.t('comparison.noSecond.description') }}</p> }
       }
       <div class="report-options-grid">
-        <label class="check-field export-glow" appPointerGlow><input type="checkbox" [checked]="options().aliases" (change)="toggle('aliases',$event)"/><span><strong>{{ i18n.t('report.aliases') }}</strong></span></label>
-        <label class="check-field export-glow" appPointerGlow><input type="checkbox" [checked]="options().details" (change)="toggle('details',$event)"/><span><strong>{{ i18n.t('report.details') }}</strong><small>{{ i18n.t(mode()==='personal'?'report.details.personal':'report.details.comparison') }}</small></span></label>
+        <label class="check-field export-glow" appPointerGlow><input type="checkbox" [disabled]="downloading()" [checked]="options().aliases" (change)="toggle('aliases',$event)"/><span><strong>{{ i18n.t('report.aliases') }}</strong></span></label>
+        <label class="check-field export-glow" appPointerGlow><input type="checkbox" [disabled]="downloading()" [checked]="options().details" (change)="toggle('details',$event)"/><span><strong>{{ i18n.t('report.details') }}</strong><small>{{ i18n.t(mode()==='personal'?'report.details.personal':'report.details.comparison') }}</small></span></label>
         @if (mode()==='comparison') {
-          <label class="check-field export-glow" appPointerGlow><input type="checkbox" [checked]="options().differences" (change)="toggle('differences',$event)"/><span><strong>{{ i18n.t('report.differences') }}</strong></span></label>
+          <label class="check-field export-glow" appPointerGlow><input type="checkbox" [disabled]="downloading()" [checked]="options().differences" (change)="toggle('differences',$event)"/><span><strong>{{ i18n.t('report.differences') }}</strong></span></label>
         }
       </div>
       <p class="report-local-note">{{ i18n.t('report.privacy') }}</p>
       <div class="form-actions report-actions">
-        <button type="button" class="button export-interactive export-glow" appPointerGlow [attr.data-feedback]="feedback()?'success':null" [disabled]="!report()" (click)="download()"><app-ui-icon [name]="feedback()?'check':'download'" />{{ i18n.t(feedback()?'share.downloadDone':'report.html') }}</button>
+        <button type="button" class="button export-interactive export-glow" appPointerGlow [attr.data-feedback]="downloading()?'pending':feedback()?'success':failure()?'error':null" [attr.aria-busy]="downloading()" [disabled]="!report()||downloading()" (click)="download()"><app-ui-icon [name]="feedback()?'check':'download'" />{{ i18n.t(downloading()?'report.pdfPreparing':feedback()?'share.downloadDone':'report.pdf') }}</button>
       </div>
       @if (failure()) { <p class="alert" role="alert">{{ i18n.t('report.error') }}</p> }
       <p class="report-feedback quiet" role="status" aria-live="polite">
@@ -100,6 +101,7 @@ export class ReportBuilderComponent {
   readonly options=signal(DEFAULT_REPORT_OPTIONS);
   readonly failure=signal(false);
   readonly feedback=signal<boolean>(false);
+  readonly downloading=signal(false);
   readonly previewOpen=signal(false);
   readonly partners=computed(()=>this.profiles.profiles().filter(p=>p.id!==this.profile().id));
   private readonly selected=computed(()=>this.partners().find(p=>p.id===this.partnerId()));
@@ -147,7 +149,8 @@ export class ReportBuilderComponent {
     },options);
   });
   readonly preview=computed(()=>{const report=this.report();return report?renderReportFragment(report):'';});
-  constructor(){void this.catalogue.initialize();}
+  private destroyed=false;
+  constructor(){inject(DestroyRef).onDestroy(()=>{this.destroyed=true;});void this.catalogue.initialize();}
   togglePreview():void { this.previewOpen.update(open=>!open); }
   choosePartner(event:Event):void {
     this.partnerId.set((event.target as HTMLSelectElement).value);
@@ -158,19 +161,23 @@ export class ReportBuilderComponent {
     this.options.update(options=>({...options,[key]:(event.target as HTMLInputElement).checked}));
     this.failure.set(false);this.feedback.set(false);
   }
-  download():void {
+  async download():Promise<void> {
     const report=this.report(),window=this.document.defaultView;
-    if(!report||!window)return;
-    this.failure.set(false);this.feedback.set(false);
+    if(!report||!window||this.downloading())return;
+    this.failure.set(false);this.feedback.set(false);this.downloading.set(true);
     let url:string|undefined;
     try{
-      url=URL.createObjectURL(new Blob([renderReportHtml(report)],{type:'text/html;charset=utf-8'}));
+      const {renderReportPdf}=await import('./report-pdf');
+      const bytes=await renderReportPdf(report);
+      // Do not download stale content if the user left or changed the report while generating.
+      if(this.report()!==report||this.destroyed)return;
+      url=URL.createObjectURL(new Blob([bytes],{type:'application/pdf'}));
       const link=this.document.createElement('a');
       link.href=url;link.download=reportFilename(report);
       this.document.body.append(link);
       try{link.click();}finally{link.remove();}
       this.feedback.set(true);
     }catch{this.failure.set(true);}
-    finally{if(url){const value=url;window.setTimeout(()=>URL.revokeObjectURL(value),1000);}}
+    finally{this.downloading.set(false);if(url){const value=url;window.setTimeout(()=>URL.revokeObjectURL(value),1000);}}
   }
 }
