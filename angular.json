@@ -99,6 +99,11 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": {
+            "prebundle": {
+              "exclude": ["pdfmake"]
+            }
+          },
           "configurations": {
             "production": {
               "buildTarget": "affinity-matrix:build:production"
