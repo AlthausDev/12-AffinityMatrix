@@ -120,12 +120,39 @@ describe('application routes', () => {
     expect(fixture.nativeElement.querySelector('.report-options.export-glow-panel')).not.toBeNull();
     expect(fixture.nativeElement.querySelectorAll('.report-actions button.export-glow')).toHaveLength(1);
     expect(paper!.classList.contains('export-glow')).toBe(false);
-    expect(paper!.textContent).not.toContain('Private alias fixture');
+    expect(paper!.textContent).toContain('Private alias fixture');
+    expect(fixture.nativeElement.querySelectorAll('.report-options input[type=checkbox]')).toHaveLength(1);
     expect(fixture.nativeElement.querySelector('#profile-export-code')).toBeNull();
     (fixture.nativeElement.querySelector('[data-mode="code"]') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('#profile-export-code')).not.toBeNull();
   });
+  it('requires a temporary report name for an unnamed profile without writing to storage',async()=>{
+    const store=TestBed.inject(ProfileStore);
+    await store.initialize();
+    const profile=await store.create({});
+    const fixture=TestBed.createComponent(AppComponent);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl(`/profiles/${profile!.id}/export`);
+    await fixture.whenStable();
+    const root:HTMLElement=fixture.nativeElement;
+    root.querySelector<HTMLButtonElement>('[data-mode="personal"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const field=root.querySelector<HTMLInputElement>('.report-options input[type=text]')!;
+    const save=root.querySelector<HTMLButtonElement>('.report-actions button')!;
+    expect(save.disabled).toBe(true);
+    field.value='  Alba  ';
+    field.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(save.disabled).toBe(false);
+    root.querySelector<HTMLButtonElement>('.report-preview-label')!.click();
+    fixture.detectChanges();
+    expect(root.querySelector('.report-subtitle')?.textContent).toBe('Alba');
+    expect(store.findById(profile!.id)?.metadata.alias).toBeUndefined();
+  });
+
   it('opens a shared root fragment as an import preview, without adding another profile',async()=>{
     const store=TestBed.inject(ProfileStore);
     await store.initialize();

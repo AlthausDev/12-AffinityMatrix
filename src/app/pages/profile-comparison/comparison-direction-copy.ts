@@ -1,3 +1,4 @@
+import type { ComparisonDifference, DiscoveryPractice } from '../../../application/comparison/comparison-discovery';
 import type { ComparisonDirection, ComparisonMatchContext } from '../../../application/comparison/comparison-directions';
 import type { TranslationKey, TranslationService } from '../../i18n/translation.service';
 
@@ -73,4 +74,21 @@ export function groupDirections(contexts: readonly ComparisonMatchContext[], dir
 export function siteLabel(i18n: TranslationService, site: NonNullable<ComparisonMatchContext['targetSite']>): string {
   const key: TranslationKey = `questionnaireRole.targetSite.${site === 'external-genitals' ? 'externalGenitals' : site}`;
   return i18n.t(key);
+}
+
+export function differenceCopy(i18n: TranslationService, row: ComparisonDifference, left: string, right: string): string {
+  if (row.kind !== 'boundary') {
+    if (row.kind === 'both-uninterested') return i18n.t('comparison.differences.both');
+    if (row.greaterInterest === 'left' || row.greaterInterest === 'right') return i18n.t('comparison.differences.greater',{profile: comparisonAlias(i18n,left,right,row.greaterInterest)});
+    return i18n.t(row.greaterInterest === 'mixed' ? 'comparison.differences.mixed' : 'comparison.differences.equal');
+  }
+  if (row.boundarySide === 'both') return i18n.t('comparison.differences.boundaryBoth');
+  if (!row.boundarySide) return i18n.t('comparison.differences.boundary');
+  return i18n.t('comparison.differences.boundaryProfile',{profile:comparisonAlias(i18n,left,right,row.boundarySide)});
+}
+
+export function curiosityCopy(i18n: TranslationService, row: DiscoveryPractice, left: string, right: string): string {
+  if (row.bothCurious) return i18n.t('comparison.discovery.both');
+  if (row.curiousSide === 'both') return i18n.t('comparison.discovery.bothDifferent');
+  return i18n.t('comparison.discovery.curiousProfile',{profile:comparisonAlias(i18n,left,right,row.curiousSide)});
 }

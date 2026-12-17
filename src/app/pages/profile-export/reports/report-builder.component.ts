@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, signal, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, input, linkedSignal, signal, ViewEncapsulation } from '@angular/core';
 import { buildPreferenceDistribution, buildRoleProfile } from '../../../../application/profile/analysis/profile-analysis';
 import { CatalogueStore } from '../../../core/state/catalogue.store';
 import { ProfileStore } from '../../../core/state/profile.store';
@@ -13,7 +13,8 @@ import { EXPORT_INTERACTION_STYLES } from '../export-interaction.styles';
 import { UiIconComponent } from '../../../shared/ui/ui-icon.component';
 import { PointerGlowDirective } from '../../../shared/ui/pointer-glow.directive';
 import { siteLabel } from '../../profile-comparison/comparison-direction-copy';
-import { buildPersonalReport, buildComparisonReport } from './report-projection';
+import { buildPersonalReport } from './report-projection';
+import { buildComparisonReport } from './comparison-report';
 import { DEFAULT_REPORT_OPTIONS } from './report-document';
 import { REPORT_PAPER_CSS, renderReportFragment } from './report-html';
 import { reportFilename } from './report-filename';
@@ -26,19 +27,31 @@ import { reportFilename } from './report-filename';
   template:`
     <section class="panel report-options export-glow export-glow-panel" appPointerGlow>
       <h2>{{ i18n.t(mode()==='personal'?'report.personal.title':'report.comparison.title') }}</h2>
-      <p class="muted">{{ i18n.t('report.description') }}</p>
+      @if (profile().metadata.alias?.trim(); as alias) {
+        <p class="report-owner">{{ alias }}</p>
+      } @else {
+        <label class="field"><span>{{ i18n.t('report.ownerName') }}</span>
+          <input #owner type="text" required maxlength="80" autocomplete="off" [disabled]="downloading()"
+            [value]="ownerName()" (input)="ownerName.set(owner.value); resetFeedback()" />
+        </label>
+      }
       @if (mode()==='comparison') {
         <label class="field"><span>{{ i18n.t('comparison.compareWith') }}</span>
           <select [disabled]="downloading()" [value]="partnerId()" (change)="choosePartner($event)">
             <option value="">{{ i18n.t('report.selectPartner') }}</option>
-            @for (partner of partners(); track partner.id) { <option [value]="partner.id">{{ partner.metadata.alias || i18n.t('common.untitledProfile') }}</option> }
+            @for (partner of partners(); track partner.id) { <option [value]="partner.id">{{ partner.metadata.alias?.trim() || i18n.t('common.untitledProfile') }}</option> }
           </select>
         </label>
+        @if (selected() && !selected()?.metadata.alias?.trim()) {
+          <label class="field"><span>{{ i18n.t('report.partnerName') }}</span>
+            <input #other type="text" required maxlength="80" autocomplete="off" [disabled]="downloading()"
+              [value]="partnerName()" (input)="partnerName.set(other.value); resetFeedback()" />
+          </label>
+        }
         @if (!partners().length) { <p class="muted">{{ i18n.t('comparison.noSecond.description') }}</p> }
       }
       <div class="report-options-grid">
-        <label class="check-field export-glow" appPointerGlow><input type="checkbox" [disabled]="downloading()" [checked]="options().aliases" (change)="toggle('aliases',$event)"/><span><strong>{{ i18n.t('report.aliases') }}</strong></span></label>
-        <label class="check-field export-glow" appPointerGlow><input type="checkbox" [disabled]="downloading()" [checked]="options().details" (change)="toggle('details',$event)"/><span><strong>{{ i18n.t('report.details') }}</strong><small>{{ i18n.t(mode()==='personal'?'report.details.personal':'report.details.comparison') }}</small></span></label>
+        <label class="check-field export-glow" appPointerGlow><input type="checkbox" [disabled]="downloading()" [checked]="options().details" (change)="toggle('details',$event)"/><span><strong>{{ i18n.t(mode()==='personal'?'report.details':'report.matches') }}</strong><small>{{ i18n.t(mode()==='personal'?'report.details.personal':'report.details.comparison') }}</small></span></label>
         @if (mode()==='comparison') {
           <label class="check-field export-glow" appPointerGlow><input type="checkbox" [disabled]="downloading()" [checked]="options().differences" (change)="toggle('differences',$event)"/><span><strong>{{ i18n.t('report.differences') }}</strong></span></label>
         }
@@ -66,9 +79,11 @@ import { reportFilename } from './report-filename';
       </section>
     }
   `,
+  styleUrl:'./report-comparison.css',
   styles:[REPORT_PAPER_CSS,EXPORT_INTERACTION_STYLES,`
     app-report-builder{display:grid;gap:1rem;min-width:0}
     app-report-builder .report-options{display:grid;gap:1rem}
+    app-report-builder .report-owner{font-weight:650;color:#d4beff;overflow-wrap:anywhere}
     app-report-builder .report-options-grid{display:grid;gap:.6rem}
     app-report-builder .report-local-note{border-inline-start:2px solid #ba9aff;padding-inline-start:.75rem;color:var(--text-secondary);font-size:.88rem;margin:0}
     app-report-builder .report-actions{display:flex;flex-wrap:wrap;gap:.6rem}
@@ -104,7 +119,10 @@ export class ReportBuilderComponent {
   readonly downloading=signal(false);
   readonly previewOpen=signal(false);
   readonly partners=computed(()=>this.profiles.profiles().filter(p=>p.id!==this.profile().id));
-  private readonly selected=computed(()=>this.partners().find(p=>p.id===this.partnerId()));
+  readonly selected=computed(()=>this.partners().find(p=>p.id===this.partnerId()));
+  // Temporary report names stay local and expire when the corresponding profile changes.
+  readonly ownerName=linkedSignal({source:()=>this.profile().id,computation:()=>''});
+  readonly partnerName=linkedSignal({source:()=>this.selected()?.id,computation:()=>''});
   private readonly context={
     i18n:this.i18n,
     category:(id:string)=>{const entry=this.catalogue.snapshot()?.catalogue.categories.find(c=>c.id===id);return entry?this.text.categoryLabel(entry):id;},
@@ -126,10 +144,13 @@ export class ReportBuilderComponent {
     const snapshot=this.catalogue.snapshot();
     if(!snapshot)return undefined;
     const profile=this.profile(),options=this.options();
+    const alias=profile.metadata.alias?.trim()||this.ownerName().trim();
+    if(!alias)return undefined;
     if(this.mode()==='comparison'){
       const partner=this.selected(),result=this.comparisonResult();
-      if(!partner||!result)return undefined;
-      return buildComparisonReport(this.context,result,[profile.metadata.alias??'',partner.metadata.alias??''],options);
+      const other=partner?.metadata.alias?.trim()||this.partnerName().trim();
+      if(!partner||!result||!other)return undefined;
+      return buildComparisonReport(this.context,result,[alias,other],options);
     }
     const data=this.personalData();
     if(!data)return undefined;
@@ -145,26 +166,27 @@ export class ReportBuilderComponent {
             ...(scope?.targetSite?{site:siteLabel(this.i18n,scope.targetSite)}:{})};
         }))) : [];
     return buildPersonalReport(this.context,{
-      alias:profile.metadata.alias??'',...data,detailRows,
+      alias,...data,detailRows,
     },options);
   });
   readonly preview=computed(()=>{const report=this.report();return report?renderReportFragment(report):'';});
   private destroyed=false;
   constructor(){inject(DestroyRef).onDestroy(()=>{this.destroyed=true;});void this.catalogue.initialize();}
+  resetFeedback():void { this.failure.set(false);this.feedback.set(false); }
   togglePreview():void { this.previewOpen.update(open=>!open); }
   choosePartner(event:Event):void {
     this.partnerId.set((event.target as HTMLSelectElement).value);
     this.options.set(DEFAULT_REPORT_OPTIONS);
-    this.failure.set(false);this.feedback.set(false);
+    this.resetFeedback();
   }
   toggle(key:keyof typeof DEFAULT_REPORT_OPTIONS,event:Event):void {
     this.options.update(options=>({...options,[key]:(event.target as HTMLInputElement).checked}));
-    this.failure.set(false);this.feedback.set(false);
+    this.resetFeedback();
   }
   async download():Promise<void> {
     const report=this.report(),window=this.document.defaultView;
     if(!report||!window||this.downloading())return;
-    this.failure.set(false);this.feedback.set(false);this.downloading.set(true);
+    this.resetFeedback();this.downloading.set(true);
     let url:string|undefined;
     try{
       const {renderReportPdf}=await import('./report-pdf');

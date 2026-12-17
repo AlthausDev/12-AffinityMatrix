@@ -1,3 +1,4 @@
+import { comparisonDistribution } from './comparison-distribution';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { ComparisonOverview } from '../../../application/comparison/comparison-overview';
 import { DOCUMENT } from '@angular/common';
@@ -129,13 +130,8 @@ export class ComparisonChartsComponent {
     target.scrollIntoView({behavior:reduced?'instant':'smooth',block:'center'});
   }
   readonly distribution = computed(() => {
-    const result = this.result();
-    return [
-      {key:'comparison.chart.common', color:'#63dfa2', count:result.commonGroundCount-result.discussionCount},
-      {key:'comparison.chart.discuss', color:'#ebc479', count:result.discussionCount},
-      {key:'comparison.chart.unshared', color:'#a5afc6', count:result.answeredInteractionCount-result.commonGroundCount-result.boundaryCount},
-      {key:'comparison.chart.boundaries', color:'#f18bb5', count:result.boundaryCount},
-    ] as const;
+    const colors = { common:'#63dfa2', discuss:'#ebc479', unshared:'#a5afc6', boundaries:'#f18bb5' };
+    return comparisonDistribution(this.result()).map(row=>({...row,color:colors[row.kind]}));
   });
   readonly donut = computed(() => {
     const total = this.result().answeredInteractionCount;

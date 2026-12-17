@@ -2,7 +2,7 @@ import type { ReportDocument } from './report-document';
 import { buildReportPdfDefinition } from './report-pdf-layout';
 import { renderReportPdf } from './report-pdf';
 
-const report:ReportDocument={locale:'es',title:'Retrato personal',subtitle:'Perfil personal',privacy:'Documento privado',
+const report:ReportDocument={locale:'es',title:'Retrato personal',names:['Perfil personal'],privacy:'Documento privado',
   footer:'DesireSync · Lectura orientativa',metrics:[{label:'Respuestas',value:'707'}],sections:[
     {title:'Resumen',paragraphs:['Preferencias y orientación.'],table:{columns:['Categoría','Valor'],rows:[['Afecto e intimidad','78%']]}},
     {title:'Preferencias',preferenceTable:{columns:['Práctica','Contextos'],rows:Array.from({length:80},(_,i)=>({

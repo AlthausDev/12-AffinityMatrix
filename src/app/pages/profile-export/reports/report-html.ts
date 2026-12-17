@@ -1,4 +1,4 @@
-import type { ReportDocument, ReportSection, ReportPreferenceTable, ReportPreferenceLine } from './report-document';
+import type { ReportMatchTable, ReportSegment, ReportDocument, ReportSection, ReportPreferenceTable, ReportPreferenceLine } from './report-document';
 
 const HTML_ENTITIES:Readonly<Record<string,string>>={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 export function escapeReportText(value:string):string {
@@ -18,18 +18,44 @@ function preferenceTableHtml(table:ReportPreferenceTable):string {
       +'</span><span class="report-practice-category">'+e(row.category)+'</span></th><td><ul class="report-preference-lines">'
       +row.entries.map(preferenceLine).join('')+'</ul></td></tr>').join('')+'</tbody></table>';
 }
+function distributionHtml(rows:readonly ReportSegment[]):string {
+  const segments=rows.filter(row=>row.count>0).map(row=>
+    '<td class="report-part-'+row.kind+'" width="'+row.share+'%"></td>').join('');
+  const key=rows.map(row=>'<li class="report-part-'+row.kind+'"><span>'+e(row.label)+'</span>'
+    +'<strong>'+row.count+'</strong> <span>'+Math.round(row.share)+'%</span></li>').join('');
+  return '<table class="report-stripe" aria-hidden="true"><tbody><tr>'+segments+'</tr></tbody></table>'
+    +'<ul class="report-legend">'+key+'</ul>';
+}
+
+function matchTableHtml(table:ReportMatchTable):string {
+  const header=table.columns.map(c=>'<th scope="col">'+e(c)+'</th>').join('');
+  const rows=table.rows.map(row=>{
+    const directions=row.directions.map(text=>'<span class="report-direction">'+e(text)+'</span>').join('');
+    const notes=row.notes.map(text=>'<span class="report-qualifier">'+e(text)+'</span>').join('');
+    const intensity=row.intensity===undefined?'':'<td class="report-intensity">'+row.intensity+'%</td>';
+    return '<tr><th scope="row">'+e(row.practice)+'<span class="report-practice-category">'+e(row.category)+'</span></th>'
+      +'<td>'+directions+notes+'</td>'+intensity+'</tr>';
+  }).join('');
+  return '<table class="report-matches"><thead><tr>'+header+'</tr></thead><tbody>'+rows+'</tbody></table>';
+}
+
 function sectionHtml(section:ReportSection):string {
   const paragraphs=(section.paragraphs??[]).map(p=>'<p>'+e(p)+'</p>').join('');
   const table=section.table;
-  return '<section><h2>'+e(section.title)+'</h2>'+paragraphs+(table?.rows.length
-    ? '<table><thead><tr>'+table.columns.map(c=>'<th scope="col">'+e(c)+'</th>').join('')+'</tr></thead><tbody>'
-      +table.rows.map(row=>'<tr>'+row.map((cell,index)=>index===0?'<th scope="row">'+e(cell)+'</th>':'<td>'+e(cell)+'</td>').join('')+'</tr>').join('')
-      +'</tbody></table>' : '')+(section.preferenceTable?.rows.length?preferenceTableHtml(section.preferenceTable):'')+'</section>';
+  const tableClass=table?.variant==='categories'?' class="report-categories"':'';
+  return '<section><h2>'+e(section.title)+'</h2>'+paragraphs
+    +(section.distribution?.length?distributionHtml(section.distribution):'')
+    +(table?.rows.length?'<table'+tableClass+'><thead><tr>'+table.columns.map(c=>'<th scope="col">'+e(c)+'</th>').join('')+'</tr></thead><tbody>'
+      +table.rows.map(row=>'<tr>'+row.map((cell,index)=>index===0?'<th scope="row">'+e(cell)+'</th>':'<td>'
+        +(table.variant==='categories'?'<span class="report-mobile-label">'+e(table.columns[index]??'')+'</span>':'')+e(cell)+'</td>').join('')+'</tr>').join('')
+      +'</tbody></table>':'')
+    +(section.matches?.rows.length?matchTableHtml(section.matches):'')
+    +(section.preferenceTable?.rows.length?preferenceTableHtml(section.preferenceTable):'')+'</section>';
 }
 /** Escaped HTML preview of the same model consumed by the PDF renderer. */
 export function renderReportFragment(report:ReportDocument):string {
   return '<header class="report-masthead"><p class="report-brand">DESIRESYNC <span>◆</span></p><h1>'+e(report.title)
-    +'</h1><p class="report-subtitle">'+e(report.subtitle)+'</p><p class="report-privacy">'+e(report.privacy)+'</p></header>'
+    +'</h1><p class="report-subtitle">'+e(report.names.join(' · '))+'</p><p class="report-privacy">'+e(report.privacy)+'</p></header>'
     +'<div class="report-metrics">'+report.metrics.map(m=>'<div><strong>'+e(m.value)+'</strong><span>'+e(m.label)+'</span></div>').join('')+'</div>'
     +report.sections.map(sectionHtml).join('')+'<footer>'+e(report.footer)+'</footer>';
 }

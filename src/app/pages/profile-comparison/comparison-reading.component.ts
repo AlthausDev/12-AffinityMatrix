@@ -6,7 +6,7 @@ import { CatalogueStore } from '../../core/state/catalogue.store';
 import { CatalogueTextService } from '../../i18n/catalogue/catalogue-text.service';
 import { TranslationService } from '../../i18n/translation.service';
 import { discoveryEditorial } from './comparison-editorial-copy';
-import { comparisonAlias } from './comparison-direction-copy';
+import { curiosityCopy, differenceCopy } from './comparison-direction-copy';
 import { ComparisonDirectionLabelComponent } from './comparison-direction-label.component';
 import type { ComparisonDifference, DiscoveryPractice } from '../../../application/comparison/comparison-discovery';
 
@@ -116,20 +116,10 @@ export class ComparisonReadingComponent {
       .filter(group => group.rows.length > 0);
   });
   differenceLabel(row: ComparisonDifference): string {
-    if (row.kind !== 'boundary') {
-      if (row.kind === 'both-uninterested') return this.i18n.t('comparison.differences.both');
-      if (row.greaterInterest === 'left' || row.greaterInterest === 'right') return this.i18n.t('comparison.differences.greater',{profile: this.alias(row.greaterInterest)});
-      return this.i18n.t(row.greaterInterest === 'mixed' ? 'comparison.differences.mixed' : 'comparison.differences.equal');
-    }
-    if (row.boundarySide === 'both') return this.i18n.t('comparison.differences.boundaryBoth');
-    if (!row.boundarySide) return this.i18n.t('comparison.differences.boundary');
-    return this.i18n.t('comparison.differences.boundaryProfile',{profile:this.alias(row.boundarySide)});
+    return differenceCopy(this.i18n,row,this.leftAlias(),this.rightAlias());
   }
-  private alias(side:'left'|'right'):string { return comparisonAlias(this.i18n,this.leftAlias(),this.rightAlias(),side); }
-  curiosityLabel(row:DiscoveryPractice):string {
-    if (row.bothCurious) return this.i18n.t('comparison.discovery.both');
-    if (row.curiousSide === 'both') return this.i18n.t('comparison.discovery.bothDifferent');
-    return this.i18n.t('comparison.discovery.curiousProfile',{profile:this.alias(row.curiousSide)});
+  curiosityLabel(row: DiscoveryPractice): string {
+    return curiosityCopy(this.i18n,row,this.leftAlias(),this.rightAlias());
   }
   discoveryReading(categoryId:string, practiceId:string, both:boolean):string {
     return discoveryEditorial(categoryId, practiceId, both, this.i18n.locale()==='es');
