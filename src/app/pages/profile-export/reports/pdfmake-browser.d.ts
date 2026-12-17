@@ -2,6 +2,7 @@
 declare module 'pdfmake/build/pdfmake' {
   const pdfMake:{
     addVirtualFileSystem(fonts:Record<string,string>):void;
+    addFonts(fonts:Record<string,{normal:string}>):void;
     createPdf(definition:import('./report-pdf-layout').PdfDefinition):{getBuffer():Promise<Uint8Array>};
   };
   export default pdfMake;

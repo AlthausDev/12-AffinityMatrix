@@ -1,12 +1,14 @@
 import type { ReportDocument } from './report-document';
 import { buildReportPdfDefinition } from './report-pdf-layout';
+import { REPORT_SYMBOLS_TTF } from './report-symbols';
 
 async function loadPdfEngine(){
   const [{default:engine},{default:fonts}]=await Promise.all([
     import('pdfmake/build/pdfmake'),
     import('pdfmake/build/vfs_fonts'),
   ]);
-  engine.addVirtualFileSystem(fonts);
+  engine.addVirtualFileSystem({...fonts,'DSRelations.ttf':REPORT_SYMBOLS_TTF});
+  engine.addFonts({DSRelations:{normal:'DSRelations.ttf'}});
   return engine;
 }
 

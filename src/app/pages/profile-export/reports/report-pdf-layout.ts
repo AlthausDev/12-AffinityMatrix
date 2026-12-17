@@ -3,6 +3,7 @@ import type { ReportMatchTable, ReportSegment, ReportDocument, ReportPreferenceL
 type Margin=readonly [number,number,number,number];
 interface PdfText {
   readonly text:string|readonly PdfText[];
+  readonly font?:'DSRelations';
   readonly color?:string;
   readonly background?:string;
   readonly bold?:boolean;
@@ -42,7 +43,15 @@ export interface PdfDefinition {
 
 const ink='#23324a',muted='#596579',violet='#694785';
 const heading=(text:string):PdfText=>({text,headlineLevel:2,color:violet,bold:true,fontSize:13,margin:[0,14,0,6]});
-const paragraph=(text:string):PdfText=>({text,margin:[0,0,0,5]});
+/** Switch typeface only for the symbols. Keep names and site labels in Roboto. */
+function withSymbols(text:string):PdfText['text']{
+  const parts=text.split(/([→↔∥])/u);
+  if(parts.length===1)return text;
+  return parts.map((part,index):PdfText=>index%2
+    ? {text:part,font:'DSRelations',bold:false,color:violet,fontSize:10.5}
+    : {text:part}).filter(run=>run.text!=='');
+}
+const paragraph=(text:string):PdfText=>({text:withSymbols(text),margin:[0,0,0,5]});
 const headerCell=(text:string):PdfText=>({text,bold:true,color:'#543973',fillColor:'#eee9f4',fontSize:9});
 function grid(columns:readonly string[],rows:readonly (readonly PdfNode[])[],widths:readonly (string|number)[],keepRows=false):PdfTable{
   return {table:{headerRows:1,keepWithHeaderRows:1,dontBreakRows:keepRows,widths,body:[columns.map(headerCell),...rows]},layout:'lightHorizontalLines',margin:[0,3,0,8]};
@@ -97,7 +106,7 @@ function matchTable(table:ReportMatchTable):PdfTable{
     const practice:PdfStack={stack:[{text:row.practice,bold:true,fontSize:9.5},
       {text:row.category,fontSize:8.4,color:muted,margin:[0,1,0,0]}],margin:[0,3,0,3]};
     const context:PdfStack={stack:[
-      ...row.directions.map((text):PdfText=>({text,fontSize:9.2,bold:true,margin:[0,0,0,1]})),
+      ...row.directions.map((text):PdfText=>({text:withSymbols(text),fontSize:9.2,bold:true,margin:[0,0,0,1]})),
       ...row.notes.map((text):PdfText=>({text,fontSize:8.8,color:'#633f85',background:'#f1ebf8',margin:[0,1,0,1]})),
     ],margin:[0,3,0,3]};
     if(row.intensity===undefined)return [practice,context];

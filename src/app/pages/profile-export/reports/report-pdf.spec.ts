@@ -33,4 +33,16 @@ describe('PDF report generation',()=>{
     expect(decoded.match(/\/Type\s*\/Page\b/g)!.length).toBeGreaterThan(1);
     expect(decoded).not.toContain('/OpenAction');
   },30000);
+  it('embeds the local direction glyphs in a comparison PDF',async()=>{
+    const comparison:ReportDocument={...report,names:['Luna','Orión'],sections:[{
+      title:'Afinidades',matches:{columns:['Práctica','Roles'],rows:[{
+        practice:'Ejemplo',category:'Categoría',directions:['Luna → Orión','Luna ↔ Orión · Boca','∥ Por separado'],notes:[],
+      }]},
+    }]};
+    const definition=JSON.stringify(buildReportPdfDefinition(comparison));
+    for(const symbol of ['→','↔','∥'])expect(definition).toContain('"text":"'+symbol+'","font":"DSRelations"');
+    const decoded=new TextDecoder().decode(await renderReportPdf(comparison));
+    expect(decoded).toContain('+DSRelations-Regular');
+    expect(decoded).toContain('%%EOF');
+  },30000);
 });

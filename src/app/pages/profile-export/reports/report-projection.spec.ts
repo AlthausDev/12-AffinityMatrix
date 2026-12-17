@@ -41,7 +41,7 @@ describe('report disclosure projection',()=>{
   it('only includes explicitly selected detail and preserves direction and partial matches',()=>{
     const report=buildComparisonReport(context,result,['Private A','Private B'],{details:true,differences:false});
     const html=renderReportFragment(report);
-    expect(html).toContain('De Private B a Private A');
+    expect(html).toContain('Private B → Private A');
     expect(html).toContain('named-match');
     expect(html).toContain('named-curiosity');
     expect(html).toContain('Afinidad parcial');
@@ -56,7 +56,7 @@ describe('report disclosure projection',()=>{
   it('distinguishes identical aliases and escapes both directions and qualifiers',()=>{
     const report=buildComparisonReport(context,result,[' <Ada> ','<Ada>'],{details:true,differences:true});
     const html=renderReportFragment(report);
-    expect(html).toContain('De &lt;Ada&gt; (Segundo perfil) a &lt;Ada&gt; (Primer perfil)');
+    expect(html).toContain('&lt;Ada&gt; (Segundo perfil) → &lt;Ada&gt; (Primer perfil)');
     expect(html).toContain('Límite de &lt;Ada&gt; (Primer perfil)');
     expect(html).not.toContain('<Ada>');
     expect(report.names).toEqual(['<Ada> (Primer perfil)','<Ada> (Segundo perfil)']);
@@ -81,11 +81,11 @@ describe('report disclosure projection',()=>{
       ['Elena','Adrian'],{details:true,differences:false});
     const first=report.sections.find(section=>section.matches)?.matches?.rows[0];
     expect(first?.directions).toHaveLength(2);
-    expect(first?.directions[0]).toContain('From Elena to Adrian');
-    expect(first?.directions[1]).toContain('From Adrian to Elena');
+    expect(first?.directions[0]).toContain('Elena → Adrian');
+    expect(first?.directions[1]).toContain('Adrian → Elena');
     expect(first?.notes).toContain(context.i18n.t('comparison.affinity.partial'));
     expect(first?.intensity).toBe(78);
-    expect(renderReportFragment(report)).not.toContain('Both ways');
+    expect(first?.directions.join(' ')).not.toContain('↔');
   });
   it('counts shared physical interests separately from shared practices and intensity',()=>{
     const physical={...result.categoryMap[0]!,categoryId:'body-fetishes',sharedPracticeCount:0,intensity:null};
@@ -102,12 +102,23 @@ describe('report disclosure projection',()=>{
     ] as const};
     const report=buildComparisonReport(context,{...result,practiceAffinity:{practices:[practice],physicalInterestCount:0}},
       ['Elena','Adrián'],{details:true,differences:true});
-    for(const text of [renderReportFragment(report),JSON.stringify(buildReportPdfDefinition(report))]){
-      expect(text).toContain('En ambos sentidos · '+context.i18n.t('questionnaireRole.targetSite.body'));
-      expect(text).toContain('De Adrián a Elena');
-      expect(text).toContain('Límite de Elena');
-      expect(text).not.toMatch(/[→↔]/);
-    }
+    const html=renderReportFragment(report);
+    expect(html).toContain('Elena ↔ Adrián · '+context.i18n.t('questionnaireRole.targetSite.body'));
+    expect(html).toContain('Adrián → Elena');
+    expect(html).toContain('Límite de Elena');
+    const pdf=JSON.stringify(buildReportPdfDefinition(report));
+    expect(pdf).toContain('Límite de Elena');
+    expect(pdf).toContain('Adrián · '+context.i18n.t('questionnaireRole.targetSite.body'));
+    expect(pdf).toContain('"font":"DSRelations"');
+  });
+  it('preserves mutual and parallel contexts without inventing a direction for complementary roles',()=>{
+    const match={...result.practiceAffinity.practices[0]!,matchContexts:[
+      {direction:'parallel'},{direction:'mutual'},{direction:'complementary'},
+    ] as const};
+    const report=buildComparisonReport(context,{...result,practiceAffinity:{practices:[match],physicalInterestCount:0}},
+      ['Elena','Adrián'],{details:true,differences:false});
+    expect(report.sections.find(section=>section.matches)?.matches?.rows[0]?.directions)
+      .toEqual(['↔ Mutuo','∥ Por separado','Roles complementarios']);
   });
   it('omits empty charts and distinguishes missing data from boundary-only results',()=>{
     const empty={...result,answeredInteractionCount:0,scoredInteractionCount:0,scoredPracticeCount:0,
@@ -177,15 +188,23 @@ describe('compact document selection',()=>{
     expect(html).toContain('report-sex-male">Hombre');
     expect(html).not.toContain('Excluded context');
   });
-  it('bounds named comparison details while preserving full counts and excludes mutual disinterest',()=>{
+  it('keeps every practice and its original order in each enabled section, excluding mutual disinterest',()=>{
     const affinities=Array.from({length:100},(_,i)=>({...result.practiceAffinity.practices[0]!,practiceId:'match'+i,categoryId:'category'+i%5}));
-    const differences=[...result.discovery.differences,{practiceId:'mutual-disinterest',categoryId:'category',kind:'both-uninterested' as const,interactionCount:1}];
+    const opportunities=Array.from({length:50},(_,i)=>({...result.discovery.opportunities[0]!,practiceId:'curiosity'+i}));
+    const limits=Array.from({length:45},(_,i)=>({...result.discovery.differences[0]!,practiceId:'limit'+i}));
+    const interests=Array.from({length:40},(_,i)=>({practiceId:'difference'+i,categoryId:'category',kind:'different-interest' as const,interactionCount:1}));
+    const differences=[...limits,...interests,{practiceId:'mutual-disinterest',categoryId:'category',kind:'both-uninterested' as const,interactionCount:1}];
     const report=buildComparisonReport(context,{...result,practiceAffinity:{...result.practiceAffinity,practices:affinities},
-      discovery:{...result.discovery,differences}},['A','B'],{details:true,differences:true});
-    const section=report.sections.find(row=>row.matches?.rows.length===24)!;
-    expect(section.matches!.rows).toHaveLength(24);
-    expect(report.metrics.some(metric=>metric.value==='100')).toBe(true);
-    expect(renderReportFragment(report)).not.toContain('mutual-disinterest');
-    expect(renderReportFragment(report)).toContain('Selección de 24 de 100');
+      discovery:{...result.discovery,opportunities,opportunityCount:opportunities.length,differences}},['A','B'],{details:true,differences:true});
+    const tables=report.sections.flatMap(section=>section.matches?[section.matches]:[]);
+    expect(tables.map(table=>table.rows.map(row=>row.practice))).toEqual(
+      [affinities,opportunities,interests,limits].map(group=>group.map(row=>row.practiceId)));
+    const html=renderReportFragment(report);
+    const pdf=JSON.stringify(buildReportPdfDefinition(report));
+    for(const output of [html,pdf]){
+      expect(output).not.toContain('mutual-disinterest');
+      expect(output).not.toContain('Selección de');
+      for(const last of ['match99','curiosity49','difference39','limit44'])expect(output).toContain(last);
+    }
   });
 });

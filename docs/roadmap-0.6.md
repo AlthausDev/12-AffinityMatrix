@@ -69,3 +69,9 @@ Both report modes now download a real A4 PDF, not HTML or a print dialog. pdfmak
 Both the preview and the PDF now identify each profile by its name or alias. The filename includes both names for comparisons, with a separate length allowance per name. For unnamed profiles, the report form requires a temporary label without writing it to profile storage. Identical names are distinguished by profile order. Named interests and differences remain separate, opt-in selections that reset when changing the second profile.
 
 The comparison starts with a short reading based on shared practices, then shows a response distribution derived from the same groups as the comparison screen. Counts and percentages refer to interactions. Each category shows compatibility, shared intensity and shared versus scored practice counts. Optional detail keeps each direction with its matching sites and distinguishes curiosity, conditions, partial matches, differences and explicit boundaries. Existing selection limits and scoring rules are unchanged. No private notes, original answers or individual weights are added to the report.
+
+### Complete comparison details and direction symbols
+
+The comparison now includes every practice in each enabled section, in comparator order. Each section shows its count and groups contexts under their practice. Curiosities overlap with shared interests. Differences and explicit boundaries remain independently optional from positive details. Mutual disinterest is omitted from the detail tables, as before. The four sampling limits have been removed.
+
+The preview and PDF use → for one direction, ↔ for reciprocal or mutual roles and ∥ for parallel interests. Opposite directions at different sites stay on separate lines. The PDF embeds three original glyphs from DS Relations alongside Roboto to preserve the symbols offline and when copying text.

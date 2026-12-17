@@ -18,29 +18,7 @@ export interface PersonalPracticeDetail {
   readonly priority:number;
 }
 const sexOrder=(sex:PersonalDetail['sex']):number=>sex==='male'?1:sex==='female'?2:0;
-export const REPORT_DETAIL_LIMITS={affinities:24,curiosities:12,boundaries:18,differences:12} as const;
 const priorities:Readonly<Partial<Record<Preference,number>>>={favorite:2,like:1};
-
-/** Select in ranked rounds, so one large category cannot crowd out the others. */
-export function diverseSelection<T extends {readonly categoryId:string}>(ranked:readonly T[],limit:number):readonly T[]{
-  const groups=new Map<string,T[]>();
-  for(const item of ranked){
-    const group=groups.get(item.categoryId)??[];
-    group.push(item);groups.set(item.categoryId,group);
-  }
-  const selected:T[]=[];
-  for(let round=0;selected.length<limit;round++){
-    let found=false;
-    for(const group of groups.values()){
-      const entry=group[round];
-      if(entry===undefined)continue;
-      selected.push(entry);found=true;
-      if(selected.length===limit)break;
-    }
-    if(!found)break;
-  }
-  return selected;
-}
 
 /** Include all favorite/like entries and no other preferences. Keep the original
  * context attached to each preference and group repeated answers by practice. */
